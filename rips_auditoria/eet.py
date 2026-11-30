@@ -9,8 +9,8 @@ Modelo (lo negociado): la lista de CUPS con grupo, ruta, eventos y valor por mun
   ``Grupo``, ``Ruta``, ``eventos``, ``Valor Extramural``) precedida por el nombre del municipio y la tabla de
   población, número de equipos y valor de los EAE. El régimen sale de «Régimen:» y el plazo de «Plazo pactado».
 
-Los eventos del modelo son los del plazo del contrato (12 meses por defecto): la meta mensual es
-eventos / meses del contrato.
+Los eventos y el valor del modelo son **mensuales** (confirmado por la ESE): la meta del período es eventos ×
+meses analizados, sin límite de plazo (el contrato se prorrogó después de los 12 meses iniciales).
 
 Ejecución (lo que dicen los RIPS JSON de Drive): atenciones de **Nueva EPS** (NIT o nombre de la FEV) en
 modalidad **extramural** (``modalidadGrupoServicioTecSal`` 02 unidad móvil, 03 domiciliaria, 04 jornada de
@@ -294,7 +294,7 @@ def calcular(at: pd.DataFrame, modelo: pd.DataFrame | None = None, municipios: l
         g = d[(d["regimen"] == reg) & (d["municipio"] == mun)]
         mo = modelo[(modelo["regimen"] == reg) & (modelo["municipio"] == mun)].set_index("codigo")
         m = info.get((reg, mun), {})
-        meses_contrato = float(m.get("meses") or 12)
+        meses_contrato = 1.0  # eventos del modelo = eventos por mes
         ev = (g.groupby(["codigo", "mes"])["cantidad"].sum().unstack("mes").reindex(columns=meses).fillna(0)
               if len(g) else pd.DataFrame(columns=meses))
         codigos = list(mo.index) + sorted(set(ev.index) - set(mo.index))
@@ -327,7 +327,9 @@ def calcular(at: pd.DataFrame, modelo: pd.DataFrame | None = None, municipios: l
         con_meta = t["meta_periodo"] > 0
         resumen.append({
             "clave": clave, "regimen": reg, "municipio": mun, "poblacion": m.get("poblacion"), "equipos": m.get("equipos"),
-            "valor_eae_propuesta": m.get("valor_eae"), "codigos_propuesta": int(len(mo)),
+            "valor_eae_propuesta": m.get("valor_eae"),
+            "valor_eae_periodo": (m.get("valor_eae") or 0) * max(len(meses), 1) if m.get("valor_eae") else None,
+            "codigos_propuesta": int(len(mo)),
             "codigos_con_atenciones": int((t["total_ejecutado"] > 0).sum()),
             "codigos_fuera_propuesta": int((t["grupo"] == "FUERA DE LA PROPUESTA").sum()),
             "atenciones": float(t["total_ejecutado"].sum()), "pacientes_unicos": int(g["paciente"].nunique()),
@@ -380,7 +382,8 @@ def exportar(calc: dict, ruta: str | Path) -> Path:
                   f"{meses[-1] if meses else '—'} · modalidades "
                   f"{', '.join(calc['modalidades'])} · generado {dt.datetime.now():%Y-%m-%d %H:%M}", sub)
     cols = [("regimen", "Régimen"), ("municipio", "Municipio"), ("poblacion", "Población"), ("equipos", "N.º equipos"),
-            ("valor_eae_propuesta", "Valor EAE propuesta"), ("codigos_propuesta", "CUPS propuesta"),
+            ("valor_eae_propuesta", "Valor EAE mes (propuesta)"), ("valor_eae_periodo", "Valor EAE del período"),
+            ("codigos_propuesta", "CUPS propuesta"),
             ("codigos_con_atenciones", "CUPS con atenciones"), ("codigos_fuera_propuesta", "CUPS fuera de la propuesta"),
             ("atenciones", "Eventos ejecutados"), ("pacientes_unicos", "Pacientes únicos"),
             ("cumplimiento_pct", "% cumplimiento eventos"), ("valor_ejecutado_tarifa", "Valor ejecutado (tarifa propuesta)"),
@@ -400,12 +403,13 @@ def exportar(calc: dict, ruta: str | Path) -> Path:
         w.write(fila, 0, "Sedes sin municipio (no entran en ningún municipio): " + ", ".join(calc["sedes_sin_municipio"]), sub)
         fila += 1
     w.write(fila, 0, "Eventos ejecutados = cantidad de los servicios extramurales de Nueva EPS en los RIPS JSON. Meta del "
-                     "período = eventos de la propuesta / meses del contrato × meses analizados.", sub)
+                     "período = eventos mensuales de la propuesta × meses analizados.", sub)
 
     for clave, t in calc["tablas"].items():
         ws = wb.add_worksheet(re.sub(r"[\[\]:*?/\\]", "", clave.replace(" · ", " "))[:31])
         ws.write(0, 0, f"Nueva EPS EET {clave} · modelo de la propuesta con lo ejecutado mes a mes", tit)
-        base = ["CODIGOCUP", "DESCRIPCIONCUP", "GRUPO", "RUTA", "EVENTOS PROPUESTA", "VALOR UNITARIO", "TOTALES PROPUESTA"]
+        base = ["CODIGOCUP", "DESCRIPCIONCUP", "GRUPO", "RUTA", "EVENTOS MES (PROPUESTA)", "VALOR UNITARIO",
+                "TOTALES MES (PROPUESTA)"]
         fin = ["TOTAL EJECUTADO", "PACIENTES ÚNICOS", "PROMEDIO MES", "META DEL PERÍODO", "% CUMPLIMIENTO",
                "VALOR EJECUTADO (TARIFA)", "EVENTOS PROYECTADOS 12 MESES", "VALOR PROYECTADO 12 MESES",
                "FRECUENCIA x 1.000 AFILIADOS", "VALOR FACTURADO RIPS"]
@@ -433,7 +437,7 @@ def exportar(calc: dict, ruta: str | Path) -> Path:
             ws.write_formula(i, c0, f"=SUM({primera}:{ultima})" if meses else "=0", num, r.total_ejecutado)
             ws.write_number(i, c0 + 1, r.pacientes_unicos, num)
             ws.write_formula(i, c0 + 2, f"={tot_c}/{n_m}", num, r.promedio_mes)
-            ws.write_formula(i, c0 + 3, f"={xl_rowcol_to_cell(i, 4)}/{r.meses_contrato:g}*{n_m}", num, r.meta_periodo)
+            ws.write_formula(i, c0 + 3, f"={xl_rowcol_to_cell(i, 4)}*{n_m}", num, r.meta_periodo)
             meta_c = xl_rowcol_to_cell(i, c0 + 3)
             ws.write_formula(i, c0 + 4, f'=IF({meta_c}>0,{tot_c}/{meta_c},"")', pct,
                              (r.cumplimiento_pct / 100) if pd.notna(r.cumplimiento_pct) else "")

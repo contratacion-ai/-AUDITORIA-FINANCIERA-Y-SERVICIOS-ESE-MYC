@@ -109,8 +109,8 @@ def test_frecuencias_extramurales_por_regimen_municipio_y_mes(tmp_path, modelo_x
     t = calc["tablas"]["CONTRIBUTIVO · FORTUL"].set_index("codigo")
     assert t.loc["890201", ["2026-01", "2026-02"]].tolist() == [2, 1] and t.loc["890201", "pacientes_unicos"] == 1
     assert t.loc["890205", "2026-01"] == 1 and t.loc["906249", "grupo"] == "FUERA DE LA PROPUESTA"
-    # meta del período = 24 eventos / 12 meses × 2 meses = 4; ejecutado 3 -> 75 %
-    assert t.loc["890201", "meta_periodo"] == 4 and t.loc["890201", "cumplimiento_pct"] == 75
+    # eventos mensuales: meta del período = 24 eventos × 2 meses = 48; ejecutado 3 -> 6,25 %
+    assert t.loc["890201", "meta_periodo"] == 48 and t.loc["890201", "cumplimiento_pct"] == 6.25
     assert t.loc["890201", "eventos_proyectados_12m"] == 18
     assert round(t.loc["890201", "valor_ejecutado_tarifa"]) == round(3 * 43513.3)
     sub = calc["tablas"]["SUBSIDIADO · FORTUL"].set_index("codigo")
@@ -122,7 +122,8 @@ def test_frecuencias_extramurales_por_regimen_municipio_y_mes(tmp_path, modelo_x
     assert {"Resumen EET", "CONTRIBUTIVO FORTUL", "SUBSIDIADO FORTUL", "Atenciones EET"} <= set(wb.sheetnames)
     ws = wb["CONTRIBUTIVO FORTUL"]
     enc = [c.value for c in ws[3]]
-    assert enc[:7] == ["CODIGOCUP", "DESCRIPCIONCUP", "GRUPO", "RUTA", "EVENTOS PROPUESTA", "VALOR UNITARIO", "TOTALES PROPUESTA"]
+    assert enc[:7] == ["CODIGOCUP", "DESCRIPCIONCUP", "GRUPO", "RUTA", "EVENTOS MES (PROPUESTA)", "VALOR UNITARIO",
+                       "TOTALES MES (PROPUESTA)"]
     assert "2026-01" in enc and "% CUMPLIMIENTO" in enc and "EVENTOS PROYECTADOS 12 MESES" in enc
     assert len(pd.read_excel(ruta, sheet_name="Atenciones EET")) == 6  # 5 contributivo + 1 subsidiado extramurales
 

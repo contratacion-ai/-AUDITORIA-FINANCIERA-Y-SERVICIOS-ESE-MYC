@@ -90,15 +90,17 @@ Frecuencias de CUPS de los **Equipos Extramurales en Territorio** de Nueva EPS, 
 2. **Extraer**: lee los RIPS JSON de Drive y toma las atenciones de **Nueva EPS** (FEV) en modalidad **extramural**
    (`modalidadGrupoServicioTecSal` 02 unidad móvil, 03 domiciliaria, 04 jornada de salud; configurable), por **régimen**
    (`tipoUsuario` 01-03 contributivo, 04 subsidiado) y **municipio** de la sede.
-3. **Resultado** por régimen y municipio: CUPS × mes (eventos), pacientes únicos, meta del período (eventos de la propuesta
-   / meses del contrato × meses analizados), % de cumplimiento, valor a tarifa de la propuesta, proyección a 12 meses,
+3. **Resultado** por régimen y municipio: CUPS × mes (eventos), pacientes únicos, meta del período (eventos mensuales
+   de la propuesta × meses analizados), % de cumplimiento, valor a tarifa de la propuesta, proyección a 12 meses,
    frecuencia por 1.000 afiliados y CUPS fuera de la propuesta. Excel con el **formato de la propuesta** (fórmulas) más
    resumen y detalle de atenciones.
 4. **Por municipio**: elija el municipio (o «Todos») antes de calcular; el Excel sale con su nombre
    (`EET_NUEVA_EPS_FORTUL_….xlsx`) y trae sus dos regímenes.
 
-Supuestos a confirmar: los eventos del modelo son del plazo del contrato (12 meses); Centro de Salud de Panamá y Hospital
-San Ricardo Pampuri se cuentan en Arauquita y Hospital Juan de Dios en Puerto Rondón (`nota_tecnica.SEDES_MUNICIPIO`).
+Confirmado por la ESE: los eventos y el valor del modelo son **mensuales** (meta del período = eventos × meses
+analizados; el contrato se prorrogó después de los 12 meses, así que no hay límite de plazo); Centro de Salud de Panamá
+y Hospital San Ricardo Pampuri van en Arauquita y Hospital Juan de Dios en Puerto Rondón. No se usa el número de
+contrato: las atenciones EET se reconocen por la EPS de la factura y la modalidad extramural.
 
 ### Plan de acción (v1.9, pestaña del tablero)
 
