@@ -277,13 +277,28 @@
       <div class="tarjeta"><h2>2. Extraer de los RIPS JSON de Drive</h2>
         <p class="nota">Atenciones de <b>Nueva EPS</b> (EPS de la factura electrónica) en modalidad <b>extramural</b>, separadas
           por régimen (tipo de usuario del JSON: 01-03 contributivo, 04 subsidiado) y por municipio de la sede, mes a mes.</p>
-        <div class="barra-tabla"><label>Municipio <select id="eet-municipio"><option value="">Todos</option></select></label>
-          <label>Desde <input id="eet-desde" placeholder="AAAA-MM" style="width:90px"></label>
-          <label>Hasta <input id="eet-hasta" placeholder="AAAA-MM" style="width:90px"></label></div>
+        <div class="barra-tabla"><label>Fuente <select id="eet-fuente"><option value="drive">RIPS JSON de Drive</option>
+          <option value="cargados">JSON de los EET cargados aquí (tarjeta 3)</option>
+          <option value="comparar">Comparar: JSON de los EET vs. JSON de Drive</option></select></label>
+          <label>Municipio <select id="eet-municipio"><option value="">Todos</option></select></label>
+          <label>Desde <input id="eet-desde" type="month" style="width:150px"></label>
+          <label>Hasta <input id="eet-hasta" type="month" style="width:150px"></label></div>
         <div id="eet-mods" class="nota"></div>
         <button class="pri" id="eet-calcular">Extraer y calcular frecuencias</button>
         <pre id="eet-log" style="display:none;max-height:180px;overflow:auto;background:#10201A;color:#CFE8D4;padding:8px;border-radius:8px;font-size:12px"></pre></div>
     </div>
+    <div class="tarjeta"><h2>3. Cargar JSON de los EET</h2>
+      <p class="nota">Suba los RIPS JSON de los equipos extramurales (con su XML de la factura si lo tiene; sueltos, la carpeta
+        o el ZIP) y elija el municipio. Quedan guardados por municipio; luego en la tarjeta 2 elija la fuente «JSON de los EET
+        cargados aquí» y calcule.</p>
+      <div class="barra-tabla"><label>Municipio <select id="eet-json-mun"><option value="">(elija)</option></select></label>
+        <input type="file" id="eet-json-arch" multiple accept=".json,.xml,.zip,application/json">
+        <input type="file" id="eet-json-carp" webkitdirectory multiple style="display:none">
+        <button class="sec" id="eet-json-btn-carp" type="button">o elegir carpeta</button>
+        <button class="pri" id="eet-json-subir" type="button">Cargar JSON de los EET</button></div>
+      <label class="nota"><input type="checkbox" id="eet-todas" checked> Todas las atenciones de estos JSON son de los EET
+        (no filtrar por modalidad; si no traen el XML se toman como de Nueva EPS)</label>
+      <div id="eet-json-lista" class="nota"></div></div>
     <div id="eet-resultado"></div>
   </section>
 
@@ -567,8 +582,16 @@ async function pintarEet(){
     await fetch(`/api/eet/modelos?regimen=${encodeURIComponent(r)}&municipio=${encodeURIComponent(m)}`, {method: "DELETE"}); pintarEet(); });
   if (!$("#eet-municipio").dataset.listo){
     $("#eet-municipio").innerHTML = `<option value="">Todos</option>` + e.lista_municipios.map(m => `<option>${esc(m)}</option>`).join("");
+    $("#eet-json-mun").innerHTML = `<option value="">(elija)</option>` + e.lista_municipios.map(m => `<option>${esc(m)}</option>`).join("");
     $("#eet-municipio").dataset.listo = 1;
   }
+  $("#eet-json-lista").innerHTML = e.json_cargados.length ? "<b>JSON de los EET cargados:</b><br>" + e.json_cargados.map(x =>
+    `<b>${esc(x.municipio)}</b> · ${ent(x.json)} JSON · ${ent(x.xml)} XML${x.zip ? " · " + ent(x.zip) + " ZIP" : ""} ` +
+    `<a href="#" data-qjson="${esc(x.municipio)}">quitar</a>`).join("<br>") : "Todavía no hay JSON de los EET cargados.";
+  $$("[data-qjson]").forEach(a => a.onclick = async ev => { ev.preventDefault();
+    if (!confirm(`¿Quitar los JSON de los EET cargados de ${a.dataset.qjson}?`)) return;
+    await fetch(`/api/eet/json?municipio=${encodeURIComponent(a.dataset.qjson)}`, {method: "DELETE"}); pintarEet(); });
+  if (e.json_cargados.length && !$("#eet-fuente").dataset.tocado) $("#eet-fuente").value = "cargados";
   if (!$("#eet-mods").dataset.listo){
     $("#eet-mods").innerHTML = "Modalidades: " + Object.entries(e.modalidades).map(([k, v]) =>
       `<label style="margin-right:10px"><input type="checkbox" class="eet-m" value="${k}" ${e.extramurales.includes(k) ? "checked" : ""}> ${k} ${esc(v)}</label>`).join("");
@@ -579,6 +602,31 @@ async function pintarEet(){
 function pintarEetResultado(r){
   if (!r){ $("#eet-resultado").innerHTML = ""; return; }
   const claves = Object.keys(r.tablas);
+  const cmp = r.comparacion;
+  const est = cmp ? Object.entries(cmp.resumen.por_estado) : [];
+  const htmlCmp = cmp ? `<div class="tarjeta"><h2>Comparación: JSON de los EET vs. JSON de Drive${cmp.resumen.municipio !== "TODOS" ? " · " + esc(cmp.resumen.municipio) : ""}</h2>
+    <div class="kpis">${kpi("Facturas en los JSON EET", ent(cmp.resumen.facturas_json_eet))}
+      ${kpi("Eventos JSON EET", ent(cmp.resumen.eventos_json_eet))}
+      ${kpi("Eventos Drive extramural", ent(cmp.resumen.eventos_drive_extramural), "Nueva EPS, modalidades elegidas")}
+      ${kpi("Eventos Drive mismas facturas", ent(cmp.resumen.eventos_drive_mismas_facturas), "cualquier modalidad")}</div>
+    <p class="nota">${est.map(([k, v]) => `<b>${esc(k)}</b>: ${ent(v)} factura(s)`).join(" · ") || "Sin facturas para comparar."}</p>
+    <div class="barra-tabla"><label>Facturas <select id="eet-cmp-est"><option value="">Todas</option>${est.map(([k]) => `<option>${esc(k)}</option>`).join("")}</select></label></div>
+    <div class="tabla"><table id="eet-cmp-fac"></table></div>
+    <h3>Por CUPS y mes</h3><div class="tabla"><table id="eet-cmp-cups"></table></div></div>` : "";
+  setTimeout(() => {
+    if (!cmp) return;
+    const pintarCmp = () => {
+      const e2 = $("#eet-cmp-est").value, fs = cmp.facturas.filter(f => !e2 || f.estado === e2);
+      $("#eet-cmp-fac").innerHTML = "<thead><tr><th>Factura</th><th>Municipio</th><th>Mes</th><th class='n'>Eventos JSON EET</th><th class='n'>Eventos en Drive</th><th>Modalidad en Drive</th><th>Estado</th></tr></thead><tbody>" +
+        fs.slice(0, 1000).map(f => `<tr><td>${esc(f.factura)}</td><td>${esc(f.municipio || "")}</td><td>${esc(f.mes || "")}</td><td class="n">${f.eventos_json_eet == null ? "" : ent(f.eventos_json_eet)}</td>
+          <td class="n">${f.eventos_drive == null ? "" : ent(f.eventos_drive)}</td><td>${esc(f.modalidad_en_drive || "")}</td><td>${esc(f.estado)}</td></tr>`).join("") + "</tbody>";
+    };
+    $("#eet-cmp-est").onchange = pintarCmp; pintarCmp();
+    $("#eet-cmp-cups").innerHTML = "<thead><tr><th>Régimen</th><th>Municipio</th><th>CUPS</th><th>Mes</th><th class='n'>JSON EET</th><th class='n'>Drive extramural</th><th class='n'>Drive mismas facturas</th><th class='n'>Diferencia</th></tr></thead><tbody>" +
+      cmp.cups.slice(0, 2000).map(c => `<tr><td>${esc(c.regimen)}</td><td>${esc(c.municipio)}</td><td>${esc(c.codigo)}</td><td>${esc(c.mes)}</td>
+        <td class="n">${ent(c.eventos_json_eet)}</td><td class="n">${ent(c.eventos_drive_extramural)}</td><td class="n">${ent(c.eventos_drive_mismas_facturas)}</td>
+        <td class="n">${c.diferencia_eet_vs_drive_extramural ? `<b style="color:var(--critica)">${ent(c.diferencia_eet_vs_drive_extramural)}</b>` : 0}</td></tr>`).join("") + "</tbody>";
+  }, 0);
   $("#eet-resultado").innerHTML = `<div class="tarjeta"><h2>Frecuencias EET Nueva EPS · ${r.municipio && r.municipio !== "TODOS" ? esc(r.municipio) + " · " : ""}${esc(r.meses[0] || "")} a ${esc(r.meses[r.meses.length - 1] || "")}</h2>
     <p class="nota">Calculado ${esc(r.generado.replace("T", " "))} · modalidades ${esc(r.modalidades.join(", "))} ·
       ${Object.entries(r.por_modalidad).map(([k, v]) => `${esc(k)}: ${ent(v)}`).join(" · ") || "sin atenciones extramurales"}
@@ -593,6 +641,7 @@ function pintarEetResultado(r){
         <td class="n">${x.cumplimiento_pct == null ? "" : `<b style="color:${x.cumplimiento_pct >= 100 ? "var(--verde-osc,#0E6B16)" : x.cumplimiento_pct >= 80 ? "#8A5A00" : "var(--critica)"}">${dec(x.cumplimiento_pct, 1)}%</b>`}</td>
         <td class="n">${pesos(x.valor_ejecutado_tarifa)}</td><td class="n">${pesos(x.valor_proyectado_12m)}</td><td class="n">${ent(x.codigos_fuera_propuesta)}</td></tr>`).join("")}
     </tbody></table></div></div>
+    ${htmlCmp}
     <div class="tarjeta"><h2>CUPS mes a mes</h2><div class="barra-tabla"><label>Régimen · municipio <select id="eet-sel">
       ${claves.map(k => `<option>${esc(k)}</option>`).join("")}</select></label>
       <label><input type="checkbox" id="eet-solo"> Sólo CUPS con atenciones</label></div>
@@ -610,7 +659,27 @@ function pintarEetResultado(r){
   };
   $("#eet-sel").onchange = pintar; $("#eet-solo").onchange = pintar; pintar();
 }
+document.addEventListener("change", e => { if (e.target.id === "eet-fuente") e.target.dataset.tocado = 1; });
 document.addEventListener("click", async e => {
+  if (e.target.id === "eet-json-btn-carp"){ $("#eet-json-carp").click(); return; }
+  if (e.target.id === "eet-json-subir"){
+    const mun = $("#eet-json-mun").value;
+    if (!mun){ alert("Elija el municipio de estos JSON de los EET."); return; }
+    const archivos = [...$("#eet-json-arch").files, ...$("#eet-json-carp").files];
+    if (!archivos.length){ alert("Seleccione los JSON (con su XML), la carpeta o el ZIP de los EET."); return; }
+    const fd = new FormData(); fd.append("municipio", mun);
+    archivos.forEach(f => fd.append("archivos", f, f.webkitRelativePath || f.name));
+    e.target.disabled = true; e.target.textContent = "Cargando…";
+    const r = await fetch("/api/eet/json", {method: "POST", body: fd}); const d = await r.json();
+    e.target.disabled = false; e.target.textContent = "Cargar JSON de los EET";
+    if (!r.ok){ alert(d.detail); return; }
+    $("#eet-json-arch").value = ""; $("#eet-json-carp").value = "";
+    $("#eet-fuente").value = "cargados"; $("#eet-municipio").value = mun;
+    alert(`Se cargaron ${d.guardados} archivo(s) de ${mun}${d.ignorados ? ` (${d.ignorados} ignorados: no son JSON, XML ni ZIP)` : ""}. ` +
+          "Ahora pulse «Extraer y calcular frecuencias».");
+    pintarEet(); return;
+  }
+  if (e.target.id === "eet-fuente") return;
   if (e.target.id === "eet-cargar"){
     const f = $("#eet-archivo").files[0]; if (!f){ alert("Seleccione la propuesta (.xlsx) o el acta (.docx)."); return; }
     const fd = new FormData(); fd.append("archivo", f); fd.append("regimen", $("#eet-reg").value); fd.append("municipio", $("#eet-mun").value.trim());
@@ -622,7 +691,8 @@ document.addEventListener("click", async e => {
     const mods = $$(".eet-m").filter(x => x.checked).map(x => x.value);
     const r = await fetch("/api/eet/calcular", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({desde: $("#eet-desde").value, hasta: $("#eet-hasta").value, modalidades: mods,
-                            municipio: $("#eet-municipio").value})});
+                            municipio: $("#eet-municipio").value, fuente: $("#eet-fuente").value,
+                            todas_son_eet: $("#eet-todas").checked})});
     const {id} = await r.json(); const log = $("#eet-log"); log.style.display = "block"; log.textContent = "";
     e.target.disabled = true; let linea = 0;
     const seguir = async () => {

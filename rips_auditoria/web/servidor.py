@@ -924,7 +924,37 @@ def eet_estado():
     _modelo, municipios = eet.modelos()
     ultimo = eet._leer_json("ultimo.json", None)
     return {"municipios": municipios, "resultado": ultimo, "modalidades": eet.MODALIDADES,
-            "extramurales": eet.EXTRAMURALES, "lista_municipios": eet.MUNICIPIOS}
+            "extramurales": eet.EXTRAMURALES, "lista_municipios": eet.MUNICIPIOS, "json_cargados": eet.json_cargados()}
+
+
+@app.post("/api/eet/json")
+async def eet_json(request: Request):
+    """Guarda JSON de los EET (con su XML, sueltos, en carpeta o ZIP) en la carpeta del municipio elegido."""
+    from .. import eet
+
+    async with request.form(max_files=MAX_ARCHIVOS_FORMULARIO, max_fields=MAX_ARCHIVOS_FORMULARIO) as form:
+        municipio = eet._municipio_de(_texto(form, "municipio"))
+        if not municipio:
+            raise HTTPException(400, "Elija el municipio al que pertenecen estos JSON de los EET.")
+        archivos = [a for a in form.getlist("archivos") if not isinstance(a, str)]
+        validos = [a for a in archivos if (a.filename or "").lower().endswith((".json", ".xml", ".zip"))]
+        if not validos:
+            raise HTTPException(400, "Seleccione los JSON de los EET (con su XML si lo tiene) o el ZIP que los trae.")
+        destino = eet.carpeta_json() / municipio
+        for a in validos:
+            ruta = _ruta_segura(destino, a.filename or "archivo.json")
+            ruta.parent.mkdir(parents=True, exist_ok=True)
+            with ruta.open("wb") as fh:
+                shutil.copyfileobj(a.file, fh, 1 << 20)
+    return {"guardados": len(validos), "ignorados": len(archivos) - len(validos), "json_cargados": eet.json_cargados()}
+
+
+@app.delete("/api/eet/json")
+def eet_json_quitar(municipio: str):
+    from .. import eet
+
+    eet.quitar_json(municipio)
+    return {"json_cargados": eet.json_cargados()}
 
 
 @app.post("/api/eet/modelos")
@@ -969,14 +999,33 @@ def eet_calcular(cuerpo: dict | None = None):
         aviso = lambda m: t["log"].append(f"{dt.datetime.now():%H:%M:%S}  {m}")  # noqa: E731
         try:
             with _turno:
-                t["estado"], t["fase"] = "procesando", "Leyendo los RIPS JSON de Drive (EET Nueva EPS)"
-                at = drive.atenciones_drive(aviso=aviso)
+                cargados = c.get("fuente") in ("cargados", "comparar")
+                if c.get("fuente") == "comparar":
+                    t["estado"], t["fase"] = "procesando", "Comparando los JSON de los EET con los JSON de Drive"
+                    at = eet.atenciones_cargadas()
+                    aviso(f"JSON de los EET cargados: {len(at):,} atenciones".replace(",", "."))
+                    at_drive = drive.atenciones_drive(aviso=aviso)
+                elif cargados:
+                    t["estado"], t["fase"] = "procesando", "Leyendo los JSON de los EET cargados en la pestaña"
+                    at = eet.atenciones_cargadas()
+                    aviso(f"JSON de los EET cargados: {len(at):,} atenciones".replace(",", "."))
+                else:
+                    t["estado"], t["fase"] = "procesando", "Leyendo los RIPS JSON de Drive (EET Nueva EPS)"
+                    at = drive.atenciones_drive(aviso=aviso)
                 t["fase"] = "Calculando frecuencias por CUPS y mes frente a la propuesta"
                 calc = eet.calcular(at, desde=(c.get("desde") or "").strip() or None,
                                     hasta=(c.get("hasta") or "").strip() or None,
                                     modalidades=[m for m in (c.get("modalidades") or []) if isinstance(m, str)] or None,
-                                    municipio=(c.get("municipio") or "").strip() or None)
+                                    municipio=(c.get("municipio") or "").strip() or None,
+                                    todas_son_eet=bool(cargados and c.get("todas_son_eet", True)))
                 aviso(f"Atenciones extramurales de Nueva EPS: {len(calc['atenciones']):,}".replace(",", "."))
+                if c.get("fuente") == "comparar":
+                    calc["comparacion"] = eet.comparar(
+                        at, at_drive, c.get("desde"), c.get("hasta"), (c.get("municipio") or "").strip() or None,
+                        [m for m in (c.get("modalidades") or []) if isinstance(m, str)] or None)
+                    r = calc["comparacion"]["resumen"]
+                    aviso(f"Comparación: {r['facturas_json_eet']} facturas EET; eventos EET {r['eventos_json_eet']:,.0f} vs "
+                          f"Drive extramural {r['eventos_drive_extramural']:,.0f}; {r['por_estado']}".replace(",", "."))
                 mun = re.sub(r"[^A-Z0-9]+", "_", calc["municipio"]).strip("_")
                 ruta = eet.exportar(calc, eet.carpeta_eet() / f"EET_NUEVA_EPS_{mun}_{dt.datetime.now():%Y%m%d_%H%M}.xlsx")
                 res = {**eet.resumen_json(calc), "excel": ruta.name}

@@ -94,7 +94,14 @@ Frecuencias de CUPS de los **Equipos Extramurales en Territorio** de Nueva EPS, 
    de la propuesta × meses analizados), % de cumplimiento, valor a tarifa de la propuesta, proyección a 12 meses,
    frecuencia por 1.000 afiliados y CUPS fuera de la propuesta. Excel con el **formato de la propuesta** (fórmulas) más
    resumen y detalle de atenciones.
-4. **Por municipio**: elija el municipio (o «Todos») antes de calcular; el Excel sale con su nombre
+4. **JSON de los EET** (v1.11): en la tarjeta 3 se suben los RIPS JSON de los equipos extramurales (con su XML, sueltos,
+   carpeta o ZIP) por municipio; quedan guardados en `<datos>/eet/json/<MUNICIPIO>`. Como son de los EET no se filtran
+   por modalidad y, sin XML, se toman como de Nueva EPS. Fuente «JSON de los EET cargados aquí» para calcular con ellos.
+5. **Comparar** (fuente «JSON de los EET vs. JSON de Drive»): por CUPS y mes (eventos EET, Drive extramural y Drive en las
+   mismas facturas) y por factura: EN DRIVE, NO ESTÁ EN DRIVE, EN DRIVE CON OTRA CANTIDAD, EN DRIVE COMO INTRAMURAL U OTRA
+   MODALIDAD y EXTRAMURAL EN DRIVE, NO ESTÁ EN LOS JSON EET. Hojas «Comparación CUPS EET-Drive» y «Comparación facturas».
+   Las fechas Desde/Hasta aceptan AAAA-MM o dd/mm/aaaa.
+6. **Por municipio**: elija el municipio (o «Todos») antes de calcular; el Excel sale con su nombre
    (`EET_NUEVA_EPS_FORTUL_….xlsx`) y trae sus dos regímenes.
 
 Confirmado por la ESE: los eventos y el valor del modelo son **mensuales** (meta del período = eventos × meses

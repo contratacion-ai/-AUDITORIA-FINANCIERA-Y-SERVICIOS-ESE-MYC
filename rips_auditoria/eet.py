@@ -246,14 +246,35 @@ def es_nueva_eps(at: pd.DataFrame) -> pd.Series:
     return nom.map(lambda x: any(t in x for t in NUEVA_EPS["textos"])) | nit.isin(NUEVA_EPS["nits"])
 
 
-def filtrar_eet(at: pd.DataFrame, modalidades=None, sedes_municipio: dict | None = None) -> pd.DataFrame:
-    """Atenciones extramurales de Nueva EPS con régimen, municipio y mes."""
+def mes_de(texto) -> str | None:
+    """'2026-01', '01/01/2026', '2026-01-15', '1/2026' -> '2026-01' (None si no se entiende)."""
+    t = str(texto or "").strip()
+    if not t:
+        return None
+    for patron, orden in ((r"^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?$", "am"), (r"^\d{1,2}[-/](\d{1,2})[-/](\d{4})$", "ma"),
+                          (r"^(\d{1,2})[-/](\d{4})$", "ma")):
+        m = re.match(patron, t)
+        if m:
+            a, mes = (m.group(1), m.group(2)) if orden == "am" else (m.group(2), m.group(1))
+            if 1 <= int(mes) <= 12:
+                return f"{int(a):04d}-{int(mes):02d}"
+    return None
+
+
+def filtrar_eet(at: pd.DataFrame, modalidades=None, sedes_municipio: dict | None = None,
+                todas_son_eet: bool = False) -> pd.DataFrame:
+    """Atenciones extramurales de Nueva EPS con régimen, municipio y mes. Con ``todas_son_eet`` (JSON cargados
+    como de los EET) no se filtra por modalidad y los que no traen la FEV (XML) se toman como de Nueva EPS."""
     from .nota_tecnica import SEDES_MUNICIPIO, municipio_de_sede
 
-    modalidades = [str(m).zfill(2) for m in (modalidades or EXTRAMURALES)]
+    modalidades = [str(m).zfill(2) if str(m) else "" for m in (modalidades or EXTRAMURALES)]
     if at.empty:
-        return at.assign(regimen=[], municipio=[], mes=[], codigo=[])
-    d = at[es_nueva_eps(at) & at["modalidad"].fillna("").isin(modalidades)].copy()
+        return at.assign(regimen=[], municipio=[], mes=[], codigo=[], paciente=[])
+    if todas_son_eet:
+        sin_fev = (at["nombre_entidad"].fillna("") == "") & (at["cod_entidad"].fillna("") == "")
+        d = at[es_nueva_eps(at) | sin_fev].copy()
+    else:
+        d = at[es_nueva_eps(at) & at["modalidad"].fillna("").isin(modalidades)].copy()
     d["regimen"] = d["tipo_usuario"].fillna("").map(lambda t: REGIMEN_USUARIO.get(t, f"OTRO ({t or 'sin tipo'})"))
     mapa = {**SEDES_MUNICIPIO, **(sedes_municipio or {})}
     d["municipio"] = d["sede"].fillna("").map({s: municipio_de_sede(s, MUNICIPIOS, mapa) or "SIN MUNICIPIO"
@@ -268,13 +289,14 @@ def filtrar_eet(at: pd.DataFrame, modalidades=None, sedes_municipio: dict | None
 
 def calcular(at: pd.DataFrame, modelo: pd.DataFrame | None = None, municipios: list[dict] | None = None,
              desde: str | None = None, hasta: str | None = None, modalidades=None,
-             sedes_municipio: dict | None = None, municipio: str | None = None) -> dict:
+             sedes_municipio: dict | None = None, municipio: str | None = None, todas_son_eet: bool = False) -> dict:
     """Frecuencias de CUPS por régimen y municipio, mes a mes, frente al modelo de la propuesta.
     Con ``municipio`` sólo se calcula ese municipio (sus dos regímenes)."""
     if modelo is None:
         modelo, municipios = modelos()
     municipios = municipios or []
-    d = filtrar_eet(at, modalidades, sedes_municipio)
+    desde, hasta = mes_de(desde) if desde else None, mes_de(hasta) if hasta else None
+    d = filtrar_eet(at, modalidades, sedes_municipio, todas_son_eet)
     if desde:
         d = d[d["mes"] >= desde]
     if hasta:
@@ -459,6 +481,21 @@ def exportar(calc: dict, ruta: str | Path) -> Path:
         ws.set_column(1, 1, 52)
         ws.set_column(2, 3, 20)
         ws.set_column(4, c0 + len(fin), 13)
+    comp = calc.get("comparacion")
+    if comp:
+        for nombre, tabla in (("Comparación CUPS EET-Drive", comp["cups"]), ("Comparación facturas", comp["facturas"])):
+            wc = wb.add_worksheet(nombre[:31])
+            cols_c = list(tabla.columns)
+            wc.write_row(0, 0, [c.upper().replace("_", " ") for c in cols_c], enc)
+            for i, fila in enumerate(tabla.itertuples(index=False, name=None), start=1):
+                for j, v in enumerate(fila):
+                    if v is None or (isinstance(v, float) and pd.isna(v)):
+                        continue
+                    (wc.write_number if isinstance(v, (int, float)) else wc.write_string)(
+                        i, j, v if isinstance(v, (int, float)) else str(v))
+            wc.autofilter(0, 0, max(len(tabla), 1), max(len(cols_c) - 1, 0))
+            wc.freeze_panes(1, 0)
+            wc.set_column(0, len(cols_c), 18)
     # Atenciones (detalle) para auditar cada cifra
     d = calc["atenciones"]
     wd = wb.add_worksheet("Atenciones EET")
@@ -478,16 +515,137 @@ def exportar(calc: dict, ruta: str | Path) -> Path:
     return ruta
 
 
+# ---------------------------------------------------------------------------
+# JSON de los EET cargados en la pestaña (por municipio)
+# ---------------------------------------------------------------------------
+
+def carpeta_json() -> Path:
+    return carpeta_eet() / "json"
+
+
+def json_cargados() -> list[dict]:
+    """Por municipio: cuántos JSON, XML y ZIP de los EET hay cargados en la pestaña."""
+    salida = []
+    if carpeta_json().exists():
+        for d in sorted(x for x in carpeta_json().iterdir() if x.is_dir()):
+            archivos = [f for f in d.rglob("*") if f.is_file()]
+            salida.append({"municipio": d.name, "json": sum(f.suffix.lower() == ".json" for f in archivos),
+                           "xml": sum(f.suffix.lower() == ".xml" for f in archivos),
+                           "zip": sum(f.suffix.lower() == ".zip" for f in archivos)})
+    return salida
+
+
+def quitar_json(municipio: str) -> None:
+    import shutil
+
+    destino = (carpeta_json() / municipio).resolve()
+    if carpeta_json().resolve() in destino.parents:
+        shutil.rmtree(destino, ignore_errors=True)
+
+
+def atenciones_cargadas(municipio: str | None = None):
+    """Atenciones de los JSON cargados en la pestaña; la sede es el municipio de la carpeta."""
+    from .nota_tecnica import COLS_AT, atenciones_json
+
+    partes = []
+    for d in sorted(x for x in carpeta_json().iterdir() if x.is_dir()) if carpeta_json().exists() else []:
+        if municipio and d.name != municipio:
+            continue
+        archivos = sorted(f for f in d.rglob("*") if f.is_file() and f.suffix.lower() in (".json", ".xml", ".zip"))
+        if archivos:
+            at = atenciones_json(archivos, d.name)
+            if len(at):
+                partes.append(at)
+    return pd.concat(partes, ignore_index=True) if partes else pd.DataFrame(columns=COLS_AT)
+
+
+# ---------------------------------------------------------------------------
+# Comparación: JSON de los EET cargados en la pestaña vs. JSON de Drive
+# ---------------------------------------------------------------------------
+
+def _base(at: pd.DataFrame, municipio: str, desde, hasta, **kw) -> pd.DataFrame:
+    d = filtrar_eet(at, **kw)
+    if desde:
+        d = d[d["mes"] >= desde]
+    if hasta:
+        d = d[d["mes"] <= hasta]
+    if municipio:
+        d = d[d["municipio"] == municipio]
+    return d
+
+
+def comparar(at_eet: pd.DataFrame, at_drive: pd.DataFrame, desde=None, hasta=None, municipio: str | None = None,
+             modalidades=None) -> dict:
+    """Lo de los JSON de los EET frente a lo que hay en Drive para Nueva EPS en el mismo municipio y período.
+
+    * Por CUPS y mes: eventos en los JSON de los EET, en Drive como extramurales (modalidades elegidas) y en Drive en
+      cualquier modalidad para las mismas facturas.
+    * Por factura: si la factura EET está en Drive, con qué modalidad quedó allí y facturas extramurales de Drive que
+      no vinieron en los JSON de los EET."""
+    desde, hasta = mes_de(desde) if desde else None, mes_de(hasta) if hasta else None
+    municipio = _municipio_de(municipio or "") or (municipio or "").strip().upper()
+    e = _base(at_eet, municipio, desde, hasta, todas_son_eet=True)
+    dx = _base(at_drive, municipio, desde, hasta, modalidades=modalidades)            # Drive extramural
+    todas = list(MODALIDADES) + [""]
+    dt_ = _base(at_drive, municipio, desde, hasta, modalidades=todas)                 # Drive cualquier modalidad
+    llaves = ["regimen", "municipio", "codigo", "mes"]
+
+    def suma(d, nombre):
+        return d.groupby(llaves)["cantidad"].sum().rename(nombre) if len(d) else pd.Series(name=nombre, dtype=float)
+
+    fact_eet = set(e["factura"].astype(str).str.upper())
+    misma = dt_[dt_["factura"].astype(str).str.upper().isin(fact_eet)]
+    cups = pd.concat([suma(e, "eventos_json_eet"), suma(dx, "eventos_drive_extramural"),
+                      suma(misma, "eventos_drive_mismas_facturas")], axis=1).fillna(0).reset_index()
+    if len(cups):
+        cups["diferencia_eet_vs_drive_extramural"] = cups["eventos_json_eet"] - cups["eventos_drive_extramural"]
+        cups = cups.sort_values(llaves)
+    else:
+        cups = pd.DataFrame(columns=[*llaves, "eventos_json_eet", "eventos_drive_extramural",
+                                     "eventos_drive_mismas_facturas", "diferencia_eet_vs_drive_extramural"])
+
+    def por_factura(d):
+        if not len(d):
+            return pd.DataFrame(columns=["factura", "municipio", "mes", "eventos", "modalidades"])
+        g = d.assign(factura=d["factura"].astype(str).str.upper()).groupby("factura")
+        return g.agg(municipio=("municipio", "first"), mes=("mes", "min"), eventos=("cantidad", "sum"),
+                     modalidades=("modalidad", lambda s: ", ".join(sorted({x or "sin dato" for x in s})))).reset_index()
+
+    fe, fd_todas, fd_ext = por_factura(e), por_factura(dt_), por_factura(dx)
+    f = fe.merge(fd_todas[["factura", "eventos", "modalidades"]].rename(
+        columns={"eventos": "eventos_drive", "modalidades": "modalidad_en_drive"}), on="factura", how="left")
+    f["estado"] = f["eventos_drive"].map(lambda v: "NO ESTÁ EN DRIVE" if pd.isna(v) else "EN DRIVE")
+    f.loc[(f["estado"] == "EN DRIVE") & (f["eventos_drive"] != f["eventos"]), "estado"] = "EN DRIVE CON OTRA CANTIDAD"
+    f.loc[f["estado"].str.startswith("EN DRIVE") & ~f["modalidad_en_drive"].fillna("").str.contains("02|03|04"), "estado"] = \
+        "EN DRIVE COMO INTRAMURAL U OTRA MODALIDAD"
+    solo_drive = fd_ext[~fd_ext["factura"].isin(set(fe["factura"]))].assign(estado="EXTRAMURAL EN DRIVE, NO ESTÁ EN LOS JSON EET")
+    facturas = pd.concat([f.rename(columns={"eventos": "eventos_json_eet"}),
+                          solo_drive.rename(columns={"eventos": "eventos_drive", "modalidades": "modalidad_en_drive"})],
+                         ignore_index=True)
+    cuenta = facturas["estado"].value_counts().to_dict() if len(facturas) else {}
+    return {"cups": cups.reset_index(drop=True), "facturas": facturas,
+            "resumen": {"municipio": municipio or "TODOS", "facturas_json_eet": int(len(fe)),
+                        "eventos_json_eet": float(e["cantidad"].sum()), "eventos_drive_extramural": float(dx["cantidad"].sum()),
+                        "eventos_drive_mismas_facturas": float(misma["cantidad"].sum()), "por_estado": cuenta}}
+
+
 def resumen_json(calc: dict) -> dict:
     """Lo que muestra la pestaña (sin el detalle de pacientes)."""
     tablas = {}
     for k, t in calc["tablas"].items():
         t2 = t.copy()
         tablas[k] = json.loads(t2.to_json(orient="records", force_ascii=False))
+    comp = calc.get("comparacion")
+    if comp:
+        comp = {"resumen": comp["resumen"],
+                "cups": json.loads(comp["cups"].to_json(orient="records", force_ascii=False)),
+                "facturas": json.loads(comp["facturas"].to_json(orient="records", force_ascii=False))}
     return {"meses": calc["meses"], "resumen": calc["resumen"], "tablas": tablas, "municipio": calc.get("municipio", "TODOS"),
+            "comparacion": comp,
             "sedes_sin_municipio": calc["sedes_sin_municipio"], "modalidades": calc["modalidades"],
             "por_modalidad": calc["por_modalidad"], "generado": dt.datetime.now().isoformat(timespec="seconds")}
 
 
-__all__ = ["EXTRAMURALES", "MODALIDADES", "calcular", "eliminar_modelo", "exportar", "filtrar_eet", "guardar_modelo",
-           "leer_modelo", "modelos", "resumen_json"]
+__all__ = ["EXTRAMURALES", "MODALIDADES", "atenciones_cargadas", "calcular", "comparar", "eliminar_modelo", "exportar",
+           "filtrar_eet", "guardar_modelo", "json_cargados", "leer_modelo", "mes_de", "modelos", "quitar_json",
+           "resumen_json"]

@@ -172,3 +172,57 @@ def test_por_municipio(tmp_path, modelo_xlsx):
     fortul = eet.calcular(at, municipio="FORTUL")
     assert [r["clave"] for r in fortul["resumen"]] == ["CONTRIBUTIVO · FORTUL"]
     assert "Municipio: FORTUL" in str(openpyxl.load_workbook(eet.exportar(fortul, tmp_path / "f.xlsx"))["Resumen EET"]["A2"].value)
+
+
+def test_json_de_los_eet_cargados_y_comparacion_con_drive(tmp_path, modelo_xlsx, monkeypatch):
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+
+    from rips_auditoria.web import servidor
+
+    assert [eet.mes_de(x) for x in ("2026-01", "01/01/2026", "30/09/2026", "1/2026", "x")] == [
+        "2026-01", "2026-01", "2026-09", "2026-01", None]
+    monkeypatch.setenv("AUDITORIA_ESE_DIR", "/no/existe")
+    # Drive: la factura E1 quedó como intramural (01), E2 no está, D9 es extramural y no vino en los JSON EET
+    raiz = tmp_path / "Rips"
+    _factura(raiz, "Hospital San Francisco", "01. Enero", "E1", [
+        _usuario("1", "04", {"consultas": [_consulta("890201", "2026-01-10", "01")]})])
+    _factura(raiz, "Hospital San Francisco", "01. Enero", "D9", [
+        _usuario("7", "04", {"consultas": [_consulta("890205", "2026-01-12", "04")]})])
+    drive.guardar_configuracion({"modo": "local", "carpeta_local": str(raiz)})
+    # JSON de los EET (sin XML: se toman como de Nueva EPS; modalidad 01 igual cuenta porque son EET)
+    e1 = json.dumps(_json("E1", [_usuario("1", "04", {"consultas": [_consulta("890201", "2026-01-10", "01")]})]))
+    e2 = json.dumps(_json("E2", [_usuario("2", "04", {"consultas": [_consulta("890201", "2026-02-03", "04")]})]))
+    c = TestClient(servidor.app, client=("127.0.0.1", 50000))
+    assert c.post("/api/eet/json", data={"municipio": ""}, files=[("archivos", ("E1.json", e1.encode()))]).status_code == 400
+    r = c.post("/api/eet/json", data={"municipio": "FORTUL"},
+               files=[("archivos", ("EET/E1.json", e1.encode())), ("archivos", ("EET/E2.json", e2.encode())),
+                      ("archivos", ("nota.pdf", b"%PDF"))])
+    assert r.json()["guardados"] == 2 and r.json()["ignorados"] == 1
+    assert c.get("/api/eet/estado").json()["json_cargados"] == [{"municipio": "FORTUL", "json": 2, "xml": 0, "zip": 0}]
+
+    def correr(cuerpo):
+        tid = c.post("/api/eet/calcular", json=cuerpo).json()["id"]
+        for _ in range(200):
+            t = c.get(f"/api/cargues/{tid}").json()
+            if t["estado"] in ("terminado", "error"):
+                return t
+            time.sleep(0.1)
+
+    t = correr({"fuente": "cargados", "desde": "01/01/2026", "hasta": "28/02/2026"})
+    assert t["estado"] == "terminado", t["error"]
+    res = c.get("/api/eet/estado").json()["resultado"]
+    assert res["resumen"][0]["clave"] == "SUBSIDIADO · FORTUL" and res["resumen"][0]["atenciones"] == 2
+    t = correr({"fuente": "comparar", "municipio": "FORTUL"})
+    assert t["estado"] == "terminado", t["error"]
+    cmp = c.get("/api/eet/estado").json()["resultado"]["comparacion"]
+    estados = {f["factura"]: f["estado"] for f in cmp["facturas"]}
+    assert estados == {"E1": "EN DRIVE COMO INTRAMURAL U OTRA MODALIDAD", "E2": "NO ESTÁ EN DRIVE",
+                       "D9": "EXTRAMURAL EN DRIVE, NO ESTÁ EN LOS JSON EET"}
+    assert cmp["resumen"]["eventos_json_eet"] == 2 and cmp["resumen"]["eventos_drive_extramural"] == 1
+    xl = c.get("/api/eet/excel")
+    assert xl.status_code == 200
+    ruta = tmp_path / "c.xlsx"
+    ruta.write_bytes(xl.content)
+    assert {"Comparación CUPS EET-Drive", "Comparación facturas"} <= set(openpyxl.load_workbook(ruta).sheetnames)
+    assert c.delete("/api/eet/json", params={"municipio": "FORTUL"}).json()["json_cargados"] == []

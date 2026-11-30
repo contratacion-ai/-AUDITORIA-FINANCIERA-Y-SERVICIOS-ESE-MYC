@@ -143,6 +143,8 @@ SÓLO JSON (recomendado, viene marcado): la sincronización con Drive lee sólo 
 EET NUEVA EPS (Tablero > EET Nueva EPS): cargue el acta EET y la propuesta contributivo y pulse
  "Extraer y calcular frecuencias": atenciones extramurales de Nueva EPS por régimen, municipio,
  CUPS y mes, con % de cumplimiento, proyección a 12 meses y Excel con el formato de la propuesta.
+ También puede cargar ahí los JSON de los EET por municipio y COMPARARLOS con los JSON de Drive
+ (facturas que no están en Drive, que quedaron como intramurales o con otra cantidad).
 
 PLAN DE ACCIÓN (Tablero > Plan de acción): cada alerta con responsable, fecha límite y estado.
  Las alertas que se corrigen en los datos se cierran solas como RESUELTA (verificada).
