@@ -283,20 +283,21 @@ def atenciones_json(entradas, hospital: str | None = None) -> pd.DataFrame:
         sede = hospital or contexto_desde_ruta(fuente.ruta).get("hospital") or ""
         for factura in documentos_2275(doc):
             nota = str(factura.get("tipoNota") or "").strip().upper()
+            num = str(factura.get("numFactura") or "").strip()
+            f_fev = fev.get(num.upper()) or {}
             for u in factura.get("usuarios") or []:
-                nac = pd.to_datetime(u.get("fechaNacimiento"), errors="coerce")
+                nac = str(u.get("fechaNacimiento") or "")[:10]
                 for lista, (c_cod, c_fec, tipo) in JSON_SERV.items():
                     for i, s in enumerate(((u.get("servicios") or {}).get(lista)) or []):
                         if not isinstance(s, dict):
                             continue
-                        fecha = pd.to_datetime(str(s.get(c_fec) or "")[:10], errors="coerce", format="%Y-%m-%d")
-                        edad = (fecha - nac).days / 365.25 if pd.notna(fecha) and pd.notna(nac) else None
+                        # las fechas se convierten todas juntas al final (mucho más rápido en JSON grandes)
+                        fecha, edad = str(s.get(c_fec) or "")[:10], nac
                         filas.append({
                             "fuente": "RIPS JSON", "tipo_archivo": tipo, "sede": sede, "archivo": fuente.ruta,
-                            "linea": i + 1, "factura": str(factura.get("numFactura") or "").strip(),
+                            "linea": i + 1, "factura": num,
                             # EPS y NIT de la FEV (XML) de la factura, si viene junto al JSON
-                            "cod_entidad": (fev.get(str(factura.get("numFactura") or "").strip().upper()) or {}).get("eps_nit", ""),
-                            "nombre_entidad": (fev.get(str(factura.get("numFactura") or "").strip().upper()) or {}).get("eps_nombre", ""),
+                            "cod_entidad": f_fev.get("eps_nit", ""), "nombre_entidad": f_fev.get("eps_nombre", ""),
                             # paciente = el usuario; el documento dentro de cada servicio es el del profesional
                             "tipo_id": str(u.get("tipoDocumentoIdentificacion") or "").strip().upper(),
                             "num_id": str(u.get("numDocumentoIdentificacion") or "").strip().upper(),
@@ -306,11 +307,18 @@ def atenciones_json(entradas, hospital: str | None = None) -> pd.DataFrame:
                             if s.get("modalidadGrupoServicioTecSal") not in (None, "") else "",
                             "tipo_usuario": str(u.get("tipoUsuario") or "").strip().zfill(2) if u.get("tipoUsuario") else "",
                             "cantidad": _cantidad(s, lista), "valor": _numero(s.get("vrServicio")),
-                            "contrato_fev": (fev.get(str(factura.get("numFactura") or "").strip().upper()) or {}).get("contrato", ""),
+                            "contrato_fev": f_fev.get("contrato", ""),
                             "zona": str(u.get("codZonaTerritorialResidencia") or "").strip(),
                             "municipio_residencia": str(u.get("codMunicipioResidencia") or "").strip(),
                         })
-    return pd.DataFrame(filas, columns=COLS_AT) if filas else pd.DataFrame(columns=COLS_AT)
+    if not filas:
+        return pd.DataFrame(columns=COLS_AT)
+    df = pd.DataFrame(filas, columns=COLS_AT)
+    fecha = pd.to_datetime(df["fecha"], errors="coerce", format="%Y-%m-%d")
+    nac = pd.to_datetime(df["edad_anios"], errors="coerce", format="%Y-%m-%d")
+    df["fecha"] = fecha
+    df["edad_anios"] = ((fecha - nac).dt.days / 365.25).astype(object).where(fecha.notna() & nac.notna(), None)
+    return df
 
 
 # ---------------------------------------------------------------------------

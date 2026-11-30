@@ -998,6 +998,9 @@ def eet_calcular(cuerpo: dict | None = None):
 
     def correr():
         aviso = lambda m: t["log"].append(f"{dt.datetime.now():%H:%M:%S}  {m}")  # noqa: E731
+        if _turno.locked():  # otro proceso (sincronización de Drive, notas…) ocupa la aplicación: se espera
+            t["fase"] = "En espera: hay otro proceso en curso" + _en_curso()
+            aviso(t["fase"] + ". El cálculo empieza solo cuando termine.")
         try:
             with _turno:
                 cargados = c.get("fuente") in ("cargados", "comparar")
