@@ -153,3 +153,21 @@ def test_pestana_eet_en_el_tablero(tmp_path, modelo_xlsx, monkeypatch):
     assert e["resultado"]["resumen"][0]["atenciones"] == 1 and e["municipios"][0]["codigos"] == 2
     assert c.get("/api/eet/excel").status_code == 200
     assert c.delete("/api/eet/modelos", params={"regimen": "CONTRIBUTIVO", "municipio": "FORTUL"}).json() == {"ok": True}
+
+
+def test_por_municipio(tmp_path, modelo_xlsx):
+    raiz = tmp_path / "Rips"
+    _factura(raiz, "Hospital San Francisco", "01. Enero", "FHSF1", [
+        _usuario("1", "01", {"consultas": [_consulta("890201", "2026-01-10", "04")]})])
+    _factura(raiz, "Hospital San Lorenzo", "01. Enero", "FHSL1", [
+        _usuario("2", "04", {"consultas": [_consulta("890201", "2026-01-11", "04")]})])
+    drive.guardar_configuracion({"modo": "local", "carpeta_local": str(raiz)})
+    eet.guardar_modelo(modelo_xlsx)
+    at = drive.atenciones_drive()
+    todos = eet.calcular(at)
+    assert {r["municipio"] for r in todos["resumen"]} == {"FORTUL", "ARAUQUITA"}
+    arauquita = eet.calcular(at, municipio="Arauquita")
+    assert [r["clave"] for r in arauquita["resumen"]] == ["SUBSIDIADO · ARAUQUITA"] and arauquita["municipio"] == "ARAUQUITA"
+    fortul = eet.calcular(at, municipio="FORTUL")
+    assert [r["clave"] for r in fortul["resumen"]] == ["CONTRIBUTIVO · FORTUL"]
+    assert "Municipio: FORTUL" in str(openpyxl.load_workbook(eet.exportar(fortul, tmp_path / "f.xlsx"))["Resumen EET"]["A2"].value)

@@ -268,8 +268,9 @@ def filtrar_eet(at: pd.DataFrame, modalidades=None, sedes_municipio: dict | None
 
 def calcular(at: pd.DataFrame, modelo: pd.DataFrame | None = None, municipios: list[dict] | None = None,
              desde: str | None = None, hasta: str | None = None, modalidades=None,
-             sedes_municipio: dict | None = None) -> dict:
-    """Frecuencias de CUPS por régimen y municipio, mes a mes, frente al modelo de la propuesta."""
+             sedes_municipio: dict | None = None, municipio: str | None = None) -> dict:
+    """Frecuencias de CUPS por régimen y municipio, mes a mes, frente al modelo de la propuesta.
+    Con ``municipio`` sólo se calcula ese municipio (sus dos regímenes)."""
     if modelo is None:
         modelo, municipios = modelos()
     municipios = municipios or []
@@ -278,6 +279,10 @@ def calcular(at: pd.DataFrame, modelo: pd.DataFrame | None = None, municipios: l
         d = d[d["mes"] >= desde]
     if hasta:
         d = d[d["mes"] <= hasta]
+    municipio = _municipio_de(municipio or "") or (municipio or "").strip().upper()
+    if municipio:
+        d = d[d["municipio"] == municipio]
+        modelo = modelo[modelo["municipio"] == municipio]
     meses = sorted(d["mes"].unique()) if len(d) else []
     if meses:
         meses = [str(p) for p in pd.period_range(meses[0], meses[-1], freq="M")]
@@ -334,7 +339,7 @@ def calcular(at: pd.DataFrame, modelo: pd.DataFrame | None = None, municipios: l
             "con_modelo": bool(len(mo)),
         })
     sin_mun = sorted(set(d.loc[d["municipio"] == "SIN MUNICIPIO", "sede"]))
-    return {"meses": meses, "tablas": tablas, "resumen": resumen, "atenciones": d,
+    return {"meses": meses, "tablas": tablas, "resumen": resumen, "atenciones": d, "municipio": municipio or "TODOS",
             "sedes_sin_municipio": sin_mun, "modalidades": [str(x).zfill(2) for x in (modalidades or EXTRAMURALES)],
             "por_modalidad": d.groupby("modalidad")["cantidad"].sum().rename(lambda k: f"{k} {MODALIDADES.get(k, '')}")
                               .to_dict() if len(d) else {}}
@@ -371,7 +376,8 @@ def exportar(calc: dict, ruta: str | Path) -> Path:
 
     w = wb.add_worksheet("Resumen EET")
     w.write(0, 0, "Equipos Extramurales en Territorio (EET) · Nueva EPS · frecuencias por CUPS frente a la propuesta", tit)
-    w.write(1, 0, f"Período {meses[0] if meses else '—'} a {meses[-1] if meses else '—'} · modalidades "
+    w.write(1, 0, f"Municipio: {calc.get('municipio', 'TODOS')} · período {meses[0] if meses else '—'} a "
+                  f"{meses[-1] if meses else '—'} · modalidades "
                   f"{', '.join(calc['modalidades'])} · generado {dt.datetime.now():%Y-%m-%d %H:%M}", sub)
     cols = [("regimen", "Régimen"), ("municipio", "Municipio"), ("poblacion", "Población"), ("equipos", "N.º equipos"),
             ("valor_eae_propuesta", "Valor EAE propuesta"), ("codigos_propuesta", "CUPS propuesta"),
@@ -474,7 +480,7 @@ def resumen_json(calc: dict) -> dict:
     for k, t in calc["tablas"].items():
         t2 = t.copy()
         tablas[k] = json.loads(t2.to_json(orient="records", force_ascii=False))
-    return {"meses": calc["meses"], "resumen": calc["resumen"], "tablas": tablas,
+    return {"meses": calc["meses"], "resumen": calc["resumen"], "tablas": tablas, "municipio": calc.get("municipio", "TODOS"),
             "sedes_sin_municipio": calc["sedes_sin_municipio"], "modalidades": calc["modalidades"],
             "por_modalidad": calc["por_modalidad"], "generado": dt.datetime.now().isoformat(timespec="seconds")}
 

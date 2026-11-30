@@ -924,7 +924,7 @@ def eet_estado():
     _modelo, municipios = eet.modelos()
     ultimo = eet._leer_json("ultimo.json", None)
     return {"municipios": municipios, "resultado": ultimo, "modalidades": eet.MODALIDADES,
-            "extramurales": eet.EXTRAMURALES}
+            "extramurales": eet.EXTRAMURALES, "lista_municipios": eet.MUNICIPIOS}
 
 
 @app.post("/api/eet/modelos")
@@ -974,9 +974,11 @@ def eet_calcular(cuerpo: dict | None = None):
                 t["fase"] = "Calculando frecuencias por CUPS y mes frente a la propuesta"
                 calc = eet.calcular(at, desde=(c.get("desde") or "").strip() or None,
                                     hasta=(c.get("hasta") or "").strip() or None,
-                                    modalidades=[m for m in (c.get("modalidades") or []) if isinstance(m, str)] or None)
+                                    modalidades=[m for m in (c.get("modalidades") or []) if isinstance(m, str)] or None,
+                                    municipio=(c.get("municipio") or "").strip() or None)
                 aviso(f"Atenciones extramurales de Nueva EPS: {len(calc['atenciones']):,}".replace(",", "."))
-                ruta = eet.exportar(calc, eet.carpeta_eet() / f"EET_NUEVA_EPS_{dt.datetime.now():%Y%m%d_%H%M}.xlsx")
+                mun = re.sub(r"[^A-Z0-9]+", "_", calc["municipio"]).strip("_")
+                ruta = eet.exportar(calc, eet.carpeta_eet() / f"EET_NUEVA_EPS_{mun}_{dt.datetime.now():%Y%m%d_%H%M}.xlsx")
                 res = {**eet.resumen_json(calc), "excel": ruta.name}
                 eet._guardar_json("ultimo.json", res)
                 t["resultado"], t["salida"] = {"eet": True, "excel": ruta.name}, str(ruta.parent)

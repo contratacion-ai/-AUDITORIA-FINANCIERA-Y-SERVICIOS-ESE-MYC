@@ -277,7 +277,8 @@
       <div class="tarjeta"><h2>2. Extraer de los RIPS JSON de Drive</h2>
         <p class="nota">Atenciones de <b>Nueva EPS</b> (EPS de la factura electrónica) en modalidad <b>extramural</b>, separadas
           por régimen (tipo de usuario del JSON: 01-03 contributivo, 04 subsidiado) y por municipio de la sede, mes a mes.</p>
-        <div class="barra-tabla"><label>Desde <input id="eet-desde" placeholder="AAAA-MM" style="width:90px"></label>
+        <div class="barra-tabla"><label>Municipio <select id="eet-municipio"><option value="">Todos</option></select></label>
+          <label>Desde <input id="eet-desde" placeholder="AAAA-MM" style="width:90px"></label>
           <label>Hasta <input id="eet-hasta" placeholder="AAAA-MM" style="width:90px"></label></div>
         <div id="eet-mods" class="nota"></div>
         <button class="pri" id="eet-calcular">Extraer y calcular frecuencias</button>
@@ -564,6 +565,10 @@ async function pintarEet(){
   $$("[data-del]").forEach(a => a.onclick = async ev => { ev.preventDefault(); const [r, m] = a.dataset.del.split("|");
     if (!confirm(`¿Quitar el modelo ${r} ${m}?`)) return;
     await fetch(`/api/eet/modelos?regimen=${encodeURIComponent(r)}&municipio=${encodeURIComponent(m)}`, {method: "DELETE"}); pintarEet(); });
+  if (!$("#eet-municipio").dataset.listo){
+    $("#eet-municipio").innerHTML = `<option value="">Todos</option>` + e.lista_municipios.map(m => `<option>${esc(m)}</option>`).join("");
+    $("#eet-municipio").dataset.listo = 1;
+  }
   if (!$("#eet-mods").dataset.listo){
     $("#eet-mods").innerHTML = "Modalidades: " + Object.entries(e.modalidades).map(([k, v]) =>
       `<label style="margin-right:10px"><input type="checkbox" class="eet-m" value="${k}" ${e.extramurales.includes(k) ? "checked" : ""}> ${k} ${esc(v)}</label>`).join("");
@@ -574,7 +579,7 @@ async function pintarEet(){
 function pintarEetResultado(r){
   if (!r){ $("#eet-resultado").innerHTML = ""; return; }
   const claves = Object.keys(r.tablas);
-  $("#eet-resultado").innerHTML = `<div class="tarjeta"><h2>Frecuencias EET Nueva EPS · ${esc(r.meses[0] || "")} a ${esc(r.meses[r.meses.length - 1] || "")}</h2>
+  $("#eet-resultado").innerHTML = `<div class="tarjeta"><h2>Frecuencias EET Nueva EPS · ${r.municipio && r.municipio !== "TODOS" ? esc(r.municipio) + " · " : ""}${esc(r.meses[0] || "")} a ${esc(r.meses[r.meses.length - 1] || "")}</h2>
     <p class="nota">Calculado ${esc(r.generado.replace("T", " "))} · modalidades ${esc(r.modalidades.join(", "))} ·
       ${Object.entries(r.por_modalidad).map(([k, v]) => `${esc(k)}: ${ent(v)}`).join(" · ") || "sin atenciones extramurales"}
       · <a class="boton ver" href="/api/eet/excel">⬇ Excel con el modelo de la propuesta</a></p>
@@ -616,7 +621,8 @@ document.addEventListener("click", async e => {
   if (e.target.id === "eet-calcular"){
     const mods = $$(".eet-m").filter(x => x.checked).map(x => x.value);
     const r = await fetch("/api/eet/calcular", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({desde: $("#eet-desde").value, hasta: $("#eet-hasta").value, modalidades: mods})});
+      body: JSON.stringify({desde: $("#eet-desde").value, hasta: $("#eet-hasta").value, modalidades: mods,
+                            municipio: $("#eet-municipio").value})});
     const {id} = await r.json(); const log = $("#eet-log"); log.style.display = "block"; log.textContent = "";
     e.target.disabled = true; let linea = 0;
     const seguir = async () => {

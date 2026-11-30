@@ -94,6 +94,8 @@ Frecuencias de CUPS de los **Equipos Extramurales en Territorio** de Nueva EPS, 
    / meses del contrato × meses analizados), % de cumplimiento, valor a tarifa de la propuesta, proyección a 12 meses,
    frecuencia por 1.000 afiliados y CUPS fuera de la propuesta. Excel con el **formato de la propuesta** (fórmulas) más
    resumen y detalle de atenciones.
+4. **Por municipio**: elija el municipio (o «Todos») antes de calcular; el Excel sale con su nombre
+   (`EET_NUEVA_EPS_FORTUL_….xlsx`) y trae sus dos regímenes.
 
 Supuestos a confirmar: los eventos del modelo son del plazo del contrato (12 meses); Centro de Salud de Panamá y Hospital
 San Ricardo Pampuri se cuentan en Arauquita y Hospital Juan de Dios en Puerto Rondón (`nota_tecnica.SEDES_MUNICIPIO`).
