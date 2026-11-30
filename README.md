@@ -97,6 +97,9 @@ Frecuencias de CUPS de los **Equipos Extramurales en Territorio** de Nueva EPS, 
 4. **JSON de los EET** (v1.11): en la tarjeta 3 se suben los RIPS JSON de los equipos extramurales (con su XML, sueltos,
    carpeta o ZIP) por municipio; quedan guardados en `<datos>/eet/json/<MUNICIPIO>`. Como son de los EET no se filtran
    por modalidad y, sin XML, se toman como de Nueva EPS. Fuente «JSON de los EET cargados aquí» para calcular con ellos.
+   **JSON unificado de varios municipios** (v1.12): elija «VARIOS»; cada atención va al municipio de residencia del
+   afiliado (`codMunicipioResidencia`, DANE: 81065 Arauquita, 81794 Tame, 81300 Fortul, 81736 Saravena, 81001 Arauca,
+   81220 Cravo Norte, 81591 Puerto Rondón). En Drive, el municipio sigue saliendo de la sede (y del DANE si la sede no lo dice).
 5. **Comparar** (fuente «JSON de los EET vs. JSON de Drive»): por CUPS y mes (eventos EET, Drive extramural y Drive en las
    mismas facturas) y por factura: EN DRIVE, NO ESTÁ EN DRIVE, EN DRIVE CON OTRA CANTIDAD, EN DRIVE COMO INTRAMURAL U OTRA
    MODALIDAD y EXTRAMURAL EN DRIVE, NO ESTÁ EN LOS JSON EET. Hojas «Comparación CUPS EET-Drive» y «Comparación facturas».

@@ -933,7 +933,8 @@ async def eet_json(request: Request):
     from .. import eet
 
     async with request.form(max_files=MAX_ARCHIVOS_FORMULARIO, max_fields=MAX_ARCHIVOS_FORMULARIO) as form:
-        municipio = eet._municipio_de(_texto(form, "municipio"))
+        elegido = _texto(form, "municipio").strip().upper()
+        municipio = eet.VARIOS if elegido.startswith(eet.VARIOS) else eet._municipio_de(elegido)
         if not municipio:
             raise HTTPException(400, "Elija el municipio al que pertenecen estos JSON de los EET.")
         archivos = [a for a in form.getlist("archivos") if not isinstance(a, str)]

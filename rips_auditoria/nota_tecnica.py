@@ -197,7 +197,7 @@ COLS_AT = ["fuente", "tipo_archivo", "sede", "archivo", "linea", "factura", "cod
            "nota",
            # sólo JSON (Res. 2275): modalidad de atención (01 intramural, 02-04 extramural…), tipo de usuario
            # (01-03 contributivo, 04 subsidiado…), cantidad, valor, contrato de la FEV y zona de residencia
-           "modalidad", "tipo_usuario", "cantidad", "valor", "contrato_fev", "zona"]
+           "modalidad", "tipo_usuario", "cantidad", "valor", "contrato_fev", "zona", "municipio_residencia"]
 
 
 def atenciones_txt(resultado) -> pd.DataFrame:
@@ -308,6 +308,7 @@ def atenciones_json(entradas, hospital: str | None = None) -> pd.DataFrame:
                             "cantidad": _cantidad(s, lista), "valor": _numero(s.get("vrServicio")),
                             "contrato_fev": (fev.get(str(factura.get("numFactura") or "").strip().upper()) or {}).get("contrato", ""),
                             "zona": str(u.get("codZonaTerritorialResidencia") or "").strip(),
+                            "municipio_residencia": str(u.get("codMunicipioResidencia") or "").strip(),
                         })
     return pd.DataFrame(filas, columns=COLS_AT) if filas else pd.DataFrame(columns=COLS_AT)
 

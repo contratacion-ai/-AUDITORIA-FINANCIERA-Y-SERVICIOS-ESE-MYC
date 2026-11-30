@@ -289,7 +289,8 @@
     </div>
     <div class="tarjeta"><h2>3. Cargar JSON de los EET</h2>
       <p class="nota">Suba los RIPS JSON de los equipos extramurales (con su XML de la factura si lo tiene; sueltos, la carpeta
-        o el ZIP) y elija el municipio. Quedan guardados por municipio; luego en la tarjeta 2 elija la fuente «JSON de los EET
+        o el ZIP) y elija el municipio. Si el JSON está <b>unificado con todos los municipios</b>, elija «VARIOS»: cada atención va
+        al municipio de residencia del afiliado (código DANE del JSON: 81065 Arauquita, 81794 Tame, 81300 Fortul…). Quedan guardados por municipio; luego en la tarjeta 2 elija la fuente «JSON de los EET
         cargados aquí» y calcule.</p>
       <div class="barra-tabla"><label>Municipio <select id="eet-json-mun"><option value="">(elija)</option></select></label>
         <input type="file" id="eet-json-arch" multiple accept=".json,.xml,.zip,application/json">
@@ -584,7 +585,8 @@ async function pintarEet(){
     await fetch(`/api/eet/modelos?regimen=${encodeURIComponent(r)}&municipio=${encodeURIComponent(m)}`, {method: "DELETE"}); pintarEet(); });
   if (!$("#eet-municipio").dataset.listo){
     $("#eet-municipio").innerHTML = `<option value="">Todos</option>` + e.lista_municipios.map(m => `<option>${esc(m)}</option>`).join("");
-    $("#eet-json-mun").innerHTML = `<option value="">(elija)</option>` + e.lista_municipios.map(m => `<option>${esc(m)}</option>`).join("");
+    $("#eet-json-mun").innerHTML = `<option value="">(elija)</option><option value="VARIOS">VARIOS · JSON unificado (municipio de residencia de cada afiliado)</option>` +
+      e.lista_municipios.map(m => `<option>${esc(m)}</option>`).join("");
     $("#eet-municipio").dataset.listo = 1;
   }
   $("#eet-json-lista").innerHTML = e.json_cargados.length ? "<b>JSON de los EET cargados:</b><br>" + e.json_cargados.map(x =>
@@ -677,7 +679,7 @@ document.addEventListener("click", async e => {
     if (r.status === 404 && d.detail === "Not Found"){ alert(VIEJA); return; }
     if (!r.ok){ alert(d.detail); return; }
     $("#eet-json-arch").value = ""; $("#eet-json-carp").value = "";
-    $("#eet-fuente").value = "cargados"; $("#eet-municipio").value = mun;
+    $("#eet-fuente").value = "cargados"; $("#eet-municipio").value = mun === "VARIOS" ? "" : mun;
     alert(`Se cargaron ${d.guardados} archivo(s) de ${mun}${d.ignorados ? ` (${d.ignorados} ignorados: no son JSON, XML ni ZIP)` : ""}. ` +
           "Ahora pulse «Extraer y calcular frecuencias».");
     pintarEet(); return;

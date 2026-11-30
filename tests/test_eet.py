@@ -226,3 +226,30 @@ def test_json_de_los_eet_cargados_y_comparacion_con_drive(tmp_path, modelo_xlsx,
     ruta.write_bytes(xl.content)
     assert {"Comparación CUPS EET-Drive", "Comparación facturas"} <= set(openpyxl.load_workbook(ruta).sheetnames)
     assert c.delete("/api/eet/json", params={"municipio": "FORTUL"}).json()["json_cargados"] == []
+
+
+def test_json_unificado_de_varios_municipios(tmp_path, monkeypatch):
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+
+    from rips_auditoria.web import servidor
+
+    monkeypatch.setenv("AUDITORIA_ESE_DIR", "/no/existe")
+
+    def usuario(doc, dane, cod):
+        u = _usuario(doc, "04", {"consultas": [_consulta(cod, "2026-03-05", "01")]})
+        u["codMunicipioResidencia"] = dane
+        return u
+
+    unificado = {"facturas": [_json("U1", [usuario("1", "81065", "890201"), usuario("2", "81794", "890201")]),
+                              _json("U2", [usuario("3", "81300", "890205"), usuario("4", "99999", "890201")])]}
+    c = TestClient(servidor.app, client=("127.0.0.1", 50000))
+    r = c.post("/api/eet/json", data={"municipio": "VARIOS"},
+               files=[("archivos", ("RIPS_UNIFICADO_FINAL.json", json.dumps(unificado).encode()))])
+    assert r.status_code == 200 and r.json()["json_cargados"][0]["municipio"] == "VARIOS"
+    calc = eet.calcular(eet.atenciones_cargadas(), todas_son_eet=True)
+    por = {x["clave"]: x["atenciones"] for x in calc["resumen"]}
+    assert por == {"SUBSIDIADO · ARAUQUITA": 1, "SUBSIDIADO · TAME": 1, "SUBSIDIADO · FORTUL": 1,
+                   "SUBSIDIADO · SIN MUNICIPIO": 1}
+    assert [x["clave"] for x in eet.calcular(eet.atenciones_cargadas(), todas_son_eet=True, municipio="TAME")["resumen"]] == [
+        "SUBSIDIADO · TAME"]

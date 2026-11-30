@@ -41,6 +41,10 @@ MODALIDADES = {"01": "Intramural", "02": "Extramural unidad móvil", "03": "Extr
 EXTRAMURALES = ["02", "03", "04"]
 REGIMEN_USUARIO = {"01": "CONTRIBUTIVO", "02": "CONTRIBUTIVO", "03": "CONTRIBUTIVO", "04": "SUBSIDIADO"}
 MUNICIPIOS = ["ARAUQUITA", "TAME", "FORTUL", "SARAVENA", "ARAUCA", "CRAVO NORTE", "PUERTO RONDON"]
+# Código DANE del municipio de residencia del afiliado (codMunicipioResidencia del JSON) -> municipio
+DANE = {"81001": "ARAUCA", "81065": "ARAUQUITA", "81220": "CRAVO NORTE", "81300": "FORTUL", "81591": "PUERTO RONDON",
+        "81736": "SARAVENA", "81794": "TAME"}
+VARIOS = "VARIOS"  # JSON unificado con varios municipios: el municipio sale de cada atención
 NUEVA_EPS = {"textos": ["NUEVA EPS", "NUEVA EMPRESA PROMOTORA"], "nits": ["900156264"]}
 COLS_MODELO = ["regimen", "municipio", "codigo", "descripcion", "grupo", "ruta", "eventos", "valor_unitario"]
 
@@ -277,8 +281,11 @@ def filtrar_eet(at: pd.DataFrame, modalidades=None, sedes_municipio: dict | None
         d = at[es_nueva_eps(at) & at["modalidad"].fillna("").isin(modalidades)].copy()
     d["regimen"] = d["tipo_usuario"].fillna("").map(lambda t: REGIMEN_USUARIO.get(t, f"OTRO ({t or 'sin tipo'})"))
     mapa = {**SEDES_MUNICIPIO, **(sedes_municipio or {})}
-    d["municipio"] = d["sede"].fillna("").map({s: municipio_de_sede(s, MUNICIPIOS, mapa) or "SIN MUNICIPIO"
-                                               for s in d["sede"].fillna("").unique()})
+    por_sede = d["sede"].fillna("").map({s: municipio_de_sede(s, MUNICIPIOS, mapa) for s in d["sede"].fillna("").unique()})
+    # sin municipio por la sede (p. ej. JSON unificado de varios municipios): el de residencia del afiliado (DANE)
+    dane = (d["municipio_residencia"] if "municipio_residencia" in d else pd.Series("", index=d.index)).fillna("")
+    por_dane = dane.astype(str).str.replace(r"\D", "", regex=True).str[-5:].map(DANE)
+    d["municipio"] = por_sede.where(por_sede != "", por_dane).fillna("SIN MUNICIPIO")
     d["fecha"] = pd.to_datetime(d["fecha"], errors="coerce")
     d["mes"] = d["fecha"].dt.strftime("%Y-%m")
     d["codigo"] = d["codigo_rips"].map(normalizar_codigo)
@@ -646,6 +653,6 @@ def resumen_json(calc: dict) -> dict:
             "por_modalidad": calc["por_modalidad"], "generado": dt.datetime.now().isoformat(timespec="seconds")}
 
 
-__all__ = ["EXTRAMURALES", "MODALIDADES", "atenciones_cargadas", "calcular", "comparar", "eliminar_modelo", "exportar",
+__all__ = ["DANE", "EXTRAMURALES", "MODALIDADES", "VARIOS", "atenciones_cargadas", "calcular", "comparar", "eliminar_modelo", "exportar",
            "filtrar_eet", "guardar_modelo", "json_cargados", "leer_modelo", "mes_de", "modelos", "quitar_json",
            "resumen_json"]
