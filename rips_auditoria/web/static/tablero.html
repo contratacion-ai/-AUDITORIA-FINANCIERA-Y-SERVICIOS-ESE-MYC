@@ -569,6 +569,8 @@ function pintarVista(todo){
 }
 
 /* ---------- EET Nueva EPS ---------- */
+const VIEJA = "La página es nueva pero el programa que la atiende es una versión anterior (sigue abierta en segundo plano). " +
+  "Cierre la ventana negra «CARGUE DE RIPS» (o reinicie el computador) y vuelva a abrir «Cargue RIPS ESE MyC».";
 async function pintarEet(){
   const e = await (await fetch("/api/eet/estado")).json();
   estado.eet = e;
@@ -670,8 +672,9 @@ document.addEventListener("click", async e => {
     const fd = new FormData(); fd.append("municipio", mun);
     archivos.forEach(f => fd.append("archivos", f, f.webkitRelativePath || f.name));
     e.target.disabled = true; e.target.textContent = "Cargando…";
-    const r = await fetch("/api/eet/json", {method: "POST", body: fd}); const d = await r.json();
+    const r = await fetch("/api/eet/json", {method: "POST", body: fd}); const d = await r.json().catch(() => ({}));
     e.target.disabled = false; e.target.textContent = "Cargar JSON de los EET";
+    if (r.status === 404 && d.detail === "Not Found"){ alert(VIEJA); return; }
     if (!r.ok){ alert(d.detail); return; }
     $("#eet-json-arch").value = ""; $("#eet-json-carp").value = "";
     $("#eet-fuente").value = "cargados"; $("#eet-municipio").value = mun;
@@ -683,7 +686,8 @@ document.addEventListener("click", async e => {
   if (e.target.id === "eet-cargar"){
     const f = $("#eet-archivo").files[0]; if (!f){ alert("Seleccione la propuesta (.xlsx) o el acta (.docx)."); return; }
     const fd = new FormData(); fd.append("archivo", f); fd.append("regimen", $("#eet-reg").value); fd.append("municipio", $("#eet-mun").value.trim());
-    const r = await fetch("/api/eet/modelos", {method: "POST", body: fd}); const d = await r.json();
+    const r = await fetch("/api/eet/modelos", {method: "POST", body: fd}); const d = await r.json().catch(() => ({}));
+    if (r.status === 404 && d.detail === "Not Found"){ alert(VIEJA); return; }
     if (!r.ok){ alert(d.detail); return; }
     $("#eet-archivo").value = ""; pintarEet();
   }
@@ -693,6 +697,7 @@ document.addEventListener("click", async e => {
       body: JSON.stringify({desde: $("#eet-desde").value, hasta: $("#eet-hasta").value, modalidades: mods,
                             municipio: $("#eet-municipio").value, fuente: $("#eet-fuente").value,
                             todas_son_eet: $("#eet-todas").checked})});
+    if (r.status === 404){ alert(VIEJA); return; }
     const {id} = await r.json(); const log = $("#eet-log"); log.style.display = "block"; log.textContent = "";
     e.target.disabled = true; let linea = 0;
     const seguir = async () => {

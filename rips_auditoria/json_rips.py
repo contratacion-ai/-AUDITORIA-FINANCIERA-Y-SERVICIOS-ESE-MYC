@@ -118,7 +118,8 @@ def documentos_2275(doc):
         if isinstance(doc.get("usuarios"), list):
             yield doc
             return
-        for clave in ("rips", "Rips", "RIPS", "factura", "data"):
+        # JSON unificados (varias facturas en un archivo): {"facturas": [...]}, {"rips": [...]}, {"data": [...]}…
+        for clave in ("rips", "Rips", "RIPS", "factura", "facturas", "Facturas", "FACTURAS", "data", "datos", "documentos"):
             if clave in doc:
                 yield from documentos_2275(doc[clave])
 

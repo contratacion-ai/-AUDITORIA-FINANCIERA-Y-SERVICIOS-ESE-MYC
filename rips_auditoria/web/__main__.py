@@ -35,13 +35,31 @@ def _apagar_anterior(puerto: int) -> bool:
 
     try:
         urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{puerto}/api/apagar", method="POST"), timeout=3)
-    except Exception:
-        return False
+    except Exception:  # versión sin /api/apagar u ocupada con un proceso: se cierra el programa que usa el puerto
+        _forzar_cierre(puerto)
     for _ in range(30):
         time.sleep(0.5)
         if _nuestro(puerto) is None:
             return True
-    return False
+    _forzar_cierre(puerto)
+    time.sleep(1.5)
+    return _nuestro(puerto) is None
+
+
+def _forzar_cierre(puerto: int) -> None:
+    """Windows: cierra el proceso que escucha en ``puerto`` (sólo si es la ventana de cargue: ya se verificó)."""
+    if os.name != "nt":
+        return
+    import subprocess
+
+    try:
+        salida = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, timeout=15).stdout
+        pids = {ln.split()[-1] for ln in salida.splitlines()
+                if f":{puerto} " in ln and "LISTEN" in ln.upper() and ln.split()[-1].isdigit()}
+        for pid in pids - {str(os.getpid())}:
+            subprocess.run(["taskkill", "/F", "/PID", pid], capture_output=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        pass
 
 
 def _libre(puerto: int, host: str = "127.0.0.1") -> bool:
