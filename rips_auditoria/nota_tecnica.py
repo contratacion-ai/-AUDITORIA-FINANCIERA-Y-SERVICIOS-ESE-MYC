@@ -165,7 +165,10 @@ def cargar_catalogo(ruta: str | Path, ambito: str | None = None) -> pd.DataFrame
 # Configurable en config: nota_tecnica.sedes_municipio = {"TEXTO EN LA SEDE": "MUNICIPIO"}.
 SEDES_MUNICIPIO = {
     "SAN ANTONIO": "TAME", "SAN FRANCISCO": "FORTUL", "SAN LORENZO": "ARAUQUITA",
-    "SAN JOSE": "CRAVO NORTE", "SAN JUAN DE DIOS": "PUERTO RONDON", "JESUS CORONEL": "TAME",
+    "SAN JOSE": "CRAVO NORTE", "SAN JUAN DE DIOS": "PUERTO RONDON", "JUAN DE DIOS": "PUERTO RONDON",
+    "JESUS CORONEL": "TAME",
+    # corregimientos de Arauquita (Panamá de Arauca y La Esmeralda): confirmar con la ESE
+    "PANAMA": "ARAUQUITA", "PAMPURI": "ARAUQUITA",
 }
 
 
@@ -191,7 +194,10 @@ def municipio_de_sede(sede, ambitos, mapa: dict | None = None) -> str:
 
 COLS_AT = ["fuente", "tipo_archivo", "sede", "archivo", "linea", "factura", "cod_entidad", "nombre_entidad",
            "tipo_id", "num_id", "codigo_rips", "fecha", "fecha_de_factura", "edad_anios", "con_error", "error",
-           "nota"]
+           "nota",
+           # sólo JSON (Res. 2275): modalidad de atención (01 intramural, 02-04 extramural…), tipo de usuario
+           # (01-03 contributivo, 04 subsidiado…), cantidad, valor, contrato de la FEV y zona de residencia
+           "modalidad", "tipo_usuario", "cantidad", "valor", "contrato_fev", "zona"]
 
 
 def atenciones_txt(resultado) -> pd.DataFrame:
@@ -242,6 +248,21 @@ def atenciones_txt(resultado) -> pd.DataFrame:
     return pd.concat(partes, ignore_index=True) if partes else pd.DataFrame(columns=COLS_AT)
 
 
+def _numero(v) -> float:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _cantidad(s: dict, lista: str) -> float:
+    if lista == "medicamentos":
+        return _numero(s.get("cantidadMedicamento")) or 1.0
+    if lista == "otrosServicios":
+        return _numero(s.get("cantidadOS")) or 1.0
+    return 1.0
+
+
 def atenciones_json(entradas, hospital: str | None = None) -> pd.DataFrame:
     """Registros de RIPS JSON (Res. 2275) con paciente, código y fecha de prestación."""
     from .fev_xml import indice_fev
@@ -281,6 +302,12 @@ def atenciones_json(entradas, hospital: str | None = None) -> pd.DataFrame:
                             "num_id": str(u.get("numDocumentoIdentificacion") or "").strip().upper(),
                             "codigo_rips": str(s.get(c_cod) or "").strip(), "fecha": fecha, "fecha_de_factura": False,
                             "edad_anios": edad, "con_error": False, "error": "", "nota": nota,
+                            "modalidad": str(s.get("modalidadGrupoServicioTecSal") or "").strip().zfill(2)
+                            if s.get("modalidadGrupoServicioTecSal") not in (None, "") else "",
+                            "tipo_usuario": str(u.get("tipoUsuario") or "").strip().zfill(2) if u.get("tipoUsuario") else "",
+                            "cantidad": _cantidad(s, lista), "valor": _numero(s.get("vrServicio")),
+                            "contrato_fev": (fev.get(str(factura.get("numFactura") or "").strip().upper()) or {}).get("contrato", ""),
+                            "zona": str(u.get("codZonaTerritorialResidencia") or "").strip(),
                         })
     return pd.DataFrame(filas, columns=COLS_AT) if filas else pd.DataFrame(columns=COLS_AT)
 

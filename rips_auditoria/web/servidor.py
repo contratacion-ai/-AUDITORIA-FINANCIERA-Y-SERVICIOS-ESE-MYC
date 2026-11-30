@@ -32,6 +32,7 @@ import threading
 import traceback
 import urllib.parse
 import uuid
+import zipfile
 from pathlib import Path, PurePosixPath
 
 import pandas as pd
@@ -910,6 +911,94 @@ def drive_notas(cuerpo: dict | None = None):
 
     threading.Thread(target=correr, daemon=True).start()
     return {"id": tid}
+
+
+# ---------------------------------------------------------------------------
+# EET Nueva EPS: atenciones extramurales por CUPS y mes frente a la propuesta
+# ---------------------------------------------------------------------------
+
+@app.get("/api/eet/estado")
+def eet_estado():
+    from .. import eet
+
+    _modelo, municipios = eet.modelos()
+    ultimo = eet._leer_json("ultimo.json", None)
+    return {"municipios": municipios, "resultado": ultimo, "modalidades": eet.MODALIDADES,
+            "extramurales": eet.EXTRAMURALES}
+
+
+@app.post("/api/eet/modelos")
+async def eet_modelo(request: Request):
+    from .. import eet
+
+    async with request.form() as form:
+        archivo = form.get("archivo")
+        if archivo is None or not hasattr(archivo, "read"):
+            raise HTTPException(400, "Seleccione la propuesta (.xlsx) o el acta de negociación (.docx).")
+        tmp = carpeta_datos() / "temporal" / f"eet_{uuid.uuid4().hex[:8]}"
+        ruta = _ruta_segura(tmp, Path(archivo.filename or "modelo.xlsx").name)
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_bytes(await archivo.read())
+        try:
+            return {"municipios": eet.guardar_modelo(ruta, _texto(form, "regimen"), _texto(form, "municipio"))}
+        except (ValueError, KeyError, zipfile.BadZipFile) as exc:
+            raise HTTPException(400, f"No se pudo leer el modelo: {exc}") from exc
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+@app.delete("/api/eet/modelos")
+def eet_modelo_eliminar(regimen: str, municipio: str):
+    from .. import eet
+
+    eet.eliminar_modelo(regimen, municipio)
+    return {"ok": True}
+
+
+@app.post("/api/eet/calcular")
+def eet_calcular(cuerpo: dict | None = None):
+    from .. import eet
+
+    c = cuerpo or {}
+    tid = uuid.uuid4().hex[:10]
+    t = {"id": tid, "estado": "en cola", "fase": "En cola", "inicio": dt.datetime.now().isoformat(timespec="seconds"),
+         "entradas": ["EET Nueva EPS"], "log": [], "resultado": None, "error": None, "salida": None}
+    _trabajos[tid] = t
+
+    def correr():
+        aviso = lambda m: t["log"].append(f"{dt.datetime.now():%H:%M:%S}  {m}")  # noqa: E731
+        try:
+            with _turno:
+                t["estado"], t["fase"] = "procesando", "Leyendo los RIPS JSON de Drive (EET Nueva EPS)"
+                at = drive.atenciones_drive(aviso=aviso)
+                t["fase"] = "Calculando frecuencias por CUPS y mes frente a la propuesta"
+                calc = eet.calcular(at, desde=(c.get("desde") or "").strip() or None,
+                                    hasta=(c.get("hasta") or "").strip() or None,
+                                    modalidades=[m for m in (c.get("modalidades") or []) if isinstance(m, str)] or None)
+                aviso(f"Atenciones extramurales de Nueva EPS: {len(calc['atenciones']):,}".replace(",", "."))
+                ruta = eet.exportar(calc, eet.carpeta_eet() / f"EET_NUEVA_EPS_{dt.datetime.now():%Y%m%d_%H%M}.xlsx")
+                res = {**eet.resumen_json(calc), "excel": ruta.name}
+                eet._guardar_json("ultimo.json", res)
+                t["resultado"], t["salida"] = {"eet": True, "excel": ruta.name}, str(ruta.parent)
+                t["estado"], t["fase"] = "terminado", "Frecuencias EET calculadas"
+        except Exception as exc:  # se muestra en la pestaña
+            t["estado"], t["fase"] = "error", "No se calcularon las frecuencias EET"
+            t["error"] = str(exc) if isinstance(exc, drive.ErrorDrive) else f"{type(exc).__name__}: {exc}"
+            t["log"].append(t["error"] if isinstance(exc, drive.ErrorDrive) else traceback.format_exc(limit=3))
+
+    threading.Thread(target=correr, daemon=True).start()
+    return {"id": tid}
+
+
+@app.get("/api/eet/excel")
+def eet_excel():
+    from .. import eet
+
+    ultimo = eet._leer_json("ultimo.json", None)
+    ruta = eet.carpeta_eet() / (ultimo or {}).get("excel", "-")
+    if not ultimo or not ruta.exists():
+        raise HTTPException(404, "Todavía no se han calculado las frecuencias EET.")
+    return FileResponse(ruta, filename=ruta.name)
 
 
 _programador: dict = {"hilo": None, "detener": threading.Event()}

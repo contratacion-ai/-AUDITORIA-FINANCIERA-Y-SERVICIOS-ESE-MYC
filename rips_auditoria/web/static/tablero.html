@@ -133,6 +133,7 @@
     <button data-v="consolidado">Consolidado RIPS</button>
     <button data-v="alertas">Alertas y análisis</button>
     <button data-v="plan">Plan de acción</button>
+    <button data-v="eet">EET Nueva EPS</button>
     <button data-v="aplicativo">Aplicativo de auditoría</button>
     <button data-v="cupsenr">CUPS enriquecido</button>
     <button data-v="farmacia">Medicamentos vs farmacia</button>
@@ -260,6 +261,29 @@
         <span id="pl-cuenta"></span></div>
       <div class="tabla"><table id="pl-tabla"></table></div></div>
     <div class="tarjeta"><h2>Tareas abiertas por responsable</h2><div class="tabla"><table id="pl-resp-tabla"></table></div></div>
+  </section>
+
+  <section class="vista" id="v-eet">
+    <div class="rej2">
+      <div class="tarjeta"><h2>1. Modelo de la propuesta</h2>
+        <p class="nota">Cargue la propuesta en Excel (p. ej. «PROPUESTA MUNICIPIO DE FORTUL CONTRIBUTIVO») o el acta de
+          negociación EET en Word: se toman los CUPS con grupo, ruta, eventos y valor de cada municipio y régimen.</p>
+        <input type="file" id="eet-archivo" accept=".xlsx,.docx">
+        <div class="barra-tabla"><label>Régimen <select id="eet-reg"><option value="">(del archivo)</option>
+          <option>SUBSIDIADO</option><option>CONTRIBUTIVO</option></select></label>
+          <label>Municipio <input id="eet-mun" placeholder="(del archivo)" style="width:140px"></label>
+          <button class="sec" id="eet-cargar">Cargar modelo</button></div>
+        <div id="eet-modelos" class="nota"></div></div>
+      <div class="tarjeta"><h2>2. Extraer de los RIPS JSON de Drive</h2>
+        <p class="nota">Atenciones de <b>Nueva EPS</b> (EPS de la factura electrónica) en modalidad <b>extramural</b>, separadas
+          por régimen (tipo de usuario del JSON: 01-03 contributivo, 04 subsidiado) y por municipio de la sede, mes a mes.</p>
+        <div class="barra-tabla"><label>Desde <input id="eet-desde" placeholder="AAAA-MM" style="width:90px"></label>
+          <label>Hasta <input id="eet-hasta" placeholder="AAAA-MM" style="width:90px"></label></div>
+        <div id="eet-mods" class="nota"></div>
+        <button class="pri" id="eet-calcular">Extraer y calcular frecuencias</button>
+        <pre id="eet-log" style="display:none;max-height:180px;overflow:auto;background:#10201A;color:#CFE8D4;padding:8px;border-radius:8px;font-size:12px"></pre></div>
+    </div>
+    <div id="eet-resultado"></div>
   </section>
 
   <section class="vista" id="v-aplicativo">
@@ -498,7 +522,7 @@ async function iniciar(){
   const sel = (id, lista, vacio) => $(id).innerHTML = `<option value="">${vacio}</option>` + lista.map(m => `<option>${esc(m)}</option>`).join("");
   sel("#dp-mes", o.meses, "(todos los meses)"); sel("#dp-sede", o.sede, "(todas las sedes)");
   if (!o.meses.length){ $("#sin-datos").style.display = "block";
-    $$(".vista").forEach(v => v.style.display = ["v-depuracion", "v-cupsenr", "v-farmacia"].includes(v.id) ? "" : "none"); return; }
+    $$(".vista").forEach(v => v.style.display = ["v-depuracion", "v-cupsenr", "v-farmacia", "v-eet"].includes(v.id) ? "" : "none"); return; }
   const opciones = (sel, lista, vacio) => $(sel).innerHTML = `<option value="">${vacio}</option>` + lista.map(m => `<option>${esc(m)}</option>`).join("");
   opciones("#f-desde", o.meses, "(primero)"); opciones("#f-hasta", o.meses, "(último)");
   $$(".multi").forEach(m => multi(m, m.dataset.f, o[m.dataset.f] || []));
@@ -521,11 +545,90 @@ function pintarVista(todo){
   if (v === "depuracion") return pintarDepuracion();
   if (v === "cupsenr") return pintarCupsEnr();
   if (v === "farmacia") return pintarFarmacia();
+  if (v === "eet") return pintarEet();
   if (!d) return;
   ({resumen: pintarResumen, comparativos: pintarComparativo, frecuencias: pintarFrecuencias, empresa: pintarEmpresa, sede: pintarSede,
     servicio: pintarServicio, cups: pintarCups, consolidado: () => tablaPaginada("tp-consolidado", "consolidado"),
-    alertas: pintarAlertas, aplicativo: pintarAplicativo, plan: pintarPlan})[v](d);
+    alertas: pintarAlertas, aplicativo: pintarAplicativo, plan: pintarPlan, eet: pintarEet})[v](d);
 }
+
+/* ---------- EET Nueva EPS ---------- */
+async function pintarEet(){
+  const e = await (await fetch("/api/eet/estado")).json();
+  estado.eet = e;
+  $("#eet-modelos").innerHTML = e.municipios.length ? "<b>Modelos cargados:</b><br>" + e.municipios.map(m =>
+    `${esc(m.regimen)} · <b>${esc(m.municipio)}</b> · ${ent(m.codigos)} CUPS · ${m.poblacion ? ent(m.poblacion) + " afiliados · " : ""}` +
+    `${m.equipos ? ent(m.equipos) + " equipo(s) · " : ""}EAE ${pesos(m.valor_eae || 0)} · ${esc(m.archivo)} ` +
+    `<a href="#" data-del="${esc(m.regimen)}|${esc(m.municipio)}">quitar</a>`).join("<br>")
+    : "Todavía no hay modelos: cargue el acta EET (subsidiado) y la propuesta contributivo.";
+  $$("[data-del]").forEach(a => a.onclick = async ev => { ev.preventDefault(); const [r, m] = a.dataset.del.split("|");
+    if (!confirm(`¿Quitar el modelo ${r} ${m}?`)) return;
+    await fetch(`/api/eet/modelos?regimen=${encodeURIComponent(r)}&municipio=${encodeURIComponent(m)}`, {method: "DELETE"}); pintarEet(); });
+  if (!$("#eet-mods").dataset.listo){
+    $("#eet-mods").innerHTML = "Modalidades: " + Object.entries(e.modalidades).map(([k, v]) =>
+      `<label style="margin-right:10px"><input type="checkbox" class="eet-m" value="${k}" ${e.extramurales.includes(k) ? "checked" : ""}> ${k} ${esc(v)}</label>`).join("");
+    $("#eet-mods").dataset.listo = 1;
+  }
+  pintarEetResultado(e.resultado);
+}
+function pintarEetResultado(r){
+  if (!r){ $("#eet-resultado").innerHTML = ""; return; }
+  const claves = Object.keys(r.tablas);
+  $("#eet-resultado").innerHTML = `<div class="tarjeta"><h2>Frecuencias EET Nueva EPS · ${esc(r.meses[0] || "")} a ${esc(r.meses[r.meses.length - 1] || "")}</h2>
+    <p class="nota">Calculado ${esc(r.generado.replace("T", " "))} · modalidades ${esc(r.modalidades.join(", "))} ·
+      ${Object.entries(r.por_modalidad).map(([k, v]) => `${esc(k)}: ${ent(v)}`).join(" · ") || "sin atenciones extramurales"}
+      · <a class="boton ver" href="/api/eet/excel">⬇ Excel con el modelo de la propuesta</a></p>
+    ${r.sedes_sin_municipio.length ? `<div class="aviso">Sedes sin municipio: ${esc(r.sedes_sin_municipio.join(", "))}</div>` : ""}
+    <div class="tabla"><table><thead><tr><th>Régimen</th><th>Municipio</th><th class="n">Población</th><th class="n">Equipos</th>
+      <th class="n">Valor EAE propuesta</th><th class="n">Eventos ejecutados</th><th class="n">Pacientes únicos</th><th class="n">% cumplimiento</th>
+      <th class="n">Valor ejecutado (tarifa)</th><th class="n">Proyectado 12 meses</th><th class="n">CUPS fuera de propuesta</th></tr></thead><tbody>
+      ${r.resumen.map(x => `<tr><td>${esc(x.regimen)}</td><td><b>${esc(x.municipio)}</b></td><td class="n">${x.poblacion ? ent(x.poblacion) : ""}</td>
+        <td class="n">${x.equipos ? ent(x.equipos) : ""}</td><td class="n">${x.valor_eae_propuesta ? pesos(x.valor_eae_propuesta) : ""}</td>
+        <td class="n">${ent(x.atenciones)}</td><td class="n">${ent(x.pacientes_unicos)}</td>
+        <td class="n">${x.cumplimiento_pct == null ? "" : `<b style="color:${x.cumplimiento_pct >= 100 ? "var(--verde-osc,#0E6B16)" : x.cumplimiento_pct >= 80 ? "#8A5A00" : "var(--critica)"}">${dec(x.cumplimiento_pct, 1)}%</b>`}</td>
+        <td class="n">${pesos(x.valor_ejecutado_tarifa)}</td><td class="n">${pesos(x.valor_proyectado_12m)}</td><td class="n">${ent(x.codigos_fuera_propuesta)}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="tarjeta"><h2>CUPS mes a mes</h2><div class="barra-tabla"><label>Régimen · municipio <select id="eet-sel">
+      ${claves.map(k => `<option>${esc(k)}</option>`).join("")}</select></label>
+      <label><input type="checkbox" id="eet-solo"> Sólo CUPS con atenciones</label></div>
+      <div class="tabla"><table id="eet-tabla"></table></div></div>`;
+  const pintar = () => {
+    const filas = (r.tablas[$("#eet-sel").value] || []).filter(f => !$("#eet-solo").checked || f.total_ejecutado > 0);
+    $("#eet-tabla").innerHTML = `<thead><tr><th>CUPS</th><th>Descripción</th><th>Grupo</th><th>Ruta</th><th class="n">Eventos propuesta</th>` +
+      r.meses.map(m => `<th class="n">${esc(m)}</th>`).join("") +
+      `<th class="n">Total</th><th class="n">Pacientes</th><th class="n">Meta período</th><th class="n">% cumpl.</th><th class="n">Proyectado 12m</th><th class="n">x 1.000 afil.</th></tr></thead><tbody>` +
+      filas.map(f => `<tr${f.grupo === "FUERA DE LA PROPUESTA" ? ' style="background:#FFF6D5"' : ""}><td>${esc(f.codigo)}</td><td>${esc(f.descripcion)}</td><td>${esc(f.grupo)}</td><td>${esc(f.ruta)}</td>
+        <td class="n">${dec(f.eventos_propuesta, 0)}</td>${r.meses.map(m => `<td class="n">${f[m] ? ent(f[m]) : ""}</td>`).join("")}
+        <td class="n"><b>${ent(f.total_ejecutado)}</b></td><td class="n">${ent(f.pacientes_unicos)}</td><td class="n">${dec(f.meta_periodo, 1)}</td>
+        <td class="n">${f.cumplimiento_pct == null ? "" : dec(f.cumplimiento_pct, 0) + "%"}</td><td class="n">${dec(f.eventos_proyectados_12m, 0)}</td>
+        <td class="n">${f.frecuencia_x1000 == null ? "" : dec(f.frecuencia_x1000, 2)}</td></tr>`).join("") + "</tbody>";
+  };
+  $("#eet-sel").onchange = pintar; $("#eet-solo").onchange = pintar; pintar();
+}
+document.addEventListener("click", async e => {
+  if (e.target.id === "eet-cargar"){
+    const f = $("#eet-archivo").files[0]; if (!f){ alert("Seleccione la propuesta (.xlsx) o el acta (.docx)."); return; }
+    const fd = new FormData(); fd.append("archivo", f); fd.append("regimen", $("#eet-reg").value); fd.append("municipio", $("#eet-mun").value.trim());
+    const r = await fetch("/api/eet/modelos", {method: "POST", body: fd}); const d = await r.json();
+    if (!r.ok){ alert(d.detail); return; }
+    $("#eet-archivo").value = ""; pintarEet();
+  }
+  if (e.target.id === "eet-calcular"){
+    const mods = $$(".eet-m").filter(x => x.checked).map(x => x.value);
+    const r = await fetch("/api/eet/calcular", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({desde: $("#eet-desde").value, hasta: $("#eet-hasta").value, modalidades: mods})});
+    const {id} = await r.json(); const log = $("#eet-log"); log.style.display = "block"; log.textContent = "";
+    e.target.disabled = true; let linea = 0;
+    const seguir = async () => {
+      const t = await (await fetch(`/api/cargues/${id}?desde=${linea}`)).json();
+      if (t.log.length){ log.textContent += t.log.join("\n") + "\n"; log.scrollTop = 1e9; } linea = t.lineas_log;
+      if (t.estado === "terminado"){ e.target.disabled = false; log.textContent += t.fase + "\n"; pintarEet(); return; }
+      if (t.estado === "error"){ e.target.disabled = false; log.textContent += "ERROR: " + (t.error || "") + "\n"; return; }
+      setTimeout(seguir, 1500);
+    };
+    seguir();
+  }
+});
 
 /* ---------- Plan de acción ---------- */
 async function pintarPlan(){

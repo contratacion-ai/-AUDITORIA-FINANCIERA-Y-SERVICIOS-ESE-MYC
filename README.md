@@ -79,6 +79,25 @@ CUV (los `ResultadosMSPS_…`); no lee los RIPS TXT de Drive y al aplicativo env
 papelera). **«Generar notas técnicas con los JSON de Drive»** arma las notas de las EPS guardadas (una por municipio
 cuando la nota los trae) con todos los JSON de la carpeta, sin volver a cargar nada.
 
+### EET Nueva EPS (v1.10, pestaña del tablero)
+
+Frecuencias de CUPS de los **Equipos Extramurales en Territorio** de Nueva EPS, mes a mes, con el modelo de la propuesta
+(`eet.py`):
+
+1. **Modelo**: cargue el acta de negociación EET (Word: una tabla de CUPS por municipio con población, equipos y valor
+   EAE; régimen y plazo del acta) y/o la propuesta en Excel (hoja «FORTUL CONTRIBUTIVO»: `CODIGOCUP`,
+   `DESCRIPCIONCUP`, `GRUPO`, `RUTA`, `EVENTOS`, `VALOR UNITARIO`). Se guarda por régimen y municipio.
+2. **Extraer**: lee los RIPS JSON de Drive y toma las atenciones de **Nueva EPS** (FEV) en modalidad **extramural**
+   (`modalidadGrupoServicioTecSal` 02 unidad móvil, 03 domiciliaria, 04 jornada de salud; configurable), por **régimen**
+   (`tipoUsuario` 01-03 contributivo, 04 subsidiado) y **municipio** de la sede.
+3. **Resultado** por régimen y municipio: CUPS × mes (eventos), pacientes únicos, meta del período (eventos de la propuesta
+   / meses del contrato × meses analizados), % de cumplimiento, valor a tarifa de la propuesta, proyección a 12 meses,
+   frecuencia por 1.000 afiliados y CUPS fuera de la propuesta. Excel con el **formato de la propuesta** (fórmulas) más
+   resumen y detalle de atenciones.
+
+Supuestos a confirmar: los eventos del modelo son del plazo del contrato (12 meses); Centro de Salud de Panamá y Hospital
+San Ricardo Pampuri se cuentan en Arauquita y Hospital Juan de Dios en Puerto Rondón (`nota_tecnica.SEDES_MUNICIPIO`).
+
 ### Plan de acción (v1.9, pestaña del tablero)
 
 Cada alerta del tablero es una tarea (`plan_accion.py`) con prioridad (1 esta semana · 2 antes del cierre · 3
@@ -428,6 +447,7 @@ rips_auditoria/
   drive.py            carpeta de Google Drive (sincronizada o por API): novedades por hospital-mes y envío al aplicativo
   cuv.py              resultado de validación del Ministerio (CUV) por factura
   plan_accion.py      plan de acción de las alertas: responsable, fecha límite, estado y cierre verificado
+  eet.py              EET Nueva EPS: atenciones extramurales por CUPS y mes frente al modelo de la propuesta
   cruce_medicamentos.py  medicamentos facturados en RIPS vs. portafolio de farmacia (por CUM)
   nota_tecnica.py     nota técnica de capitación: pacientes únicos por CUPS y mes, calidad de datos
   nota_lectura.py     lectura de notas técnicas (lista, una hoja por municipio, matriz de PyM)

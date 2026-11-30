@@ -1,0 +1,155 @@
+"""EET Nueva EPS: atenciones extramurales por CUPS y mes frente al modelo de la propuesta."""
+
+from __future__ import annotations
+
+import json
+import time
+import zipfile
+
+import openpyxl
+import pandas as pd
+import pytest
+
+from rips_auditoria import drive, eet
+
+from .test_json_cargue import _fev_xml
+
+
+def _json(numero, usuarios):
+    return {"numDocumentoIdObligado": "900034131", "numFactura": numero, "tipoNota": None, "numNota": None,
+            "usuarios": usuarios}
+
+
+def _usuario(doc, tipo_usuario, servicios):
+    return {"tipoDocumentoIdentificacion": "CC", "numDocumentoIdentificacion": doc, "tipoUsuario": tipo_usuario,
+            "fechaNacimiento": "1980-01-01", "codZonaTerritorialResidencia": "01", "servicios": servicios}
+
+
+def _consulta(cod, fecha, modalidad, valor=30000):
+    return {"codPrestador": "817940020603", "fechaInicioAtencion": f"{fecha} 08:00", "codConsulta": cod,
+            "modalidadGrupoServicioTecSal": modalidad, "vrServicio": valor}
+
+
+def _factura(raiz, hospital, mes, numero, usuarios, eps=("NUEVA EMPRESA PROMOTORA DE SALUD S.A.", "900156264")):
+    d = raiz / hospital / mes / "JSON" / numero
+    d.mkdir(parents=True)
+    (d / f"{numero}.json").write_text(json.dumps(_json(numero, usuarios)), encoding="utf-8")
+    (d / f"{numero}.xml").write_bytes(_fev_xml(numero, eps[0], eps[1], 30000))
+
+
+@pytest.fixture
+def modelo_xlsx(tmp_path):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "FORTUL CONTRIBUTIVO "
+    ws.append(["CODIGOCUP", "DESCRIPCIONCUP", "GRUPO", "RUTA", "EVENTOS", "VALOR UNITARIO", "TOTALES"])
+    ws.append([890201, "CONSULTA DE PRIMERA VEZ POR MEDICINA GENERAL(5313)", "MEDICINA GENERAL", "MULTIRUTA", 24, 43513.3, "=F2*E2"])
+    ws.append([890205, "CONSULTA DE PRIMERA VEZ POR ENFERMERIA(5318)", "APOYO TERAPEUTICO", "MULTIRUTA", 12, 37426.2, "=F3*E3"])
+    ws.append(["TOTALES", None, None, None, None, None, "=SUM(G2:G3)"])
+    ruta = tmp_path / "PROPUESTA_MUNICIPIO_DE_FORTUL_CONTRIBUTIVO_-_NUEVA_EPS.xlsx"
+    wb.save(ruta)
+    return ruta
+
+
+def _docx(ruta, municipios):
+    """Acta mínima: régimen, plazo y por municipio el nombre, la tabla ITEM/VALORES y la de CUPS."""
+    def p(t):
+        return f"<w:p><w:r><w:t>{t}</w:t></w:r></w:p>"
+
+    def tabla(filas):
+        return "<w:tbl>" + "".join("<w:tr>" + "".join(f"<w:tc>{p(c)}</w:tc>" for c in f) + "</w:tr>" for f in filas) + "</w:tbl>"
+
+    cuerpo = p("Régimen:") + p("Subsidiado") + p("Plazo pactado para la duración del contrato en meses") + p("12 meses")
+    for mun, pob, eq, total, filas in municipios:
+        cuerpo += p(mun) + tabla([["ITEM", "VALORES"], ["Población", pob], ["TIPO DE POBLACIÓN", "Concentración alta"],
+                                  ["NUMERO DE EQUIPOS BASICOS", eq], ["TOTAL DE LOS EAE", total]])
+        cuerpo += tabla([["CodigoCUP", "DescripcionCUP", "Grupo", "Ruta", "eventos", "Valor Extramural"], *filas])
+    xml = f'<?xml version="1.0"?><w:document xmlns:w="w"><w:body>{cuerpo}</w:body></w:document>'
+    with zipfile.ZipFile(ruta, "w") as z:
+        z.writestr("word/document.xml", xml)
+    return ruta
+
+
+def test_lee_el_acta_y_la_propuesta(tmp_path, modelo_xlsx):
+    acta = _docx(tmp_path / "ACTA_EET.docx", [
+        ("ARAUQUITA", "27.732", "4", "99.709.574", [["890201", "CONSULTA MEDICINA GENERAL", "MEDICINA GENERAL", "MULTIRUTA",
+                                                     "529", "$ 16.851.750"]]),
+        ("TAME", "25.134", "4", "96.023.343", [["890201", "CONSULTA MEDICINA GENERAL", "MEDICINA GENERAL", "MULTIRUTA",
+                                                "500", "$ 15.000.000"]])])
+    df, metas = eet.leer_modelo(acta)
+    assert [(m["municipio"], m["poblacion"], m["equipos"], m["valor_eae"]) for m in metas] == [
+        ("ARAUQUITA", 27732, 4, 99709574), ("TAME", 25134, 4, 96023343)]
+    a = df.set_index(["municipio", "codigo"]).loc[("ARAUQUITA", "890201")]
+    assert a["regimen"] == "SUBSIDIADO" and a["eventos"] == 529 and round(a["valor_unitario"]) == 31856
+    df2, metas2 = eet.leer_modelo(modelo_xlsx)
+    assert set(df2["codigo"]) == {"890201", "890205"} and metas2[0]["regimen"] == "CONTRIBUTIVO"
+    assert metas2[0]["municipio"] == "FORTUL"
+    with pytest.raises(ValueError):
+        eet.leer_modelo(tmp_path / "x.pdf")
+
+
+def test_frecuencias_extramurales_por_regimen_municipio_y_mes(tmp_path, modelo_xlsx):
+    raiz = tmp_path / "Rips TXT y JSON 2026"
+    s = "Hospital San Francisco"  # Fortul
+    _factura(raiz, s, "01. Enero", "FHSF1", [
+        _usuario("1", "01", {"consultas": [_consulta("890201", "2026-01-10", "04"), _consulta("890201", "2026-01-20", "04")]}),
+        _usuario("2", "02", {"consultas": [_consulta("890205", "2026-01-11", "03")]}),
+        _usuario("3", "04", {"consultas": [_consulta("890201", "2026-01-12", "04")]}),   # subsidiado
+        _usuario("4", "01", {"consultas": [_consulta("890201", "2026-01-12", "01")]}),   # intramural: no cuenta
+        _usuario("5", "01", {"consultas": [_consulta("906249", "2026-01-12", "04")]}),   # fuera de la propuesta
+    ])
+    _factura(raiz, s, "02. Febrero", "FHSF2", [
+        _usuario("1", "01", {"consultas": [_consulta("890201", "2026-02-03", "02")]})])
+    _factura(raiz, s, "02. Febrero", "FHSF3", [  # otra EPS: no cuenta
+        _usuario("9", "04", {"consultas": [_consulta("890201", "2026-02-03", "04")]})], eps=("SANITAS EPS", "800251440"))
+    drive.guardar_configuracion({"modo": "local", "carpeta_local": str(raiz)})
+    eet.guardar_modelo(modelo_xlsx)
+    calc = eet.calcular(drive.atenciones_drive())
+    assert calc["meses"] == ["2026-01", "2026-02"]
+    t = calc["tablas"]["CONTRIBUTIVO · FORTUL"].set_index("codigo")
+    assert t.loc["890201", ["2026-01", "2026-02"]].tolist() == [2, 1] and t.loc["890201", "pacientes_unicos"] == 1
+    assert t.loc["890205", "2026-01"] == 1 and t.loc["906249", "grupo"] == "FUERA DE LA PROPUESTA"
+    # meta del período = 24 eventos / 12 meses × 2 meses = 4; ejecutado 3 -> 75 %
+    assert t.loc["890201", "meta_periodo"] == 4 and t.loc["890201", "cumplimiento_pct"] == 75
+    assert t.loc["890201", "eventos_proyectados_12m"] == 18
+    assert round(t.loc["890201", "valor_ejecutado_tarifa"]) == round(3 * 43513.3)
+    sub = calc["tablas"]["SUBSIDIADO · FORTUL"].set_index("codigo")
+    assert sub.loc["890201", "total_ejecutado"] == 1  # sin modelo subsidiado cargado: igual se cuenta
+    r = {x["clave"]: x for x in calc["resumen"]}
+    assert r["CONTRIBUTIVO · FORTUL"]["pacientes_unicos"] == 3 and r["CONTRIBUTIVO · FORTUL"]["codigos_fuera_propuesta"] == 1
+    ruta = eet.exportar(calc, tmp_path / "EET.xlsx")
+    wb = openpyxl.load_workbook(ruta)
+    assert {"Resumen EET", "CONTRIBUTIVO FORTUL", "SUBSIDIADO FORTUL", "Atenciones EET"} <= set(wb.sheetnames)
+    ws = wb["CONTRIBUTIVO FORTUL"]
+    enc = [c.value for c in ws[3]]
+    assert enc[:7] == ["CODIGOCUP", "DESCRIPCIONCUP", "GRUPO", "RUTA", "EVENTOS PROPUESTA", "VALOR UNITARIO", "TOTALES PROPUESTA"]
+    assert "2026-01" in enc and "% CUMPLIMIENTO" in enc and "EVENTOS PROYECTADOS 12 MESES" in enc
+    assert len(pd.read_excel(ruta, sheet_name="Atenciones EET")) == 6  # 5 contributivo + 1 subsidiado extramurales
+
+
+def test_pestana_eet_en_el_tablero(tmp_path, modelo_xlsx, monkeypatch):
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+
+    from rips_auditoria.web import servidor
+
+    monkeypatch.setenv("AUDITORIA_ESE_DIR", "/no/existe")
+    raiz = tmp_path / "Rips"
+    _factura(raiz, "Hospital San Francisco", "03. Marzo", "FHSF9", [
+        _usuario("1", "01", {"consultas": [_consulta("890201", "2026-03-10", "04")]})])
+    drive.guardar_configuracion({"modo": "local", "carpeta_local": str(raiz)})
+    c = TestClient(servidor.app, client=("127.0.0.1", 50000))
+    r = c.post("/api/eet/modelos", files={"archivo": (modelo_xlsx.name, modelo_xlsx.read_bytes())})
+    assert r.status_code == 200 and r.json()["municipios"][0]["municipio"] == "FORTUL"
+    assert c.post("/api/eet/modelos", files={"archivo": ("x.txt", b"hola")}).status_code == 400
+    tid = c.post("/api/eet/calcular", json={"modalidades": ["02", "03", "04"]}).json()["id"]
+    for _ in range(200):
+        t = c.get(f"/api/cargues/{tid}").json()
+        if t["estado"] in ("terminado", "error"):
+            break
+        time.sleep(0.1)
+    assert t["estado"] == "terminado", t["error"]
+    e = c.get("/api/eet/estado").json()
+    assert e["resultado"]["resumen"][0]["atenciones"] == 1 and e["municipios"][0]["codigos"] == 2
+    assert c.get("/api/eet/excel").status_code == 200
+    assert c.delete("/api/eet/modelos", params={"regimen": "CONTRIBUTIVO", "municipio": "FORTUL"}).json() == {"ok": True}

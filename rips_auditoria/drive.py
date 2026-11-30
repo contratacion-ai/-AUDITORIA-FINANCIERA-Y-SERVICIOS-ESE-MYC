@@ -810,29 +810,20 @@ def estado() -> dict:
             "ultima": _leer("ultima.json", None), "archivos_procesados": len(_leer("procesado.json", {}))}
 
 
-def generar_notas(ids: list[str] | None = None, desde: str | None = None, hasta: str | None = None,
-                  cfg: dict | None = None, aviso=log.info, salida: Path | None = None) -> dict:
-    """Notas técnicas de capitación con TODOS los RIPS JSON de la carpeta de Drive (cada hospital con su
-    nombre de carpeta; la EPS de cada factura sale de su XML). Una nota por EPS guardada (y por municipio si
-    la nota los trae)."""
+def atenciones_drive(cfg: dict | None = None, aviso=log.info):
+    """Todas las atenciones de los RIPS JSON de la carpeta de Drive (un registro por servicio, con paciente,
+    código, fecha, EPS de la FEV, modalidad, tipo de usuario, cantidad y valor). Sólo se leen JSON, XML y ZIP."""
     import pandas as pd
 
-    from . import nota_tecnica, nota_tecnica_excel
+    from . import nota_tecnica
     from .config import cargar_configuracion
 
-    cfg = cfg or cargar_configuracion()
-    c = configuracion(cfg)
-    notas = nota_tecnica.notas_guardadas()
-    if ids:
-        notas = [n for n in notas if n["id"] in set(ids)]
-    if not notas:
-        raise ErrorDrive("No hay notas técnicas guardadas: agréguelas en «Generar nota técnica de capitación» (una por EPS).")
+    c = configuracion(cfg or cargar_configuracion())
     raiz = raiz_actual(c, aviso)
     hospitales = sorted(x for x in raiz.iterdir() if x.is_dir() and not x.name.startswith(".")
                         and x.name.lower() != raiz.name.lower())
     partes = []
     for h in hospitales:
-        # sólo los JSON, los XML de la factura (EPS) y los ZIP: no se leen los TXT ni los demás archivos
         rel = _listar(h, (".json", ".xml", ".zip"), solo_json=True)
         archivos = [h / r for r in sorted(rel)]
         aviso(f"Leyendo los JSON de {h.name}: {sum(r.endswith('.json') for r in rel):,} JSON y "
@@ -844,7 +835,24 @@ def generar_notas(ids: list[str] | None = None, desde: str | None = None, hasta:
         aviso(f"  {h.name}: {len(at):,} atenciones".replace(",", "."))
         if len(at):
             partes.append(at)
-    at = pd.concat(partes, ignore_index=True) if partes else pd.DataFrame(columns=nota_tecnica.COLS_AT)
+    return pd.concat(partes, ignore_index=True) if partes else pd.DataFrame(columns=nota_tecnica.COLS_AT)
+
+
+def generar_notas(ids: list[str] | None = None, desde: str | None = None, hasta: str | None = None,
+                  cfg: dict | None = None, aviso=log.info, salida: Path | None = None) -> dict:
+    """Notas técnicas de capitación con TODOS los RIPS JSON de la carpeta de Drive (cada hospital con su
+    nombre de carpeta; la EPS de cada factura sale de su XML). Una nota por EPS guardada (y por municipio si
+    la nota los trae)."""
+    from . import nota_tecnica, nota_tecnica_excel
+    from .config import cargar_configuracion
+
+    cfg = cfg or cargar_configuracion()
+    notas = nota_tecnica.notas_guardadas()
+    if ids:
+        notas = [n for n in notas if n["id"] in set(ids)]
+    if not notas:
+        raise ErrorDrive("No hay notas técnicas guardadas: agréguelas en «Generar nota técnica de capitación» (una por EPS).")
+    at = atenciones_drive(cfg, aviso)
     salida = salida or carpeta_datos() / f"notas_drive_{dt.datetime.now():%Y%m%d_%H%M%S}"
     resumenes, archivos = [], []
     for nota in notas:
