@@ -1021,8 +1021,15 @@ def eet_calcular(cuerpo: dict | None = None):
                                     hasta=(c.get("hasta") or "").strip() or None,
                                     modalidades=[m for m in (c.get("modalidades") or []) if isinstance(m, str)] or None,
                                     municipio=(c.get("municipio") or "").strip() or None,
-                                    todas_son_eet=bool(cargados and c.get("todas_son_eet", True)))
-                aviso(f"Atenciones extramurales de Nueva EPS: {len(calc['atenciones']):,}".replace(",", "."))
+                                    todas_son_eet=bool(cargados and c.get("todas_son_eet", True)),
+                                    sin_fev_es_nueva_eps=cargados)
+                n = len(calc["atenciones"])
+                aviso(f"Atenciones de los EET de Nueva EPS contadas: {n:,}".replace(",", ".") +
+                      ("" if not cargados or c.get("todas_son_eet", True) else
+                       " (filtradas por modalidad; marque «Todas las atenciones de estos JSON son de los EET» para contarlas todas)"))
+                if n == 0 or n < len(at) * 0.5:  # explica por qué quedaron fuera
+                    for linea in eet.diagnostico(at):
+                        aviso("  " + linea)
                 if c.get("fuente") == "comparar":
                     calc["comparacion"] = eet.comparar(
                         at, at_drive, c.get("desde"), c.get("hasta"), (c.get("municipio") or "").strip() or None,

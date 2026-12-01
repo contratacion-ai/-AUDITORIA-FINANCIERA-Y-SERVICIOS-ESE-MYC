@@ -253,3 +253,18 @@ def test_json_unificado_de_varios_municipios(tmp_path, monkeypatch):
                    "SUBSIDIADO · SIN MUNICIPIO": 1}
     assert [x["clave"] for x in eet.calcular(eet.atenciones_cargadas(), todas_son_eet=True, municipio="TAME")["resumen"]] == [
         "SUBSIDIADO · TAME"]
+
+
+def test_json_cargados_sin_xml_son_de_nueva_eps_y_diagnostico(tmp_path):
+    from rips_auditoria import nota_tecnica
+
+    ruta = tmp_path / "u.json"
+    ruta.write_text(json.dumps([_json("X1", [_usuario("1", "04", {"consultas": [
+        _consulta("890201", "2025-11-05", "04"), _consulta("890201", "2025-11-06", "01")]})])]))
+    at = nota_tecnica.atenciones_json([ruta], "VARIOS")
+    # casilla «todas son EET» desmarcada: sin XML igual es Nueva EPS; sólo se filtra la modalidad
+    assert len(eet.calcular(at, sin_fev_es_nueva_eps=True)["atenciones"]) == 1
+    assert len(eet.calcular(at, todas_son_eet=True)["atenciones"]) == 2
+    assert len(eet.calcular(at)["atenciones"]) == 0  # Drive: sin XML no se sabe la EPS
+    texto = " | ".join(eet.diagnostico(at))
+    assert "sin XML de la factura 2" in texto and "04 Extramural jornada de salud: 1" in texto and "2025-11 a 2025-11" in texto

@@ -266,19 +266,21 @@ def mes_de(texto) -> str | None:
 
 
 def filtrar_eet(at: pd.DataFrame, modalidades=None, sedes_municipio: dict | None = None,
-                todas_son_eet: bool = False) -> pd.DataFrame:
-    """Atenciones extramurales de Nueva EPS con régimen, municipio y mes. Con ``todas_son_eet`` (JSON cargados
-    como de los EET) no se filtra por modalidad y los que no traen la FEV (XML) se toman como de Nueva EPS."""
+                todas_son_eet: bool = False, sin_fev_es_nueva_eps: bool = False) -> pd.DataFrame:
+    """Atenciones extramurales de Nueva EPS con régimen, municipio y mes.
+
+    * ``sin_fev_es_nueva_eps`` (JSON cargados en la pestaña como de los EET de Nueva EPS): los que no traen la FEV
+      (XML) se toman como de Nueva EPS.
+    * ``todas_son_eet``: además, no se filtra por modalidad (todas sus atenciones son de los EET)."""
     from .nota_tecnica import SEDES_MUNICIPIO, municipio_de_sede
 
     modalidades = [str(m).zfill(2) if str(m) else "" for m in (modalidades or EXTRAMURALES)]
     if at.empty:
         return at.assign(regimen=[], municipio=[], mes=[], codigo=[], paciente=[])
-    if todas_son_eet:
-        sin_fev = (at["nombre_entidad"].fillna("") == "") & (at["cod_entidad"].fillna("") == "")
-        d = at[es_nueva_eps(at) | sin_fev].copy()
-    else:
-        d = at[es_nueva_eps(at) & at["modalidad"].fillna("").isin(modalidades)].copy()
+    eps = es_nueva_eps(at)
+    if todas_son_eet or sin_fev_es_nueva_eps:
+        eps = eps | ((at["nombre_entidad"].fillna("") == "") & (at["cod_entidad"].fillna("") == ""))
+    d = at[eps if todas_son_eet else eps & at["modalidad"].fillna("").isin(modalidades)].copy()
     d["regimen"] = d["tipo_usuario"].fillna("").map(lambda t: REGIMEN_USUARIO.get(t, f"OTRO ({t or 'sin tipo'})"))
     mapa = {**SEDES_MUNICIPIO, **(sedes_municipio or {})}
     por_sede = d["sede"].fillna("").map({s: municipio_de_sede(s, MUNICIPIOS, mapa) for s in d["sede"].fillna("").unique()})
@@ -296,14 +298,15 @@ def filtrar_eet(at: pd.DataFrame, modalidades=None, sedes_municipio: dict | None
 
 def calcular(at: pd.DataFrame, modelo: pd.DataFrame | None = None, municipios: list[dict] | None = None,
              desde: str | None = None, hasta: str | None = None, modalidades=None,
-             sedes_municipio: dict | None = None, municipio: str | None = None, todas_son_eet: bool = False) -> dict:
+             sedes_municipio: dict | None = None, municipio: str | None = None, todas_son_eet: bool = False,
+             sin_fev_es_nueva_eps: bool = False) -> dict:
     """Frecuencias de CUPS por régimen y municipio, mes a mes, frente al modelo de la propuesta.
     Con ``municipio`` sólo se calcula ese municipio (sus dos regímenes)."""
     if modelo is None:
         modelo, municipios = modelos()
     municipios = municipios or []
     desde, hasta = mes_de(desde) if desde else None, mes_de(hasta) if hasta else None
-    d = filtrar_eet(at, modalidades, sedes_municipio, todas_son_eet)
+    d = filtrar_eet(at, modalidades, sedes_municipio, todas_son_eet, sin_fev_es_nueva_eps or todas_son_eet)
     if desde:
         d = d[d["mes"] >= desde]
     if hasta:
@@ -636,6 +639,32 @@ def comparar(at_eet: pd.DataFrame, at_drive: pd.DataFrame, desde=None, hasta=Non
                         "eventos_drive_mismas_facturas": float(misma["cantidad"].sum()), "por_estado": cuenta}}
 
 
+def diagnostico(at: pd.DataFrame) -> list[str]:
+    """Por qué se cuentan (o no) las atenciones: EPS, modalidad, tipo de usuario, meses y municipio de residencia."""
+    if at.empty:
+        return ["No hay atenciones en los JSON leídos."]
+
+    def top(serie, n=8):
+        v = serie.fillna("").replace("", "(vacío)").value_counts().head(n)
+        return ", ".join(f"{k}: {c:,}".replace(",", ".") for k, c in v.items())
+
+    eps = es_nueva_eps(at)
+    sin_fev = (at["nombre_entidad"].fillna("") == "") & (at["cod_entidad"].fillna("") == "")
+    meses = pd.to_datetime(at["fecha"], errors="coerce").dt.strftime("%Y-%m").dropna()
+    mod = at["modalidad"].fillna("").map(lambda m: f"{m} {MODALIDADES.get(m, '')}".strip() if m else "")
+    residencia = (at["municipio_residencia"].map(lambda x: DANE.get(str(x)[-5:], x))
+                  if "municipio_residencia" in at else pd.Series(dtype=str))
+    return [
+        f"EPS: Nueva EPS {int(eps.sum()):,} · sin XML de la factura {int(sin_fev.sum()):,} · otra EPS "
+        f"{int((~eps & ~sin_fev).sum()):,}".replace(",", "."),
+        f"Modalidad: {top(mod)}",
+        f"Tipo de usuario: {top(at['tipo_usuario'])}",
+        f"Meses: {meses.min() if len(meses) else '—'} a {meses.max() if len(meses) else '—'} ({len(meses):,} con fecha)"
+        .replace(",", "."),
+        f"Municipio de residencia (DANE): {top(residencia)}",
+    ]
+
+
 def resumen_json(calc: dict) -> dict:
     """Lo que muestra la pestaña (sin el detalle de pacientes)."""
     tablas = {}
@@ -653,6 +682,7 @@ def resumen_json(calc: dict) -> dict:
             "por_modalidad": calc["por_modalidad"], "generado": dt.datetime.now().isoformat(timespec="seconds")}
 
 
-__all__ = ["DANE", "EXTRAMURALES", "MODALIDADES", "VARIOS", "atenciones_cargadas", "calcular", "comparar", "eliminar_modelo", "exportar",
+__all__ = ["DANE", "EXTRAMURALES", "MODALIDADES", "VARIOS", "atenciones_cargadas", "calcular", "comparar",
+           "diagnostico", "eliminar_modelo", "exportar",
            "filtrar_eet", "guardar_modelo", "json_cargados", "leer_modelo", "mes_de", "modelos", "quitar_json",
            "resumen_json"]
