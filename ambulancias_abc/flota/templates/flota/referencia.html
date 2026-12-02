@@ -4,8 +4,8 @@
 <h1>Referencia y contrarreferencia (RYC-FO-015)
   <a class="boton" style="float:right" href="?{{ request.GET.urlencode }}&formato=xlsx">Descargar tablero (Excel)</a></h1>
 <div class="botonera no-imprimir">
-  {% if perms.flota.add_traslado %}<a class="boton-grande az" href="{% url 'flota:cargar_referencia' %}"><b>Cargar formato del mes</b><span>Versión 002 o 001, de un hospital o consolidado.</span></a>{% endif %}
-  <a class="boton-grande alt" href="{% url 'flota:formato_referencia' %}"><b>Descargar formato RYC-FO-015 v002</b><span>Con listas, validaciones, indicador y medición por EPS.</span></a>
+  {% if perms.flota.add_traslado %}<a class="boton-grande az" href="{% url 'flota:cargar_referencia' %}"><b>Cargar formato del mes</b><span>Versión 003, 002 o la 001 actual (una hoja por mes o una sola), de un hospital o consolidado.</span></a>{% endif %}
+  <a class="boton-grande alt" href="{% url 'flota:formato_referencia' %}"><b>Descargar formato RYC-FO-015 v003</b><span>Con listas, validaciones, indicador y medición por EPS.</span></a>
 </div>
 <form method="get" class="filtros panel no-imprimir">
   <label>Desde <input type="month" name="desde" value="{{ desde|date:'Y-m' }}"></label>
@@ -35,7 +35,7 @@
     <td class="n">{{ d.acompanamiento|num }}</td><td class="n">{{ d.espera_h|num:1|default:"—" }}</td><td class="n">{{ d.pct_24h|num:0|default:"—" }}</td>
     <td class="n">{{ d.respuesta_min|num:0|default:"—" }}</td><td class="n">{{ d.duracion_h|num:1|default:"—" }}</td><td class="n">{{ d.conciliadas|num }}</td>
     <td class="n {% if d.sin_facturar %}neg{% endif %}">{{ d.sin_facturar|num }}</td></tr>
-  {% empty %}<tr><td colspan="13" class="suave">No hay remisiones cargadas en el periodo. Descargue el formato v002, envíelo a referencia y cargue el archivo de cada mes.</td></tr>{% endfor %}
+  {% empty %}<tr><td colspan="13" class="suave">No hay remisiones cargadas en el periodo. Descargue el formato v003, envíelo a referencia y cargue el archivo de cada mes.</td></tr>{% endfor %}
 </table></div>
 
 <div class="panel"><h2>Por EPS</h2><table>

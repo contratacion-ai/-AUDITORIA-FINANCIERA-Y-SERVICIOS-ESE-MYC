@@ -6,7 +6,7 @@ extensión) y lo envía a la carga que corresponde.
 | JSON de RIPS (Res. 2275), JSON de intercambio de traslados, planos AF/AT/AP, ZIP con ellos | RIPS (todos juntos, para cruzar AF con AT/AP) |
 | Excel con COD. PROCEDIMIENTO y VALOR TOTAL | Facturación del HIS |
 | Excel con Placa, Mes y Mantenimiento ($) | Informe mensual de mantenimiento y combustible |
-| Excel del formato RYC-FO-015 (v001 o v002) | Referencia y contrarreferencia |
+| Excel del formato RYC-FO-015 (v001, v002 o v003) | Referencia y contrarreferencia |
 | Excel o CSV con placa, fecha y valor | Consumos |
 | Excel con hoja de TRASLADOS (ORIGEN, DESTINO, km) | Manual tarifario (Anexo 3) |
 | Excel con VR. PESOS MES o TABLA DE VALOR TH | Costos de las ambulancias (centro de costos) |
@@ -130,7 +130,7 @@ def _tipo_excel(contenido: bytes) -> tuple[str | None, str]:
 def _encontrar_encabezado_seguro(wb) -> bool:
     for ws in wb.worksheets:
         _, col = _encontrar_encabezado(ws)
-        if col and ("tipo_traslado" in col or "fecha_reporte_v1" in col or "fecha_reporte" in col):
+        if col and any(k.startswith("reporte_") for k in col):
             return True
     return False
 

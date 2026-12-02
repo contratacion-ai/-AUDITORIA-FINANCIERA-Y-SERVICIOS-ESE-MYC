@@ -16,7 +16,9 @@ línea de facturación, en un mes que sí tiene facturación cargada.
 from __future__ import annotations
 
 import datetime as dt
+import difflib
 import hashlib
+import re
 from collections import Counter, defaultdict
 from statistics import mean
 
@@ -35,7 +37,7 @@ NOTA_PLACA = "placa tomada de referencia y contrarreferencia (RYC-FO-015)"
 
 
 def formato_vacio() -> bytes:
-    """Formato v002 con las listas de la aplicación (sedes, placas y destinos del Anexo 3)."""
+    """Formato v003 con las listas de la aplicación (sedes, placas y destinos del Anexo 3)."""
     sedes = list(Sede.objects.filter(activa=True).order_by("nombre").values_list("nombre", flat=True))
     placas = list(Ambulancia.objects.exclude(estado=Ambulancia.FUERA).order_by("placa").values_list("placa", flat=True))
     destinos = sorted({normalizar(d) for d in TarifaRuta.objects.filter(activa=True).values_list("destino", flat=True)})
@@ -46,6 +48,98 @@ def _aware(d):
     if d is None:
         return None
     return timezone.make_aware(d) if timezone.is_naive(d) else d
+
+
+# Palabras del nombre de la IPS destino -> municipio (cómo lo escribe referencia: «HOSPITAL DEL SARARE», «HSVA»...)
+DESTINOS_IPS = [
+    (("SARARE", "SARERE"), "SARAVENA"),
+    (("SAN VICENTE", "HSVA", "HOSPITAL DEPARTAMENTAL DE ARAUCA"), "ARAUCA"),
+    (("ORINOQUIA", "HORO"), "YOPAL"),
+    (("ERASMO MEOZ", "HUEM"), "CUCUTA"),
+    (("SAN ANTONIO DE TAME", "HSAT"), "TAME"),
+    (("SAN FRANCISCO DE FORTUL", "HSFF"), "FORTUL"),
+    (("SAN LORENZO", "HSLA"), "ARAUQUITA"),
+    (("SAN JUAN DE DIOS", "HSJD"), "PUERTO RONDON"),
+    (("SAN JOSE DE CRAVO",), "CRAVO NORTE"),
+]
+# Palabras del nombre de la IPS que reporta -> código de sede
+SEDES_CLAVE = [
+    (("FORTUL", "FRANCISCO", "FRANCAITO", "FRANNSCICO", "FRACISCO"), "fortul"),
+    (("JUAN DE DIOS", "HSJD", "HSHD", "H.S.J.D", "RONDON"), "pto-rondon"),
+    (("LORENZO", "ARAUQUITA"), "arauquita"),
+    (("ANTONIO", "TAME"), "tame"),
+    (("RICARDO", "PAMPURI", "PAPURI", "ESMERALDA"), "la-esmeralda"),
+    (("CRAVO", "SAN JOSE"), "cravo-norte"),
+    (("JORDAN", "JESUS CORONEL", "CORONEL"), "pto-jordan"),
+    (("PANAMA",), "panama"),
+]
+
+
+def resolver_sede(res: ResolutorCatalogos, texto: str) -> tuple[Sede | None, str]:
+    """Sede a partir de lo que se escribió en «IPS que reporta» (tolera siglas y errores de digitación)."""
+    if not texto:
+        return None, ""
+    s = res.sede(texto)
+    if s:
+        return s, ""
+    t = normalizar(texto)
+    compacto = re.sub(r"[^A-Z]", "", t)
+    for claves, codigo in SEDES_CLAVE:
+        if any(k in t or re.sub(r"[^A-Z]", "", k) == compacto for k in claves):
+            s = Sede.objects.filter(codigo=codigo).first()
+            if s:
+                return s, f"«{texto}» se reconoció como {s.nombre}"
+    nombres = list(res.sedes)
+    parecido = difflib.get_close_matches(t, nombres, n=1, cutoff=0.8)
+    if parecido:
+        s = res.sedes[parecido[0]]
+        return s, f"«{texto}» se reconoció como {s.nombre}"
+    return None, ""
+
+
+def resolver_placa(res: ResolutorCatalogos, placa: str) -> tuple[Ambulancia | None, str]:
+    """Placa de la flota; corrige errores de una letra con los mismos números (OXY013 -> OYX013)."""
+    if not placa:
+        return None, ""
+    amb = res.ambulancia(placa)
+    if amb:
+        return amb, ""
+    if len(placa) == 6 and "0" in placa[:3]:
+        amb = res.ambulancia(placa[:3].replace("0", "O") + placa[3:])  # cero digitado en vez de la letra O
+        if amb:
+            return amb, f"placa {placa} corregida a {amb.placa}"
+    m = re.fullmatch(r"([A-Z]{3})(\d{3})", placa)
+    if not m:
+        return None, f"placa «{placa}» no reconocida"
+    letras, numeros = m.groups()
+    candidatas = [a for p, a in res.placas.items() if p[3:] == numeros
+                  and (sorted(p[:3]) == sorted(letras) or sum(x != y for x, y in zip(p[:3], letras)) <= 1)]
+    if len(candidatas) == 1:
+        return candidatas[0], f"placa {placa} corregida a {candidatas[0].placa}"
+    return None, f"placa {placa} no está en la flota"
+
+
+def municipio_destino(texto: str, municipio: str = "", municipios: list[str] | None = None) -> str:
+    """Municipio del destino: el de la columna (v003), el que se deduce del nombre de la IPS
+    («HOSPITAL DEL SARARE» -> SARAVENA) o el municipio que aparece en el texto («CERRO ALTO/FORTUL»)."""
+    if municipio:
+        return normalizar(municipio)
+    t = normalizar(texto)
+    compacto = re.sub(r"[^A-Z]", "", t)
+    for claves, m in DESTINOS_IPS:
+        if any(k in t or (" " not in k and len(k) <= 5 and compacto == k) for k in claves):
+            return m
+    for m in sorted(municipios or [], key=len, reverse=True):
+        if re.search(rf"\b{re.escape(m)}\b", t):
+            return m
+    return ""
+
+
+def municipios_conocidos() -> list[str]:
+    nombres = set()
+    for o, d in TarifaRuta.objects.filter(activa=True).values_list("origen", "destino"):
+        nombres.update(normalizar(x) for x in (o, d) if x and not normalizar(x).startswith(("VDA", "COMUNIDA")))
+    return sorted(nombres)
 
 
 def _ruta(res: ResolutorCatalogos, sede: Sede, municipio: str, texto: str):
@@ -77,10 +171,12 @@ def conciliar(remisiones) -> dict:
             lineas = list(Traslado.objects.filter(numero_factura=rem.factura, sede=rem.sede))
         if not lineas and rem.autorizacion:
             lineas = list(Traslado.objects.filter(autorizacion=rem.autorizacion, sede=rem.sede))
-        if not lineas and rem.documento_hash:
+        hashes = dict(getattr(rem, "_hashes", None) or [(rem.tipo_documento, rem.documento_hash)])
+        hashes = {h: t for t, h in hashes.items() if h}
+        if not lineas and hashes:
             inicio = timezone.localtime(rem.fecha_reporte).date() - dt.timedelta(days=1)
             fin = timezone.localtime(rem.fecha_salida or rem.fecha_llegada or rem.fecha_reporte).date() + dt.timedelta(days=3)
-            candidatas = list(Traslado.objects.filter(sede=rem.sede, documento_hash=rem.documento_hash,
+            candidatas = list(Traslado.objects.filter(sede=rem.sede, documento_hash__in=list(hashes),
                                                       fecha_servicio__gte=inicio, fecha_servicio__lte=fin))
             if candidatas:
                 ref = timezone.localtime(rem.fecha_salida or rem.fecha_reporte).date()
@@ -94,7 +190,12 @@ def conciliar(remisiones) -> dict:
             continue
         principal = sorted(lineas, key=lambda t: (t.categoria != "TRASLADO", -float(t.valor_facturado)))[0]
         rem.traslado, rem.lineas_facturadas = principal, len(lineas)
-        rem.save(update_fields=["traslado", "lineas_facturadas"])
+        campos_rem = ["traslado", "lineas_facturadas"]
+        if principal.documento_hash in hashes and principal.documento_hash != rem.documento_hash:
+            # el tipo de documento no venía en el formato: queda el que coincide con la facturación
+            rem.documento_hash, rem.tipo_documento = principal.documento_hash, hashes[principal.documento_hash]
+            campos_rem += ["documento_hash", "tipo_documento"]
+        rem.save(update_fields=campos_rem)
         cont["conciliadas"] += 1
         for t in lineas:
             campos = []
@@ -119,7 +220,7 @@ def conciliar(remisiones) -> dict:
 
 
 def importar_referencia(archivo, usuario=None, nombre="RYC-FO-015.xlsx", sede: Sede | None = None) -> LoteImportacion:
-    """Carga el formato RYC-FO-015 (v001 o v002) y lo cruza con la facturación.
+    """Carga el formato RYC-FO-015 (v003, v002 o la v001 actual, con una o varias hojas) y lo cruza con la facturación.
 
     ``sede``: hospital por defecto para las filas que no lo traen o no se
     reconocen (archivos de un solo hospital). Recargar el archivo actualiza
@@ -132,10 +233,16 @@ def importar_referencia(archivo, usuario=None, nombre="RYC-FO-015.xlsx", sede: S
     nuevos = actualizados = omitidos = 0
     guardadas = []
     vistos = Counter()
+    agrupadas = Counter()  # notas repetidas: un hallazgo por archivo, no por fila
+    por_tipo = defaultdict(list)  # alertas de fila agrupadas por tipo
+    municipios = municipios_conocidos()
     fuente = nombre[:200]
     with transaction.atomic():
         for r in datos["registros"]:
-            s = res.sede(r["sede_texto"]) if r["sede_texto"] else None
+            alertas = list(r["alertas"])
+            s, nota_sede = resolver_sede(res, r["sede_texto"])
+            if nota_sede:
+                agrupadas[nota_sede] += 1
             if s is None:
                 s = sede
             if s is None:
@@ -143,17 +250,24 @@ def importar_referencia(archivo, usuario=None, nombre="RYC-FO-015.xlsx", sede: S
                                           f"Hospital que remite no reconocido: «{r['sede_texto']}»; elija el hospital al cargar", "ALTA"))
                 omitidos += 1
                 continue
-            alertas = list(r["alertas"])
             amb = None
             if r["placa"] and r["placa"] not in ("NOAPLICA", "NA", "NINGUNA"):
-                amb = res.ambulancia(r["placa"])
-                if amb is None:
-                    alertas.append(f"placa {r['placa']} no está en la flota")
+                amb, nota_placa = resolver_placa(res, r["placa"])
+                if nota_placa and amb is not None:
+                    agrupadas[nota_placa] += 1
+                elif nota_placa:
+                    alertas.append(nota_placa)
             elif r["tipo_traslado"] in TIPOS_FLOTA and r["estado"] in ("", "TRASLADADO"):
                 alertas.append("traslado terrestre sin placa de ambulancia")
-            ruta = _ruta(res, s, r["municipio_destino"], r["destino_texto"] or r["ips_destino"])
-            if not ruta and (r["municipio_destino"] or r["destino_texto"]) and r["tipo_traslado"] in TIPOS_FLOTA:
-                alertas.append(f"destino sin recorrido en el manual tarifario desde {s.origen_tarifa}")
+            muni = municipio_destino(r["destino_texto"] or r["ips_destino"], r["municipio_destino"], municipios)
+            ruta = _ruta(res, s, muni, r["destino_texto"] or r["ips_destino"])
+            if ruta is None and muni and muni == normalizar(s.origen_tarifa):
+                alertas.append("destino en el mismo municipio del hospital (traslado local o contrarreferencia)")
+            elif not ruta and (muni or r["destino_texto"]) and r["tipo_traslado"] in TIPOS_FLOTA:
+                alertas.append(f"destino «{r['destino_texto'] or muni}» sin recorrido en el manual tarifario desde {s.origen_tarifa}")
+            if r.get("tipo_documento_inferido"):
+                agrupadas["sin tipo de documento: se asumió por la edad (RC menores de 7, TI de 7 a 17, CC adultos) "
+                          "y en el cruce con la facturación se prueban todos los tipos"] += 1
             reporte = _aware(r["fecha_reporte"])
             destino_llave = r["municipio_destino"] or normalizar(r["ips_destino"] or r["destino_texto"])
             base = f"{s.codigo}|{r['tipo_registro']}|{reporte.isoformat()}|{r['documento_hash'] or r['fila']}|{destino_llave}"
@@ -171,7 +285,7 @@ def importar_referencia(archivo, usuario=None, nombre="RYC-FO-015.xlsx", sede: S
                 "especialidad": r["especialidad"], "cie10": r["cie10"], "diagnostico": r["diagnostico"],
                 "tipo_traslado": r["tipo_traslado"], "acompanamiento_medico": r["acompanamiento"],
                 "placa_reportada": r["placa"], "ambulancia": amb, "ips_destino": r["ips_destino"][:150],
-                "municipio_destino": (r["municipio_destino"] or (normalizar(ruta.destino) if ruta else ""))[:80], "ruta": ruta,
+                "municipio_destino": (muni or (normalizar(ruta.destino) if ruta else ""))[:80], "ruta": ruta,
                 "fecha_llamada": _aware(r["fecha_llamada"]), "fecha_llegada_equipo": _aware(r["fecha_llegada_equipo"]),
                 "fecha_aceptacion": _aware(r["fecha_aceptacion"]), "fecha_salida": _aware(r["fecha_salida"]),
                 "fecha_llegada": _aware(r["fecha_llegada"]), "km": r["km"], "autorizacion": r["autorizacion"],
@@ -179,11 +293,20 @@ def importar_referencia(archivo, usuario=None, nombre="RYC-FO-015.xlsx", sede: S
                 "responsable": r["responsable"], "alertas": "; ".join(alertas)[:500],
             }
             rem, creado = Remision.objects.update_or_create(llave=llave, defaults=defaults)
+            rem._hashes = r.get("documento_hashes") or []
             nuevos, actualizados = (nuevos + 1, actualizados) if creado else (nuevos, actualizados + 1)
             guardadas.append(rem)
-            if alertas:
-                hallazgos.append(hallazgo(fuente, r["ubicacion"], "INCONSISTENCIA", "; ".join(alertas)[:400], "BAJA"))
+            for a in alertas:
+                tipo = re.sub(r"\s+", " ", re.sub(r"\(.*?\)|«.*?»|[\d/:]+", "…", a)).strip()
+                por_tipo[tipo].append((r["ubicacion"], a))
         cont = conciliar(guardadas)
+    for tipo, casos in sorted(por_tipo.items(), key=lambda kv: -len(kv[1])):
+        muestra = ", ".join(u for u, _ in casos[:12]) + ("…" if len(casos) > 12 else "")
+        ejemplo = casos[0][1]
+        texto = ejemplo if len(casos) == 1 else f"{len(casos)} registros — {ejemplo} (y casos similares)"
+        hallazgos.append(hallazgo(fuente, muestra[:200], "INCONSISTENCIA", texto[:400], "BAJA"))
+    for nota, n in agrupadas.most_common():
+        hallazgos.append(hallazgo(fuente, "varias filas", "SUPUESTO", f"{n} registros: {nota}"[:400], "BAJA"))
 
     meses = sorted({f"{r.mes:%Y-%m}" for r in guardadas})
     if lote.sede is None:

@@ -184,7 +184,7 @@ class CargaReferenciaForm(forms.Form):
     archivo = forms.FileField(
         label="Formato RYC-FO-015 de referencia y contrarreferencia (.xlsx)",
         widget=forms.ClearableFileInput(),
-        help_text="Versión 002 (descargada de esta pantalla) o la versión 001 que usa hoy el proceso. Un mes de un hospital o el consolidado.",
+        help_text="Versión 003 (descargada de esta pantalla), 002 o la 001 que usa hoy el proceso (una hoja por mes o una sola). Un mes de un hospital o el consolidado.",
     )
     sede = forms.ModelChoiceField(
         Sede.objects.filter(activa=True), label="Hospital", required=False,

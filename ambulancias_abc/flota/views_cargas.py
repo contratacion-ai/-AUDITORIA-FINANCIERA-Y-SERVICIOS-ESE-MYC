@@ -230,7 +230,7 @@ def formato_referencia(request):
     from .servicios.referencia import formato_vacio
 
     r = HttpResponse(formato_vacio(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    r["Content-Disposition"] = 'attachment; filename="RYC-FO-015_v002_Referencia_y_contrarreferencia.xlsx"'
+    r["Content-Disposition"] = 'attachment; filename="RYC-FO-015_v003_Referencia_y_contrarreferencia.xlsx"'
     return r
 
 

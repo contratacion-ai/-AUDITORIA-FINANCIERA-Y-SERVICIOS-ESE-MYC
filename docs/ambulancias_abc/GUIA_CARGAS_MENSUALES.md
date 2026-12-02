@@ -101,19 +101,25 @@ Pantalla **Costos reales por ambulancia** (*Consumos › Costos reales por ambul
 
 ## 2d. Referencia y contrarreferencia (formato RYC-FO-015)
 
-**Formato versión 002** (botón *Descargar formato RYC-FO-015 v002* en *Cargas del mes* o en *Referencia*; se genera con los hospitales, las placas y los destinos vigentes en la aplicación). Cambios frente a la versión 001:
+**Formato versión 003** (botón *Descargar formato RYC-FO-015 v003* en *Cargas del mes* o en *Referencia*; copia en `RYC-FO-015_v003_Referencia_y_contrarreferencia.xlsx`; se genera con los hospitales, las placas y los destinos vigentes en la aplicación). Se ajustó con los registros reales de enero a octubre de 2026:
 
-| Versión 001 | Versión 002 |
+| Como se diligencia hoy (001) | Versión 003 |
 |---|---|
-| Fecha del reporte y luego solo horas (llamada, aceptación, salida, llegada) | Fecha **y** hora en cada etapa: una remisión que espera días o cruza la medianoche se mide bien |
-| Texto libre en IPS, EPS, tipo de traslado, placa, destino | Listas desplegables (hospital, EPS, régimen, tipo de documento, sexo, especialidad, TAB/TAM/aéreo/fluvial, placa, municipio destino, estado) |
-| Sin estado de la remisión | Estado: trasladado, pendiente, rechazado, cancelado, fallecido, otro medio |
-| Destino en un solo campo | IPS destino + municipio destino (del manual tarifario): identifica el recorrido y su tarifa |
-| — | Tipo de registro (referencia / contrarreferencia), régimen, CIE-10, km, autorización y factura o ingreso |
-| Indicador y medición por EPS diligenciados a mano | Calculados con fórmulas desde el registro: espera hasta aceptación, % en ≤ 24 h, respuesta del equipo, duración, por EPS y por hospital |
-| — | Hoja de instrucciones, alertas de color (horas fuera de orden, espera > 24 h) y control de cambios versión 002 |
+| Fecha y hora en columnas separadas | Se mantiene, pero validadas: la hora se escribe 14:30 (Excel rechaza «14+30» o «2:30 PM» y explica cómo escribirla); la fecha 15/11/2026 |
+| El tipo de documento dentro de la cédula («TI:1234») o ausente | Tipo de documento en su columna y número solo con dígitos |
+| Edad «10 AÑOS», «8 MESES» | Edad (número) y unidad (lista) |
+| IPS que reporta escrita a mano (siglas y errores) | Lista de hospitales de la ESE |
+| EPS con variantes (N/EPS, N.EPS, NEPS…) | Lista con los pagadores que más se usan |
+| Tipo de traslado «BASICO», «MEDICALZADA»… | Lista TAB / TAM / aéreo / fluvial / otro |
+| Placa con guion, espacios o letras cambiadas | Lista de placas de la flota |
+| Destino como nombre del hospital | IPS destino (lista con su municipio) + municipio o vereda (lista del manual tarifario) |
+| Sin hora de llegada al destino | Fecha y hora de llegada al hospital destino (duración del traslado) |
+| Firmas de médico, auxiliar y jefe | Se mantienen (la aplicación no las lee) |
+| — | Estado, acompañamiento médico, km, autorización y factura; tiempos calculados con alertas de color; INDICADOR y MEDICIÓN POR EPS automáticos; instrucciones; control de cambios versión 003 |
 
-**Carga mensual** (*Cargar referencia y contrarreferencia del mes*): se acepta la versión 002 y también la 001 (con solo horas, la aplicación arma la fecha y, si una hora es menor que la anterior, toma el día siguiente y lo anota). El nombre del paciente no se lee; el documento se guarda cifrado.
+**Definición de los tiempos** (para que el indicador sea confiable): *reporte* = cuando el médico decide y solicita la remisión; *aceptación* = cuando la IPS destino acepta (siempre después del reporte); *llamada y llegada del equipo de referencia* = respuesta del equipo; *salida* = la ambulancia sale con el paciente; *llegada* = el paciente llega a la IPS destino.
+
+**Carga mensual** (*Cargar referencia y contrarreferencia del mes* o *Cargar cualquier archivo*): se aceptan las versiones 003 y 002 y la 001 tal como se diligencia hoy, con **una hoja por mes** (libro anual ENERO…DICIEMBRE) o una sola hoja. La aplicación tolera y corrige lo que se digita a mano, y anota cada corrección: horas «14+30», «14.30», «1430», «2:30 PM»; fechas como texto, con «//», año de 5 cifras o mal escrito (2025, 2029, 2002 → año del archivo), día y mes invertidos; tipo de documento dentro de la cédula; edad en texto; IPS que reporta con siglas o errores (HSJD, «HOSPIAL SAN FRANCISCO»…); EPS con variantes (N/EPS → NUEVA EPS); placas con guion, cero en vez de O o letras cambiadas (OXY013 → OYX013); destino como nombre de hospital (HOSPITAL DEL SARARE → Saravena, SAN VICENTE/HSVA → Arauca). Sin tipo de documento, el cruce con la facturación prueba todos los tipos. Las filas vacías se saltan y la lectura se detiene tras 300 filas vacías seguidas. El nombre del paciente y las firmas no se leen; el documento se guarda cifrado.
 
 Cada remisión trasladada se cruza con la facturación del mismo hospital: por número de factura o autorización si se registraron, o por el mismo paciente con fecha de servicio entre el día anterior al reporte y tres días después de la salida. A las líneas facturadas encontradas (tarifa básica + km) se les asigna **la placa de la ambulancia y el recorrido** de la remisión, si no los tenían; así el costeo ABC deja de repartir esos traslados entre las ambulancias de la sede.
 

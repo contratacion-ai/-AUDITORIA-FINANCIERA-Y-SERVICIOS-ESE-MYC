@@ -490,15 +490,25 @@ class CostosMensualesTests(BaseDatos):
 
 
 def libro_referencia_v2(filas):
-    """Formato v002 generado por la aplicación con filas diligenciadas (dict clave -> valor)."""
+    """Formato v003 generado por la aplicación con filas diligenciadas (dict clave -> valor).
+    Las claves fecha_* con fecha y hora se reparten en las columnas de fecha y de hora."""
     from flota.importacion.referencia import COL, FILA_ENC
     from flota.servicios.referencia import formato_vacio
 
+    partir = {"fecha_reporte": ("fecha_reporte", "hora_reporte"), "fecha_aceptacion": ("fecha_aceptacion", "hora_aceptacion"),
+              "fecha_salida": ("fecha_salida", "hora_salida"), "fecha_llegada": ("fecha_llegada", "hora_llegada"),
+              "fecha_llamada": (None, "hora_llamada"), "fecha_llegada_equipo": (None, "hora_llegada_equipo")}
     wb = load_workbook(io.BytesIO(formato_vacio()))
     ws = wb["REGISTRO"]
     for i, f in enumerate(filas, start=FILA_ENC + 1):
         for clave, valor in f.items():
-            ws.cell(i, COL[clave], valor)
+            if clave in partir and isinstance(valor, dt.datetime):
+                col_f, col_h = partir[clave]
+                if col_f:
+                    ws.cell(i, COL[col_f], valor.date())
+                ws.cell(i, COL[col_h], valor.time())
+            else:
+                ws.cell(i, COL[clave], valor)
     buf = io.BytesIO()
     wb.save(buf)
     buf.seek(0)
@@ -539,7 +549,8 @@ class ReferenciaTests(BaseDatos):
         self.assertEqual(wb.sheetnames, ["REGISTRO", "INSTRUCCIONES", "INDICADOR", "MEDICION POR EPS", "CONTROL DE CAMBIOS", "LISTAS"])
         self.assertEqual(wb["LISTAS"].sheet_state, "hidden")
         ws = wb["REGISTRO"]
-        self.assertTrue(ws.cell(FILA_ENC, COL["placa"]).value.startswith("PLACA DE LA AMBULANCIA"))
+        self.assertTrue(ws.cell(FILA_ENC, COL["placa"]).value.startswith("No. DE PLACA DE LA AMBULANCIA"))
+        self.assertEqual(ws.cell(FILA_ENC + 1, COL["hora_salida"]).number_format, "hh:mm")
         self.assertTrue(str(ws.cell(FILA_ENC + 1, COL["espera_h"]).value).startswith("=IF("))
         self.assertGreaterEqual(len(ws.data_validations.dataValidation), 20)
         placas = [c.value for c in wb["LISTAS"]["K"][1:] if c.value]
@@ -547,7 +558,7 @@ class ReferenciaTests(BaseDatos):
         self.assertIn("NO APLICA", placas)
         self.assertEqual(len(COLUMNAS), ws.max_column)
         vacio = leer_referencia(io.BytesIO(formato_vacio()), "f.xlsx", "sal")
-        self.assertEqual((vacio["version"], vacio["registros"]), ("002", []))
+        self.assertEqual((vacio["version"], vacio["registros"]), ("003", []))
 
     def test_carga_cruza_con_facturacion_y_asigna_placa_y_ruta(self):
         from flota.models import Remision
@@ -565,7 +576,7 @@ class ReferenciaTests(BaseDatos):
             fila_ref(documento="4000004", estado="RECHAZADO POR IPS DESTINO"),
         ]
         lote = importar_referencia(libro_referencia_v2(filas), nombre="RYC-FO-015_TAME_2026-09.xlsx")
-        self.assertEqual((lote.nuevos, lote.detalle["version_formato"], lote.detalle["meses"]), (4, "002", ["2026-09"]))
+        self.assertEqual((lote.nuevos, lote.detalle["version_formato"], lote.detalle["meses"]), (4, "003", ["2026-09"]))
         self.assertEqual(lote.sede, self.tame)
         his.refresh_from_db()
         km.refresh_from_db()
@@ -576,8 +587,8 @@ class ReferenciaTests(BaseDatos):
         r1 = Remision.objects.get(traslado=his)
         self.assertEqual((r1.lineas_facturadas, r1.espera_h, r1.respuesta_min, r1.duracion_h), (2, 6.0, 20.0, 4.0))
         self.assertNotIn("1000001", r1.documento_hash)
-        alertada = Remision.objects.get(alertas__contains="antes de")
-        self.assertIn("llegada al destino", alertada.alertas)
+        alertada = Remision.objects.get(alertas__contains="anterior a la de la etapa anterior")
+        self.assertIn("llegada", alertada.alertas)
 
         t = tablero_referencia(SEP, SEP)
         tot = t["total"]
@@ -784,3 +795,99 @@ class CargaUniversalTests(BaseDatos):
         with mock.patch("openpyxl.drawing.image.PILImage", False):
             wb = load_workbook(io.BytesIO(formato_vacio()))
         self.assertEqual(wb.sheetnames[0], "REGISTRO")
+
+
+class ReferenciaComoSeDiligenciaTests(BaseDatos):
+    """Formato 001 tal como lo diligencia referencia: una hoja por mes, fecha y hora separadas,
+    horas «14+30», tipo de documento dentro de la cédula, edad en texto y nombres con errores."""
+
+    ENC = ["FECHA DE REPORTE DE REMISION", "HORA DE REPORTE DE REMISION ", "EPS", "IPS QUE REPORTA ", "NOMBRE DEL PACIENTE ",
+           "CEDULA", "EDAD", "ESPECIALIDAD ", "DIAGNOSTICO", "TIPO TRASLADO (basica o medicalizada)",
+           "HORA DE LLAMADA AL EQUIPO DE REFERENCIA", "HORA DE LLEGADA AL EQUIPO DE REFERENCIA", "No DE PLACA DE LA AMBULANCIA",
+           "DESTINO ", "FECHA  DE ACEPTACION ", "HORA DE ACEPTACION ", "FECHA DE SALIDA DE REMISION", " HORA DE SALIDA DE REMISION",
+           "FIRMA Y NOMBRE DEL MEDICO", "FIRMA Y NOMBRE DEL AUX DE ENFERMERIA", "OBSERVACIONES ", "FIRMA DE JEFE RESPONSABLE DEL TURNO"]
+
+    def _libro(self, hojas):
+        wb = Workbook()
+        wb.remove(wb.active)
+        for titulo, filas in hojas.items():
+            ws = wb.create_sheet(titulo)
+            ws["A5"] = "PACIENTES REMITIDOS"
+            for j, t in enumerate(self.ENC, start=1):
+                ws.cell(6, j, t)
+            for i, f in enumerate(filas, start=7):
+                for j, v in enumerate(f, start=1):
+                    ws.cell(i, j, v)
+            ws.cell(5000, 3, "x")  # celda suelta muy abajo
+        buf = io.BytesIO()
+        wb.save(buf)
+        buf.seek(0)
+        return buf
+
+    def test_variantes_reales(self):
+        from django.utils import timezone
+
+        from flota.importacion.referencia import documento_flexible, edad_flexible, fecha_flexible, hora_flexible, normalizar_eps
+        from flota.models import Remision
+        from flota.servicios.referencia import importar_referencia
+
+        self.assertEqual(hora_flexible("14+30"), dt.time(14, 30))
+        self.assertEqual(hora_flexible("9+05"), dt.time(9, 5))
+        self.assertEqual(hora_flexible("2:30 PM"), dt.time(14, 30))
+        self.assertEqual(hora_flexible("10:15 a.m."), dt.time(10, 15))
+        self.assertEqual(hora_flexible("14.30"), dt.time(14, 30))
+        self.assertEqual(hora_flexible("1430"), dt.time(14, 30))
+        self.assertIsNone(hora_flexible("PEDRO PEREZ"))
+        self.assertEqual(fecha_flexible("05//10/2026"), dt.date(2026, 10, 5))
+        self.assertEqual(fecha_flexible("05/10/20266"), dt.date(2026, 10, 5))
+        self.assertEqual(fecha_flexible("5/102026"), dt.date(2026, 10, 5))
+        self.assertIsNone(fecha_flexible("#REF!"))
+        self.assertEqual(documento_flexible("TI:1.234.567"), ("TI", "1234567"))
+        self.assertEqual(documento_flexible("CC 98765"), ("CC", "98765"))
+        self.assertEqual(documento_flexible(1234.0), ("", "1234"))
+        self.assertEqual(edad_flexible("10 AÑOS"), (10, "AÑOS"))
+        self.assertEqual(edad_flexible("8MESES"), (8, "MESES"))
+        self.assertEqual(edad_flexible("3 DIAS DE VIDA"), (3, "DÍAS"))
+        self.assertEqual(normalizar_eps("N/ EPS"), "NUEVA EPS")
+        self.assertEqual(normalizar_eps("FIDUPREVIORA"), "FOMAG (FIDUPREVISORA)")
+
+        octubre = [
+            [dt.datetime(2026, 10, 5), "14+30", "N/EPS", "HOSPIAL SAN FRANCISCO DE FORTUL", "X", "TI:1234567", "10 AÑOS", "PEDIATRIA",
+             "DX", "MEDICALZADA", "14+40", "15+00", "OKX 364", "HOSPITAL DEL SARARE", dt.datetime(2026, 10, 5), "15+10",
+             dt.datetime(2026, 10, 5), "16+00", "MED", "AUX", "", "JEFE"],
+            [dt.datetime(2025, 10, 6), dt.time(8, 0), "SANITAS", "HSJD", "Y", 99887766, 45, "MEDICINA INTERNA", "DX", "BASICO",
+             dt.time(8, 5), dt.time(8, 30), "OYX-013", "H.S.V.A.", dt.datetime(2026, 10, 6), dt.time(7, 30),
+             dt.datetime(2026, 10, 6), dt.time(9, 0), "MED", "AUX", "", "JEFE"],
+        ]
+        lote = importar_referencia(self._libro({"OCTUBRE": octubre, "NOVIEMBRE": []}), nombre="anual.xlsx")
+        self.assertEqual((lote.nuevos, lote.detalle["version_formato"], lote.detalle["meses"]), (2, "001", ["2026-10"]))
+        fortul = Remision.objects.get(sede__codigo="fortul")
+        self.assertEqual((fortul.eps, fortul.tipo_traslado, fortul.ambulancia.placa, fortul.ruta.destino, fortul.tipo_documento),
+                         ("NUEVA EPS", "TAM", "OKZ364", "SARAVENA", "TI"))
+        self.assertEqual((fortul.edad, fortul.espera_h, fortul.respuesta_min), (10, 40 / 60, 20.0))
+        self.assertEqual(timezone.localtime(fortul.fecha_salida).time(), dt.time(16, 0))
+        rondon = Remision.objects.get(sede__codigo="pto-rondon")
+        self.assertEqual((rondon.ruta.destino, rondon.mes, rondon.tipo_documento), ("ARAUCA", dt.date(2026, 10, 1), "CC"))
+        self.assertIn("año 2025 corregido a 2026", rondon.alertas)
+        self.assertIn("hora de aceptacion anterior a la de reporte", rondon.alertas)
+
+    def test_cruce_sin_tipo_de_documento(self):
+        """La cédula sin tipo se cruza con la facturación aunque allá esté como TI."""
+        from django.conf import settings
+
+        from flota.importacion.facturacion_his import hash_documento
+        from flota.models import Remision
+        from flota.servicios.referencia import importar_referencia
+
+        his = Traslado.objects.create(
+            llave_externa="HIS|X", origen_registro=Traslado.HIS, sede=Sede.objects.get(codigo="pto-rondon"),
+            fecha_servicio=dt.date(2026, 10, 6), codigo_cups="601T02", cantidad=270, valor_facturado=4590000,
+            numero_factura="FHJD1", documento_hash=hash_documento("TI", "55555", settings.SAL_DOCUMENTO),
+        )
+        fila = [dt.datetime(2026, 10, 6), dt.time(8, 0), "SANITAS", "HSJD", "Y", 55555, 30, "PEDIATRIA", "DX", "BASICO",
+                None, None, "OLM-779", "HOSPITAL SAN VICENTE", dt.datetime(2026, 10, 6), dt.time(9, 0),
+                dt.datetime(2026, 10, 6), dt.time(10, 0), "", "", "", ""]
+        importar_referencia(self._libro({"OCTUBRE": [fila]}), nombre="r.xlsx")
+        rem = Remision.objects.get()
+        his.refresh_from_db()
+        self.assertEqual((rem.traslado, rem.tipo_documento, his.ambulancia.placa, his.ruta.destino), (his, "TI", "OLM779", "ARAUCA"))

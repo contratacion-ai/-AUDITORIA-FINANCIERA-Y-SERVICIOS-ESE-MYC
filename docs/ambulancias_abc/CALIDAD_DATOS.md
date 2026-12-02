@@ -155,3 +155,39 @@ Descarga de Salud360 (7 facturas JSON + XML): 2 traslados de mayo de 2026, uno d
 | Octubre incluye órdenes de trabajo de CDMA pendientes de certificar | Queda en la descripción del consumo |
 
 Efecto en septiembre de 2026 (absorción real): el costo de la flota pasa de $590,1 M (estándar del estudio) a **$722,3 M** con el mantenimiento ($250,8 M) y el combustible ($119,4 M) reales; el margen sobre la facturación del mes baja de 30,0 % a 14,6 %.
+
+
+## Referencia y contrarreferencia: registros de enero a octubre de 2026
+
+Archivos entregados por referencia (formato 001): libro anual del Hospital San Juan de Dios de Puerto Rondón (hojas ENERO a DICIEMBRE, datos de enero a octubre) y libro de octubre con los registros de Fortul y de otros hospitales. Se cargaron **385 remisiones**: 260 del libro de Puerto Rondón (enero a octubre) y 125 del libro de octubre (119 Fortul, 4 Arauquita, 1 Tame, 1 La Esmeralda). 3 registros repetidos en el archivo de octubre se tomaron una vez.
+
+**Resultados**
+
+| Indicador | Valor |
+|---|---|
+| Tipo de traslado | 266 TAB (69 %) · 119 TAM (31 %) |
+| Por EPS | Sanitas 183 · Nueva EPS 148 · SOAT 18 · UAESA 10 · FOMAG 8 · Capresoca 7 · otros 11 |
+| Especialidad | Medicina interna 104 · ortopedia 57 · ginecología 53 · pediatría 51 · cirugía general 46 · urgencias 17 |
+| Destino | Saravena (Hospital del Sarare) 296 · Arauca (Hospital San Vicente) 69 · locales en el mismo municipio 17 · Tame 1 |
+| Ambulancias | OYX013 136 · OLM779 118 (Puerto Rondón) · OKZ364 46 · KSM551 44 · OJZ193 20 (Fortul, octubre) · otras 19 |
+| Placa reconocida | 383 de 385 (2 con «TAME» en lugar de la placa) |
+| Recorrido del manual identificado | 366 de 385; tarifa de los recorridos con ambulancia de la ESE: **$970,5 millones** (ene–oct), valor que debe aparecer en la facturación |
+| Espera hasta la aceptación | mediana 1,2 h; promedio 12,8 h (sesgado por registros de hasta 29 días, posibles errores de fecha) |
+| Respuesta del equipo de referencia | 95 min en promedio en Puerto Rondón frente a 5 min en Fortul: los dos hospitales anotan momentos distintos |
+
+**Calidad del registro (lo que corrige la versión 003)**
+
+| Problema | Casos | Efecto |
+|---|---|---|
+| Hora de aceptación anterior a la de reporte | 124 (111 en Puerto Rondón = 42 %) | El indicador de oportunidad no es confiable: el «reporte» se anota después de la aceptación. La v003 define cada momento |
+| Salida anterior a la aceptación | 37 | Fechas u horas mal digitadas |
+| Sin hora de llegada al destino | 385 | No se puede medir la duración del traslado (columna nueva en la v003) |
+| Sin tipo de documento | 283 | Se asume por la edad y el cruce prueba todos los tipos |
+| Horas escritas «14+30» | casi todo el archivo de Fortul | Leídas; la v003 las valida |
+| Año mal escrito (2025, 2029, 2002, 226) | 19 | Corregidos al año del archivo |
+| IPS que reporta con siglas o errores | 205 (HSJD, «HOSPIAL SAN FRANCISCO»…) | Reconocidas; la v003 usa lista |
+| Placas con guion, espacios, cero por O o letras cambiadas | 6 corregidas · 2 sin placa | La v003 usa lista |
+| Filas con datos en columnas equivocadas | 3 | Marcadas para revisión |
+| Acompañamiento médico | no se registra | Columna nueva en la v003 |
+
+**Siguiente paso**: cargar la facturación del HIS de enero a octubre. Con ella, cada remisión se cruza con su traslado facturado (asigna la placa y el recorrido a lo facturado) y el tablero *Referencia* muestra los **traslados realizados sin facturar** y lo **facturado sin remisión**.
