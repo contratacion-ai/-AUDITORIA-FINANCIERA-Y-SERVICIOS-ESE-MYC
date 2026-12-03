@@ -268,3 +268,41 @@ def test_json_cargados_sin_xml_son_de_nueva_eps_y_diagnostico(tmp_path):
     assert len(eet.calcular(at)["atenciones"]) == 0  # Drive: sin XML no se sabe la EPS
     texto = " | ".join(eet.diagnostico(at))
     assert "sin XML de la factura 2" in texto and "04 Extramural jornada de salud: 1" in texto and "2025-11 a 2025-11" in texto
+
+
+def test_sincronizar_actualiza_notas_eet_y_descargas(tmp_path, modelo_xlsx, monkeypatch):
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+
+    from rips_auditoria import aplicativo, nota_tecnica
+    from rips_auditoria.web import servidor
+
+    monkeypatch.setenv("AUDITORIA_ESE_DIR", "/no/existe")
+    monkeypatch.setattr(aplicativo, "enviar_meses", lambda a, cfg=None, aviso=None: [])
+    monkeypatch.setattr(aplicativo, "resumen_cruce", lambda cfg=None: [])
+    raiz = tmp_path / "Rips"
+    _factura(raiz, "Hospital San Francisco", "01. Enero", "FHSF1", [
+        _usuario("1", "01", {"consultas": [_consulta("890201", "2026-01-10", "04")]})])
+    drive.guardar_configuracion({"modo": "local", "carpeta_local": str(raiz), "enviar_aplicativo": False})
+    nota = tmp_path / "NUEVA_EPS.xlsx"
+    pd.DataFrame({"CodigoCUP": ["890201"], "DescripcionCUP": ["CONSULTA"]}).to_excel(nota, index=False)
+    nota_tecnica.guardar_nota(nota, "NUEVA EPS")
+    eet.guardar_modelo(modelo_xlsx)
+    c = TestClient(servidor.app, client=("127.0.0.1", 50000))
+    firma = c.get("/api/tablero/firma").json()["firma"]
+    tid = c.post("/api/drive/sincronizar", json={}).json()["id"]
+    for _ in range(300):
+        t = c.get(f"/api/cargues/{tid}").json()
+        if t["estado"] in ("terminado", "error"):
+            break
+        time.sleep(0.1)
+    assert t["estado"] == "terminado", t["error"]
+    assert [n["eps"] for n in t["resultado"]["notas_tecnicas"]] == ["NUEVA EPS"]
+    assert any(a.startswith("NOTA_TECNICA/") for a in t["resultado"]["archivos"])
+    assert c.get("/api/eet/estado").json()["resultado"]["resumen"][0]["atenciones"] == 1  # EET recalculado
+    assert c.get("/api/tablero/firma").json()["firma"] != firma  # el tablero ve el cambio
+    d = c.get("/api/resultados").json()
+    assert d["carpetas"][0]["carpeta"] == "Frecuencias EET Nueva EPS"
+    nota_ruta = next(a for x in d["carpetas"] for a in x["archivos"] if "NOTA_TECNICA/NOTA_TECNICA" in a)
+    assert c.get("/api/resultados/archivo", params={"ruta": nota_ruta}).status_code == 200
+    assert c.get("/api/resultados/archivo", params={"ruta": "../../etc/passwd"}).status_code == 404

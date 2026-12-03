@@ -79,6 +79,17 @@ CUV (los `ResultadosMSPS_…`); no lee los RIPS TXT de Drive y al aplicativo env
 papelera). **«Generar notas técnicas con los JSON de Drive»** arma las notas de las EPS guardadas (una por municipio
 cuando la nota los trae) con todos los JSON de la carpeta, sin volver a cargar nada.
 
+### Todo se actualiza al cargar (v1.13)
+
+- **Sincronización con Drive con novedades**: además de cargar los JSON y enviar los meses al aplicativo, rehace las
+  **notas técnicas** de las EPS guardadas y las **frecuencias EET** (si hay modelo), con una sola lectura de los JSON
+  (opción «actualizar también las notas técnicas y las frecuencias EET», activa por defecto).
+- **El tablero se actualiza solo** cada 30 s si cambian los datos (acumulado, EET o plan de acción).
+- **Descargas recientes** en la ventana de cargue: notas técnicas de cada EPS, hojas de pacientes, frecuencias EET, archivos
+  del aplicativo y validación MSPS de los últimos procesos, aunque se haya cerrado la página.
+- **Procesos en espera**: un cargue que espera a otro proceso lo dice («En espera: … desde hace N min»); si el otro quedó
+  detenido, el botón «cerrar la aplicación» la cierra para volver a abrirla (lo cargado no se pierde).
+
 ### EET Nueva EPS (v1.10, pestaña del tablero)
 
 Frecuencias de CUPS de los **Equipos Extramurales en Territorio** de Nueva EPS, mes a mes, con el modelo de la propuesta

@@ -68,9 +68,27 @@ class _CapturaLog(logging.Handler):
 
 
 def _en_curso() -> str:
-    """« (Generando las notas técnicas…)»: qué está haciendo el proceso que ocupa la aplicación."""
+    """« (Generando las notas técnicas… desde hace 12 min)»: qué ocupa la aplicación y desde cuándo."""
     activos = [t for t in _trabajos.values() if t.get("estado") == "procesando"]
-    return f" ({activos[-1]['fase']}; vea el avance en la ventana de Cargue de RIPS)" if activos else ""
+    if not activos:
+        return ""
+    t = activos[-1]
+    try:
+        minutos = int((dt.datetime.now() - dt.datetime.fromisoformat(t.get("desde_proceso") or t["inicio"])).total_seconds() // 60)
+    except (KeyError, ValueError):
+        minutos = 0
+    return f" («{t['fase']}», desde hace {minutos} min)"
+
+
+def _esperar_turno(t: dict) -> None:
+    """Si otro proceso ocupa la aplicación, lo dice en el avance (en vez de quedar «En cola» sin explicación)."""
+    if _turno.locked():
+        t["fase"] = "En espera: hay otro proceso en curso" + _en_curso() + ". Empieza solo cuando termine."
+        t["log"].append(f"{dt.datetime.now():%H:%M:%S}  {t['fase']}")
+
+
+def _empezar(t: dict, fase: str) -> None:
+    t["estado"], t["fase"], t["desde_proceso"] = "procesando", fase, dt.datetime.now().isoformat(timespec="seconds")
 
 
 def _cfg_app(cfg: dict) -> dict:
@@ -140,11 +158,12 @@ def estado(request: Request):
 
 
 @app.post("/api/apagar")
-def apagar(request: Request):
-    """Cierra esta ventana de cargue (sólo desde este equipo): lo usa el acceso directo al actualizar de versión."""
+def apagar(request: Request, forzar: bool = False):
+    """Cierra esta ventana de cargue (sólo desde este equipo): lo usa el acceso directo al actualizar de versión y el
+    botón «Cerrar la aplicación» cuando un proceso quedó detenido (``forzar``)."""
     if not _es_local(request):
         raise HTTPException(403, "Sólo desde este equipo.")
-    if _turno.locked():
+    if _turno.locked() and not forzar:
         raise HTTPException(409, "Hay un proceso en curso" + _en_curso() + "; espere a que termine.")
     threading.Timer(0.5, lambda: os._exit(0)).start()
     return {"ok": True}
@@ -248,9 +267,10 @@ def _ejecutar(t: dict, entradas: list[Path], hospital, enviar: bool, consolidado
     raiz.addHandler(manejador)
     nivel = raiz.level
     raiz.setLevel(logging.INFO)
+    _esperar_turno(t)
     try:
         with _turno:
-            t["estado"] = "procesando"
+            _empezar(t, "Leyendo y validando RIPS (Res. 3374)")
             cfg = cargar_configuracion()
             cfg["exportacion"]["consolidado"] = bool(consolidado)
             salida = carpeta_datos() / f"cargue_{dt.datetime.now():%Y%m%d_%H%M%S}"
@@ -384,6 +404,57 @@ def descargar(tid: str, ruta: str):
     if base not in destino.parents or not destino.is_file():
         raise HTTPException(404, "Archivo no encontrado")
     return FileResponse(destino, filename=destino.name)
+
+
+_PREFIJOS_SALIDA = ("cargue_", "drive_", "notas_drive_", "envio_tablero_")
+
+
+@app.get("/api/resultados")
+def resultados_recientes(limite: int = 12):
+    """Últimas carpetas de resultados (cargues, sincronizaciones con Drive, notas técnicas) y los Excel EET, para
+    descargarlos aunque se haya cerrado la página."""
+    base = carpeta_datos()
+    carpetas = sorted((d for d in base.iterdir() if d.is_dir() and d.name.startswith(_PREFIJOS_SALIDA)),
+                      key=lambda d: d.stat().st_mtime, reverse=True)[:max(1, min(limite, 50))] if base.exists() else []
+    salida = []
+    for d in carpetas:
+        archivos = sorted((f for f in d.rglob("*") if f.is_file()), key=lambda f: (
+            0 if "NOTA_TECNICA" in f.as_posix() or "HOJA_PACIENTES" in f.name else
+            1 if "VALIDACION_MSPS" in f.name or "APLICATIVO_AUDITORIA" in f.as_posix() else 2, f.as_posix()))
+        if archivos:
+            salida.append({"carpeta": d.name, "fecha": dt.datetime.fromtimestamp(d.stat().st_mtime).isoformat(timespec="minutes"),
+                           "archivos": [str(f.relative_to(base)).replace("\\", "/") for f in archivos[:80]],
+                           "total": len(archivos)})
+    eet_dir = base / "eet"
+    eet_xlsx = sorted(eet_dir.glob("EET_NUEVA_EPS_*.xlsx"), key=lambda f: f.stat().st_mtime, reverse=True)[:10] \
+        if eet_dir.exists() else []
+    if eet_xlsx:
+        salida.insert(0, {"carpeta": "Frecuencias EET Nueva EPS",
+                          "fecha": dt.datetime.fromtimestamp(eet_xlsx[0].stat().st_mtime).isoformat(timespec="minutes"),
+                          "archivos": [str(f.relative_to(base)).replace("\\", "/") for f in eet_xlsx], "total": len(eet_xlsx)})
+    activos = [{"id": t["id"], "fase": t["fase"], "estado": t["estado"]} for t in _trabajos.values()
+               if t.get("estado") in ("en cola", "procesando")]
+    return {"carpetas": salida, "procesos": activos, "ocupado": _turno.locked()}
+
+
+@app.get("/api/resultados/archivo")
+def resultados_archivo(ruta: str):
+    base = carpeta_datos().resolve()
+    destino = (base / ruta).resolve()
+    if base not in destino.parents or not destino.is_file():
+        raise HTTPException(404, "Archivo no encontrado")
+    return FileResponse(destino, filename=destino.name)
+
+
+@app.get("/api/tablero/firma")
+def tablero_firma():
+    """Cambia cuando cambian los datos (acumulado, EET o plan): el tablero se actualiza solo."""
+    cfg = cargar_configuracion()
+    carpeta = tb.carpeta_acumulado(cfg)
+    rutas = (list(carpeta.glob("*.csv")) if carpeta.exists() else []) + [
+        carpeta_datos() / "eet" / "ultimo.json", carpeta_datos() / "plan_accion.json"]
+    firma = "|".join(f"{p.name}:{p.stat().st_mtime_ns}:{p.stat().st_size}" for p in sorted(rutas) if p.exists())
+    return {"firma": str(hash(firma)), "ocupado": _turno.locked(), "en_curso": _en_curso().strip(" ()")}
 
 
 @app.get("/api/plantilla")
@@ -525,9 +596,10 @@ async def tablero_enviar(request: Request):
 
 
 def _enviar_desde_tablero(t: dict, df, meses: list[str]):
+    _esperar_turno(t)
     try:
         with _turno:
-            t["estado"] = "procesando"
+            _empezar(t, "Generando los archivos del aplicativo")
             salida = carpeta_datos() / f"envio_tablero_{dt.datetime.now():%Y%m%d_%H%M%S}"
             t["salida"] = str(salida)
             t["fase"] = "Generando los archivos del aplicativo"
@@ -854,17 +926,24 @@ def _ejecutar_drive(t: dict, solo_revisar: bool):
     raiz.addHandler(manejador)
     nivel = raiz.level
     raiz.setLevel(logging.INFO)
+    _esperar_turno(t)
     try:
         with _turno:
-            t["estado"] = "procesando"
-            t["fase"] = "Sincronizando con Google Drive"
-            r = drive.sincronizar(aviso=lambda m: t["log"].append(f"{dt.datetime.now():%H:%M:%S}  {m}"),
-                                  solo_revisar=solo_revisar)
+            _empezar(t, "Sincronizando con Google Drive")
+            aviso = lambda m: t["log"].append(f"{dt.datetime.now():%H:%M:%S}  {m}")  # noqa: E731
+            r = drive.sincronizar(aviso=aviso, solo_revisar=solo_revisar)
+            if r.get("unidades") and not solo_revisar and drive.configuracion(cargar_configuracion()).get(
+                    "actualizar_resultados", True):
+                t["fase"] = "Actualizando notas técnicas y frecuencias EET con lo nuevo de Drive"
+                extra = _actualizar_resultados(aviso, Path(r["salida"]) if r.get("salida") else None)
+                r["archivos"] += extra.pop("archivos")
+                r.update(extra)
             t["salida"] = r.get("salida")
             base = Path(r["salida"]) if r.get("salida") else None
             r["archivos"] = [str(Path(a).relative_to(base)).replace("\\", "/") if base else a for a in r["archivos"]]
             t["resultado"] = {"drive": r, "envio": r.get("envio"), "cruce": r.get("cruce"), "unidades": [],
-                              "incidencias": [], "aviso_envio": r.get("aviso_envio"), "archivos": r["archivos"]}
+                              "incidencias": [], "aviso_envio": r.get("aviso_envio"), "archivos": r["archivos"],
+                              "notas_tecnicas": r.get("notas_tecnicas") or []}
             t["estado"] = "terminado"
             t["fase"] = "Sincronización terminada"
     except Exception as exc:  # se muestra en la ventana
@@ -881,6 +960,33 @@ def _ejecutar_drive(t: dict, solo_revisar: bool):
         raiz.setLevel(nivel)
 
 
+def _actualizar_resultados(aviso, salida: Path | None) -> dict:
+    """Después de sincronizar con novedades: notas técnicas de las EPS guardadas y frecuencias EET (si hay modelo),
+    con una sola lectura de los JSON de Drive."""
+    from .. import eet
+
+    salida = salida or carpeta_datos() / f"drive_{dt.datetime.now():%Y%m%d_%H%M%S}"
+    hacer_notas, hacer_eet = bool(nota_tecnica.notas_guardadas()), bool(len(eet.modelos()[0]))
+    out = {"archivos": [], "notas_tecnicas": [], "eet_excel": None}
+    if not (hacer_notas or hacer_eet):
+        return out
+    aviso("Actualizando las notas técnicas y las frecuencias EET con todos los JSON de Drive …")
+    at = drive.atenciones_drive(aviso=aviso)
+    if hacer_notas:
+        try:
+            r = drive.generar_notas(aviso=aviso, salida=salida, at=at)
+            out["archivos"] += r["archivos"]
+            out["notas_tecnicas"] = r["notas_tecnicas"]
+        except drive.ErrorDrive as exc:
+            aviso(f"Notas técnicas: {exc}")
+    if hacer_eet:
+        calc = eet.calcular_y_guardar(at)
+        out["eet_excel"] = str(calc["excel"])
+        aviso(f"Frecuencias EET actualizadas: {len(calc['atenciones']):,} atenciones extramurales de Nueva EPS · "
+              f"{calc['excel'].name}".replace(",", "."))
+    return out
+
+
 @app.post("/api/drive/notas")
 def drive_notas(cuerpo: dict | None = None):
     """Notas técnicas con todos los JSON de la carpeta de Drive (sin volver a cargar nada)."""
@@ -892,9 +998,10 @@ def drive_notas(cuerpo: dict | None = None):
     _trabajos[tid] = t
 
     def correr():
+        _esperar_turno(t)
         try:
             with _turno:
-                t["estado"], t["fase"] = "procesando", "Leyendo los JSON de Drive para las notas técnicas"
+                _empezar(t, "Leyendo los JSON de Drive para las notas técnicas")
                 r = drive.generar_notas(ids or None, (c.get("desde") or "").strip() or None,
                                         (c.get("hasta") or "").strip() or None,
                                         aviso=lambda m: t["log"].append(f"{dt.datetime.now():%H:%M:%S}  {m}"))
@@ -998,11 +1105,10 @@ def eet_calcular(cuerpo: dict | None = None):
 
     def correr():
         aviso = lambda m: t["log"].append(f"{dt.datetime.now():%H:%M:%S}  {m}")  # noqa: E731
-        if _turno.locked():  # otro proceso (sincronización de Drive, notas…) ocupa la aplicación: se espera
-            t["fase"] = "En espera: hay otro proceso en curso" + _en_curso()
-            aviso(t["fase"] + ". El cálculo empieza solo cuando termine.")
+        _esperar_turno(t)
         try:
             with _turno:
+                _empezar(t, "Calculando frecuencias EET")
                 cargados = c.get("fuente") in ("cargados", "comparar")
                 if c.get("fuente") == "comparar":
                     t["estado"], t["fase"] = "procesando", "Comparando los JSON de los EET con los JSON de Drive"
@@ -1040,7 +1146,7 @@ def eet_calcular(cuerpo: dict | None = None):
                 mun = re.sub(r"[^A-Z0-9]+", "_", calc["municipio"]).strip("_")
                 ruta = eet.exportar(calc, eet.carpeta_eet() / f"EET_NUEVA_EPS_{mun}_{dt.datetime.now():%Y%m%d_%H%M}.xlsx")
                 res = {**eet.resumen_json(calc), "excel": ruta.name}
-                eet._guardar_json("ultimo.json", res)
+                eet._guardar_json("ultimo.json", res)  # (igual que eet.calcular_y_guardar, con la comparación)
                 t["resultado"], t["salida"] = {"eet": True, "excel": ruta.name}, str(ruta.parent)
                 t["estado"], t["fase"] = "terminado", "Frecuencias EET calculadas"
         except Exception as exc:  # se muestra en la pestaña

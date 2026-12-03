@@ -569,6 +569,24 @@ function pintarVista(todo){
     alertas: pintarAlertas, aplicativo: pintarAplicativo, plan: pintarPlan, eet: pintarEet})[v](d);
 }
 
+/* ---------- Actualización automática del tablero ---------- */
+let firmaDatos = null;
+async function vigilarDatos(){
+  try{
+    const f = await (await fetch("/api/tablero/firma")).json();
+    if (firmaDatos !== null && f.firma !== firmaDatos){
+      if (estado.opc && estado.opc.meses.length) await actualizar(); else await iniciar();
+      if (estado.vista === "eet" || estado.vista === "plan") pintarVista();
+      const aviso = document.createElement("div");
+      aviso.className = "aviso"; aviso.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:50;background:#E8F6E9;color:#0E6B16";
+      aviso.textContent = "Datos actualizados con el último cargue o sincronización de Drive.";
+      document.body.appendChild(aviso); setTimeout(() => aviso.remove(), 6000);
+    }
+    firmaDatos = f.firma;
+  }catch(err){}
+}
+setInterval(vigilarDatos, 30000); vigilarDatos();
+
 /* ---------- EET Nueva EPS ---------- */
 const VIEJA = "La página es nueva pero el programa que la atiende es una versión anterior (sigue abierta en segundo plano). " +
   "Cierre la ventana negra «CARGUE DE RIPS» (o reinicie el computador) y vuelva a abrir «Cargue RIPS ESE MyC».";

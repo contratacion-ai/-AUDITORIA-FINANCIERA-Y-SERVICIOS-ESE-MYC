@@ -639,6 +639,18 @@ def comparar(at_eet: pd.DataFrame, at_drive: pd.DataFrame, desde=None, hasta=Non
                         "eventos_drive_mismas_facturas": float(misma["cantidad"].sum()), "por_estado": cuenta}}
 
 
+def calcular_y_guardar(at: pd.DataFrame, **kw) -> dict:
+    """Calcula, exporta el Excel y deja el resultado como el último de la pestaña. Devuelve ``calc`` con «excel»."""
+    calc = calcular(at, **{k: v for k, v in kw.items() if k != "comparacion"})
+    if kw.get("comparacion") is not None:
+        calc["comparacion"] = kw["comparacion"]
+    mun = re.sub(r"[^A-Z0-9]+", "_", calc["municipio"]).strip("_")
+    ruta = exportar(calc, carpeta_eet() / f"EET_NUEVA_EPS_{mun}_{dt.datetime.now():%Y%m%d_%H%M}.xlsx")
+    _guardar_json("ultimo.json", {**resumen_json(calc), "excel": ruta.name})
+    calc["excel"] = ruta
+    return calc
+
+
 def diagnostico(at: pd.DataFrame) -> list[str]:
     """Por qué se cuentan (o no) las atenciones: EPS, modalidad, tipo de usuario, meses y municipio de residencia."""
     if at.empty:

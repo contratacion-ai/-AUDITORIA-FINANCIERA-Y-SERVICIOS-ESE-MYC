@@ -140,6 +140,8 @@
     </div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="dr-enviar" checked style="width:18px;height:18px;accent-color:var(--verde)">
       Enviar los meses actualizados al aplicativo de Auditoría de Facturación</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="dr-actualizar" checked style="width:18px;height:18px;accent-color:var(--verde)">
+      <span>Con cada novedad de Drive, <b>actualizar también las notas técnicas y las frecuencias EET</b> (y el tablero)</span></label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="dr-solojson" checked style="width:18px;height:18px;accent-color:var(--verde)">
       <span><b>Sólo RIPS JSON (Res. 2275)</b> con su XML y su CUV: no lee los TXT y al aplicativo sólo envía lo de los JSON (la fuente más confiable)</span></label>
     <div class="botones">
@@ -237,6 +239,15 @@
     <pre id="log"></pre>
   </section>
 
+  <div id="esperando" class="aviso" style="display:none">Si el otro proceso lleva mucho tiempo sin avanzar, puede
+    <button type="button" class="sec" id="btn-forzar" style="padding:4px 10px">cerrar la aplicación</button> y volver a abrir
+    «Cargue RIPS ESE MyC» desde el acceso directo (lo ya cargado no se pierde).</div>
+  <section class="tarjeta" id="descargas">
+    <h2><span class="num">⬇</span> Descargas recientes</h2>
+    <div class="ayuda">Notas técnicas de cada EPS, frecuencias EET, archivos para el aplicativo y validación del Ministerio
+      de los últimos procesos, aunque haya cerrado la página. <a href="#" id="dl-refrescar">Actualizar lista</a></div>
+    <div id="dl-lista" class="ayuda">Cargando…</div>
+  </section>
   <section class="tarjeta" id="resultados">
     <h2><span class="num">4</span> Resultados</h2>
     <div class="kpis" id="kpis"></div>
@@ -391,8 +402,11 @@ async function consultar(){
   if (t.log.length){ $("#log").textContent += t.log.join("\n") + "\n"; $("#log").scrollTop = 1e9; }
   estado.linea = t.lineas_log;
   $("#fase-texto").textContent = t.fase + (t.error ? " — " + t.error : "");
+  const esperando = t.fase.startsWith("En espera");
+  $("#esperando").style.display = esperando ? "block" : "none";
   const f = t.fase.startsWith("Leyendo") ? "validar" : t.fase.startsWith("Generando") ? "exportar" : t.fase.startsWith("Enviando") ? "enviar" : null;
   if (f){ fase(f); $("#barra").style.width = {validar: "45%", exportar: "70%", enviar: "88%"}[f]; }
+  if (t.estado === "terminado" || t.estado === "error") descargasRecientes();
   if (t.estado === "terminado"){ fase("fin"); document.querySelectorAll(".fase").forEach(el => el.className = "fase hecha"); $("#barra").style.width = "100%"; $("#btn-iniciar").disabled = false; mostrarResultados(t); return; }
   if (t.estado === "error"){ $("#btn-iniciar").disabled = false; $("#barra").style.width = "100%"; $("#barra").style.background = "var(--err)"; return; }
   setTimeout(consultar, 1500);
@@ -459,12 +473,34 @@ function mostrarResultados(t){
 }
 
 const perfilesNota = {};
+async function descargasRecientes(){
+  try{
+    const d = await (await fetch("/api/resultados")).json();
+    const etiqueta = a => a.includes("NOTA_TECNICA/NOTA_TECNICA") ? "📄 Nota técnica" : a.includes("HOJA_PACIENTES") ? "📊 Hoja de pacientes" :
+      a.includes("EET_NUEVA_EPS") ? "🚑 Frecuencias EET" : a.includes("VALIDACION_MSPS") ? "✅ Validación MSPS (CUV)" :
+      a.includes("APLICATIVO_AUDITORIA") ? "📤 Para el aplicativo" : "📁";
+    $("#dl-lista").innerHTML = (d.procesos.length ? `<div class="aviso">En curso: ${d.procesos.map(p => esc(p.fase)).join(" · ")}</div>` : "") +
+      (d.carpetas.length ? d.carpetas.map(c => `<details ${c.carpeta.startsWith("Frecuencias") || c.archivos.some(a => a.includes("NOTA_TECNICA")) ? "open" : ""}>
+        <summary><b>${esc(c.carpeta)}</b> · ${esc(c.fecha.replace("T", " "))} · ${c.total} archivo(s)</summary>` +
+        c.archivos.map(a => `<div>${etiqueta(a)} <a href="/api/resultados/archivo?ruta=${encodeURIComponent(a)}">${esc(a.split("/").pop())}</a></div>`).join("") +
+        "</details>").join("") : "Todavía no hay resultados.");
+  }catch(err){ $("#dl-lista").textContent = "No se pudo consultar la lista de descargas."; }
+}
+$("#dl-refrescar").onclick = ev => { ev.preventDefault(); descargasRecientes(); };
+$("#btn-forzar").onclick = async () => {
+  if (!confirm("Se cerrará la aplicación (también el proceso que está detenido). Después ábrala de nuevo desde el acceso directo «Cargue RIPS ESE MyC». ¿Continuar?")) return;
+  await fetch("/api/apagar?forzar=true", {method: "POST"}).catch(() => {});
+  document.body.innerHTML = "<p style='padding:40px;font:18px sans-serif'>La aplicación se cerró. Ábrala de nuevo desde el acceso directo «Cargue RIPS ESE MyC».</p>";
+};
+descargasRecientes(); setInterval(descargasRecientes, 60000);
+
 async function estadoDrive(){
   try{
     const e = await (await fetch("/api/drive/estado")).json(), c = e.config;
     if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest("#drive")){
       $("#dr-modo").value = c.modo; $("#dr-local").value = c.carpeta_local || e.carpeta_detectada || "";
       $("#dr-id").value = c.carpeta_id || ""; $("#dr-cada").value = String(c.revisar_cada_min || 0); $("#dr-enviar").checked = !!c.enviar_aplicativo; $("#dr-solojson").checked = c.solo_json !== false;
+      $("#dr-actualizar").checked = c.actualizar_resultados !== false;
       modoDrive();
     }
     $("#dr-api-estado").innerHTML = e.api.autorizado ? `<b style="color:var(--verde-osc)">Conectado ${esc(e.api.cuenta || "")}</b>`
@@ -504,7 +540,7 @@ async function guardarDrive(){
   const r = await fetch("/api/drive/config", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({
     modo: $("#dr-modo").value, carpeta_local: $("#dr-local").value.trim(), carpeta_id: $("#dr-id").value.trim(),
     revisar_cada_min: Number($("#dr-cada").value), enviar_aplicativo: $("#dr-enviar").checked,
-    solo_json: $("#dr-solojson").checked})});
+    solo_json: $("#dr-solojson").checked, actualizar_resultados: $("#dr-actualizar").checked})});
   if (!r.ok){ alert((await r.json()).detail || "No se pudo guardar"); return false; }
   return true;
 }

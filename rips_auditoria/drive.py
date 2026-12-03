@@ -55,6 +55,7 @@ DEFAULTS = {
     "revisar_cada_min": 0,        # 0 = sólo a mano; > 0 = revisión automática mientras la ventana esté abierta
     "enviar_aplicativo": True,    # enviar los meses actualizados al aplicativo de auditoría
     "solo_json": True,            # sólo RIPS JSON (Res. 2275) + XML + CUV: no se leen ni se envían los TXT
+    "actualizar_resultados": True,  # con novedades: rehacer las notas técnicas y las frecuencias EET
     "extensiones": [".json", ".xml", ".txt", ".zip"],
 }
 API = "https://www.googleapis.com/drive/v3"
@@ -100,7 +101,8 @@ def configuracion(cfg: dict | None = None) -> dict:
 
 def guardar_configuracion(cambios: dict) -> dict:
     actual = _leer("config.json", {})
-    permitidas = {"modo", "carpeta_local", "carpeta_id", "revisar_cada_min", "enviar_aplicativo", "solo_json"}
+    permitidas = {"modo", "carpeta_local", "carpeta_id", "revisar_cada_min", "enviar_aplicativo", "solo_json",
+                  "actualizar_resultados"}
     actual.update({k: v for k, v in cambios.items() if k in permitidas and v is not None})
     if "carpeta_id" in actual:
         actual["carpeta_id"] = id_de_enlace(actual["carpeta_id"])
@@ -805,7 +807,7 @@ def estado() -> dict:
     detectada = None if local else buscar_carpeta_local()
     return {"autovinculada": vinculada, "pendientes_envio": _leer("pendientes_envio.json", []),
             "config": {k: c[k] for k in ("modo", "carpeta_local", "carpeta_id", "revisar_cada_min", "enviar_aplicativo",
-                                         "solo_json")},
+                                         "solo_json", "actualizar_resultados")},
             "carpeta_detectada": str(detectada) if detectada else "", "api": estado_api(),
             "ultima": _leer("ultima.json", None), "archivos_procesados": len(_leer("procesado.json", {}))}
 
@@ -839,7 +841,7 @@ def atenciones_drive(cfg: dict | None = None, aviso=log.info):
 
 
 def generar_notas(ids: list[str] | None = None, desde: str | None = None, hasta: str | None = None,
-                  cfg: dict | None = None, aviso=log.info, salida: Path | None = None) -> dict:
+                  cfg: dict | None = None, aviso=log.info, salida: Path | None = None, at=None) -> dict:
     """Notas técnicas de capitación con TODOS los RIPS JSON de la carpeta de Drive (cada hospital con su
     nombre de carpeta; la EPS de cada factura sale de su XML). Una nota por EPS guardada (y por municipio si
     la nota los trae)."""
@@ -852,7 +854,7 @@ def generar_notas(ids: list[str] | None = None, desde: str | None = None, hasta:
         notas = [n for n in notas if n["id"] in set(ids)]
     if not notas:
         raise ErrorDrive("No hay notas técnicas guardadas: agréguelas en «Generar nota técnica de capitación» (una por EPS).")
-    at = atenciones_drive(cfg, aviso)
+    at = atenciones_drive(cfg, aviso) if at is None else at
     salida = salida or carpeta_datos() / f"notas_drive_{dt.datetime.now():%Y%m%d_%H%M%S}"
     resumenes, archivos = [], []
     for nota in notas:
