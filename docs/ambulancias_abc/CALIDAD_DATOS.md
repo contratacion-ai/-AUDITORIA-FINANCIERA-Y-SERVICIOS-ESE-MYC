@@ -177,14 +177,15 @@ Archivos entregados por referencia (formato 001): libro anual del Hospital San J
 
 **A dónde se remite, a qué especialidad y por qué diagnóstico**
 
-| Hospital destino | Remisiones | TAM | Especialidades más solicitadas |
-|---|---|---|---|
-| Hospital del Sarare (Saravena) | 181 | 55 | Medicina interna 53 · ortopedia 34 · ginecoobstetricia 31 |
-| IPS no especificada, Saravena (solo se escribió el municipio) | 115 | 43 | Medicina interna 34 · pediatría 23 · ortopedia 20 |
-| Hospital San Vicente de Arauca | 53 | 15 | Medicina interna 21 · ginecoobstetricia 6 · neurocirugía 5 |
-| IPS no especificada, Arauca | 16 | 5 | — |
-| Locales en Fortul (IPS no especificada / Hospital San Francisco) | 17 | 0 | Urgencias |
-| Otros (Hospital San Antonio de Tame, Clínica Samear, barrio) | 3 | 1 | — |
+| Hospital destino | Remisiones | TAM | Especialidades más solicitadas | Espera promedio hasta aceptación |
+|---|---|---|---|---|
+| Hospital del Sarare (Saravena) | 296 | 98 | Medicina interna 87 · ortopedia 54 · ginecoobstetricia 45 · pediatría 43 · cirugía 41 | 15,7 h |
+| Hospital San Vicente de Arauca | 69 | 20 | Medicina interna 24 · ginecoobstetricia 8 · pediatría 7 · cirugía 6 · neurocirugía 5 | 4,0 h |
+| Locales en Fortul (Hospital San Francisco / vereda o barrio) | 18 | 0 | Urgencias | — |
+| Hospital San Antonio de Tame | 1 | 0 | Imagenología | — |
+| Clínica Samear | 1 | 1 | Psiquiatría | — |
+
+En Saravena y Arauca hay un solo hospital de destino (confirmado por la ESE): las remisiones que solo registran el municipio se asignan al Hospital del Sarare y al Hospital San Vicente de Arauca.
 
 | Especialidad | Remisiones | TAM | | Grupo de diagnóstico (aproximado) | Remisiones | TAM |
 |---|---|---|---|---|---|---|
@@ -200,7 +201,8 @@ Archivos entregados por referencia (formato 001): libro anual del Hospital San J
 | | | | | Otros grupos y sin clasificar | 64 | 19 |
 
 - 5 especialidades concentran el 83 % de las remisiones; los traslados medicalizados (TAM) se concentran en ginecoobstetricia (62 %) y en lo cardiovascular (70 %).
-- 131 remisiones (34 %) solo registran el municipio destino, no el hospital: la v003 trae la lista de IPS destino.
+- 131 remisiones (34 %) solo registran el municipio destino; como en Saravena y Arauca hay un solo hospital, se asignan a él. La v003 trae la lista de IPS destino.
+- Neurocirugía y cirugía plástica se remiten sobre todo a Arauca (Hospital San Vicente); el resto de especialidades, al Hospital del Sarare.
 - Solo 15 de 385 diagnósticos traen código CIE-10 (al inicio del texto); hay 290 textos distintos. La v003 tiene columna de código CIE-10.
 
 **Calidad del registro (lo que corrige la versión 003)**

@@ -908,7 +908,9 @@ class EspecialidadDestinoDiagnosticoTests(BaseDatos):
             self.assertEqual(normalizar_especialidad(escrito), esperado, escrito)
         self.assertEqual(ips_destino_canonica("HOSPITAL SARERE"), "HOSPITAL DEL SARARE (SARAVENA)")
         self.assertEqual(ips_destino_canonica("H.S.V.A."), "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)")
-        self.assertEqual(ips_destino_canonica("SARAVENA", "SARAVENA"), "IPS NO ESPECIFICADA (SARAVENA)")
+        self.assertEqual(ips_destino_canonica("SARAVENA", "SARAVENA"), "HOSPITAL DEL SARARE (SARAVENA)")  # único hospital
+        self.assertEqual(ips_destino_canonica("ARAUCA", "ARAUCA"), "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)")
+        self.assertEqual(ips_destino_canonica("CERRO ALTO/FORTUL", "FORTUL"), "IPS NO ESPECIFICADA (FORTUL)")
         self.assertEqual(ips_destino_canonica("CLINICA SAMEAR"), "CLINICA SAMEAR")
         self.assertEqual(extraer_cie10("K359 APENDICITIS AGUDA"), "K359")
         self.assertEqual(extraer_cie10("FRACTURA DE RADIO"), "")

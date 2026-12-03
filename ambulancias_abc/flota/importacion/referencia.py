@@ -84,6 +84,8 @@ DESTINOS_IPS = [
 ]
 # Municipio -> nombre de la IPS destino de la lista (para mostrar un solo nombre por hospital)
 MUNICIPIO_A_IPS = {m: nombre for nombre, m in IPS_DESTINO.items() if m}
+# Municipios destino con un solo hospital (confirmado por la ESE): si solo se escribe el municipio, es ese hospital
+MUNICIPIOS_UN_HOSPITAL = {"SARAVENA", "ARAUCA"}
 
 # Especialidad escrita a mano -> especialidad de la lista (la palabra que aparece primero manda:
 # «MEDICINA INTERNA + CIRUGIA» -> MEDICINA INTERNA)
@@ -185,7 +187,8 @@ def grupo_diagnostico(cie10: str, texto: str) -> str:
 
 def ips_destino_canonica(texto: str, municipio: str = "") -> str:
     """Un solo nombre por hospital destino («HOSPITAL SARARE», «SARERE» -> HOSPITAL DEL SARARE (SARAVENA)).
-    Si solo se escribió el municipio, no se supone el hospital: «IPS NO ESPECIFICADA (SARAVENA)»."""
+    Si solo se escribió el municipio: en Saravena y Arauca hay un solo hospital (Hospital del Sarare y Hospital
+    San Vicente), así que es ese; en otros municipios queda «IPS NO ESPECIFICADA (municipio)»."""
     t = normalizar(texto)
     compacto = re.sub(r"[^A-Z]", "", t)
     for nombre in IPS_DESTINO:
@@ -195,7 +198,10 @@ def ips_destino_canonica(texto: str, municipio: str = "") -> str:
         if any(k in t or (" " not in k and len(k) <= 5 and compacto == k) for k in claves):
             return MUNICIPIO_A_IPS.get(m, f"IPS DE {m}")
     if municipio and (not t or t == normalizar(municipio) or normalizar(municipio) in t):
-        return f"IPS NO ESPECIFICADA ({normalizar(municipio)})"
+        m = normalizar(municipio)
+        if m in MUNICIPIOS_UN_HOSPITAL and m in MUNICIPIO_A_IPS:
+            return MUNICIPIO_A_IPS[m]
+        return f"IPS NO ESPECIFICADA ({m})"
     return t[:150] or "SIN DESTINO"
 
 
