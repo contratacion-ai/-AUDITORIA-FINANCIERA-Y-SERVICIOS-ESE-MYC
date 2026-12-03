@@ -655,7 +655,11 @@ class ReferenciaTests(BaseDatos):
         self.assertContains(p, "NUEVA EPS")
         x = self.client.get(reverse("flota:referencia"), {"desde": "2026-09", "hasta": "2026-09", "formato": "xlsx"})
         self.assertEqual(load_workbook(io.BytesIO(x.content)).sheetnames,
-                         ["Por mes y hospital", "Por EPS", "Por destino", "Remisiones", "Facturado sin remisión"])
+                         ["Por mes y hospital", "Por EPS", "Por destino", "Por hospital destino", "Por especialidad",
+                          "Por grupo de diagnóstico", "Diagnósticos frecuentes", "Especialidad x destino", "Remisiones",
+                          "Facturado sin remisión"])
+        self.assertContains(p, "Por especialidad a la que se remite")
+        self.assertContains(p, "Por hospital destino")
         self.assertContains(self.client.get(reverse("flota:cargas")), "Cargar referencia y contrarreferencia del mes")
 
 
@@ -891,3 +895,45 @@ class ReferenciaComoSeDiligenciaTests(BaseDatos):
         rem = Remision.objects.get()
         his.refresh_from_db()
         self.assertEqual((rem.traslado, rem.tipo_documento, his.ambulancia.placa, his.ruta.destino), (his, "TI", "OLM779", "ARAUCA"))
+
+
+class EspecialidadDestinoDiagnosticoTests(BaseDatos):
+    def test_normalizadores(self):
+        from flota.importacion.referencia import extraer_cie10, grupo_diagnostico, ips_destino_canonica, normalizar_especialidad
+
+        for escrito, esperado in [("PEDIETRIA", "PEDIATRÍA"), ("GINECOLOGI Y OBSTETRICIA", "GINECOOBSTETRICIA"),
+                                  ("ORTOPRDIA", "ORTOPEDIA Y TRAUMATOLOGÍA"), ("MEDICINA INTERNA +CIRUGIA", "MEDICINA INTERNA"),
+                                  ("CIRUGIA GENARAL", "CIRUGÍA GENERAL"), ("NEUROLOGIA PEDIATRICA", "NEUROLOGÍA"),
+                                  ("PSQUIATRIA", "PSIQUIATRÍA"), ("70 AÑOS", "NO RECONOCIDA")]:
+            self.assertEqual(normalizar_especialidad(escrito), esperado, escrito)
+        self.assertEqual(ips_destino_canonica("HOSPITAL SARERE"), "HOSPITAL DEL SARARE (SARAVENA)")
+        self.assertEqual(ips_destino_canonica("H.S.V.A."), "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)")
+        self.assertEqual(ips_destino_canonica("SARAVENA", "SARAVENA"), "IPS NO ESPECIFICADA (SARAVENA)")
+        self.assertEqual(ips_destino_canonica("CLINICA SAMEAR"), "CLINICA SAMEAR")
+        self.assertEqual(extraer_cie10("K359 APENDICITIS AGUDA"), "K359")
+        self.assertEqual(extraer_cie10("FRACTURA DE RADIO"), "")
+        for texto, grupo in [("FRACTURA DE LA EPIFISIS INFERIOR DEL RADIO", "Trauma, fracturas y heridas"),
+                             ("FALSO TRABAJO DE PARTO", "Obstétrico y ginecológico"), ("IVU", "Urinario y renal"),
+                             ("DOLOR ABDOMINAL", "Abdomen agudo y digestivo"), ("NEUMONIA", "Respiratorio"),
+                             ("INFARTO AGUDO DEL MIOCARDIO", "Cardiovascular"), ("APH", "Atención prehospitalaria (APH, sin diagnóstico)"),
+                             ("ALGO RARO", "Otros y sin clasificar")]:
+            self.assertEqual(grupo_diagnostico("", texto), grupo, texto)
+        self.assertEqual(grupo_diagnostico("O800", "TEXTO"), "Obstétrico y ginecológico")
+
+    def test_tablero(self):
+        from flota.servicios.referencia import importar_referencia, tablero_referencia
+
+        filas = [fila_ref(documento=str(i), especialidad=e, ips_destino=ips, municipio_destino=m, diagnostico=dx, cie10=cie,
+                          fecha_reporte=dt.datetime(2026, 9, 10 + i, 8, 0))
+                 for i, (e, ips, m, dx, cie) in enumerate([
+                     ("PEDIATRÍA", "HOSPITAL DEL SARARE (SARAVENA)", "SARAVENA", "NEUMONIA", None),
+                     ("PEDIATRÍA", "HOSPITAL DEL SARARE (SARAVENA)", "SARAVENA", "FRACTURA DE RADIO", None),
+                     ("MEDICINA INTERNA", "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)", "ARAUCA", "J189 NEUMONIA", None),
+                 ])]
+        importar_referencia(libro_referencia_v2(filas), nombre="r.xlsx")
+        t = tablero_referencia(SEP, SEP)
+        self.assertEqual([(d["especialidad"], d["total"]) for d in t["por_especialidad"]], [("PEDIATRÍA", 2), ("MEDICINA INTERNA", 1)])
+        self.assertEqual(t["por_ips"][0]["ips"], "HOSPITAL DEL SARARE (SARAVENA)")
+        self.assertEqual({d["grupo"]: d["total"] for d in t["por_grupo_dx"]}, {"Respiratorio": 2, "Trauma, fracturas y heridas": 1})
+        self.assertIn({"diagnostico": "J189", "cie10": True}, [{k: d[k] for k in ("diagnostico", "cie10")} for d in t["top_diagnosticos"]])
+        self.assertEqual(t["cruce"]["filas"][0]["valores"][0], 2)

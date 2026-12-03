@@ -27,7 +27,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from ..importacion import hallazgo, normalizar
-from ..importacion.referencia import generar_formato, leer_referencia
+from ..importacion.referencia import DESTINOS_IPS, generar_formato, grupo_diagnostico, ips_destino_canonica, leer_referencia
 from ..models import Ambulancia, LoteImportacion, Remision, Sede, TarifaRuta, Traslado
 from .comunes import ResolutorCatalogos, guardar_hallazgos
 
@@ -50,18 +50,6 @@ def _aware(d):
     return timezone.make_aware(d) if timezone.is_naive(d) else d
 
 
-# Palabras del nombre de la IPS destino -> municipio (cómo lo escribe referencia: «HOSPITAL DEL SARARE», «HSVA»...)
-DESTINOS_IPS = [
-    (("SARARE", "SARERE"), "SARAVENA"),
-    (("SAN VICENTE", "HSVA", "HOSPITAL DEPARTAMENTAL DE ARAUCA"), "ARAUCA"),
-    (("ORINOQUIA", "HORO"), "YOPAL"),
-    (("ERASMO MEOZ", "HUEM"), "CUCUTA"),
-    (("SAN ANTONIO DE TAME", "HSAT"), "TAME"),
-    (("SAN FRANCISCO DE FORTUL", "HSFF"), "FORTUL"),
-    (("SAN LORENZO", "HSLA"), "ARAUQUITA"),
-    (("SAN JUAN DE DIOS", "HSJD"), "PUERTO RONDON"),
-    (("SAN JOSE DE CRAVO",), "CRAVO NORTE"),
-]
 # Palabras del nombre de la IPS que reporta -> código de sede
 SEDES_CLAVE = [
     (("FORTUL", "FRANCISCO", "FRANCAITO", "FRANNSCICO", "FRACISCO"), "fortul"),
@@ -284,7 +272,7 @@ def importar_referencia(archivo, usuario=None, nombre="RYC-FO-015.xlsx", sede: S
                 "documento_hash": r["documento_hash"], "edad": r["edad"], "unidad_edad": r["unidad_edad"], "sexo": r["sexo"],
                 "especialidad": r["especialidad"], "cie10": r["cie10"], "diagnostico": r["diagnostico"],
                 "tipo_traslado": r["tipo_traslado"], "acompanamiento_medico": r["acompanamiento"],
-                "placa_reportada": r["placa"], "ambulancia": amb, "ips_destino": r["ips_destino"][:150],
+                "placa_reportada": r["placa"], "ambulancia": amb, "ips_destino": ips_destino_canonica(r["ips_destino"] or r["destino_texto"], muni)[:150],
                 "municipio_destino": (muni or (normalizar(ruta.destino) if ruta else ""))[:80], "ruta": ruta,
                 "fecha_llamada": _aware(r["fecha_llamada"]), "fecha_llegada_equipo": _aware(r["fecha_llegada_equipo"]),
                 "fecha_aceptacion": _aware(r["fecha_aceptacion"]), "fecha_salida": _aware(r["fecha_salida"]),
@@ -344,6 +332,8 @@ def tablero_referencia(desde: dt.date, hasta: dt.date, sede_codigo=None, tipo_tr
     if tipo_traslado:
         qs = qs.filter(tipo_traslado=tipo_traslado)
     rems = list(qs.order_by("fecha_reporte"))
+    for r in rems:
+        r.grupo_dx = grupo_diagnostico(r.cie10, r.diagnostico)
     meses_his = {m for m in Traslado.objects.filter(origen_registro=Traslado.HIS, mes__gte=desde, mes__lte=hasta)
                  .values_list("mes", flat=True).distinct()}
 
@@ -384,6 +374,33 @@ def tablero_referencia(desde: dt.date, hasta: dt.date, sede_codigo=None, tipo_tr
     por_ambulancia = sorted(({"ambulancia": k, **resumen(v), "km": sum(float(r.km or 0) for r in v),
                               "horas": sum(r.duracion_h or 0 for r in v if (r.duracion_h or 0) > 0)}
                              for k, v in agrupar(lambda r: r.ambulancia).items() if k), key=lambda d: -d["total"])
+
+    def top(grupo, clave, n=3):
+        return ", ".join(f"{k} ({c})" for k, c in Counter(clave(r) for r in grupo if clave(r)).most_common(n))
+
+    por_especialidad = sorted(({"especialidad": k or "NO REGISTRADA", **resumen(v),
+                                "destinos": top(v, lambda r: r.ips_destino), "diagnosticos": top(v, lambda r: r.grupo_dx)}
+                               for k, v in agrupar(lambda r: r.especialidad).items()), key=lambda d: -d["total"])
+    por_ips = sorted(({"ips": k or "SIN DESTINO", **resumen(v), "especialidades": top(v, lambda r: r.especialidad),
+                       "remiten": top(v, lambda r: r.sede.nombre, 4)}
+                      for k, v in agrupar(lambda r: r.ips_destino).items()), key=lambda d: -d["total"])
+    por_grupo_dx = sorted(({"grupo": k, **resumen(v), "especialidades": top(v, lambda r: r.especialidad),
+                            "destinos": top(v, lambda r: r.ips_destino, 2)}
+                           for k, v in agrupar(lambda r: r.grupo_dx).items()), key=lambda d: -d["total"])
+    # diagnósticos más frecuentes: por código CIE-10 si lo hay, si no por el texto
+    dx = defaultdict(list)
+    for r in rems:
+        dx[r.cie10 or normalizar(r.diagnostico)[:80] or "SIN DIAGNÓSTICO"].append(r)
+    top_diagnosticos = [{"diagnostico": k, "cie10": bool(v[0].cie10), "grupo": v[0].grupo_dx, "total": len(v),
+                         "TAM": sum(1 for r in v if r.tipo_traslado == "TAM"), "especialidades": top(v, lambda r: r.especialidad, 2)}
+                        for k, v in sorted(dx.items(), key=lambda kv: -len(kv[1]))[:40]]
+    # cruce especialidad × hospital destino (las más frecuentes)
+    esp_top = [d["especialidad"] for d in por_especialidad[:12]]
+    ips_top = [d["ips"] for d in por_ips[:6]]
+    conteo = Counter((r.especialidad or "NO REGISTRADA", r.ips_destino or "SIN DESTINO") for r in rems)
+    cruce = {"columnas": ips_top, "filas": [{"especialidad": e, "valores": [conteo[(e, i)] for i in ips_top],
+                                             "otros": sum(c for (e2, i), c in conteo.items() if e2 == e and i not in ips_top)}
+                                            for e in esp_top]}
     # Facturado sin remisión: viajes (factura + fecha + paciente) de hospitales y meses con referencia cargada
     cubiertos = {(r.sede_id, r.mes) for r in Remision.objects.filter(mes__gte=desde, mes__lte=hasta)}
     viajes = defaultdict(list)
@@ -396,7 +413,8 @@ def tablero_referencia(desde: dt.date, hasta: dt.date, sede_codigo=None, tipo_tr
     sin_remision = [v for v in viajes.values() if not any(t.remisiones.all() for t in v)]
     return {
         "total": resumen(rems), "por_mes": por_mes, "por_eps": por_eps, "por_destino": por_destino,
-        "por_ambulancia": por_ambulancia, "remisiones": rems,
+        "por_ambulancia": por_ambulancia, "remisiones": rems, "por_especialidad": por_especialidad, "por_ips": por_ips,
+        "por_grupo_dx": por_grupo_dx, "top_diagnosticos": top_diagnosticos, "cruce": cruce,
         "sin_facturar": [r for r in rems if sin_facturar(r)],
         "alertas": [r for r in rems if r.alertas],
         "facturado_sin_remision": [

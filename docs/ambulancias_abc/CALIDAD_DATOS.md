@@ -175,6 +175,34 @@ Archivos entregados por referencia (formato 001): libro anual del Hospital San J
 | Espera hasta la aceptación | mediana 1,2 h; promedio 12,8 h (sesgado por registros de hasta 29 días, posibles errores de fecha) |
 | Respuesta del equipo de referencia | 95 min en promedio en Puerto Rondón frente a 5 min en Fortul: los dos hospitales anotan momentos distintos |
 
+**A dónde se remite, a qué especialidad y por qué diagnóstico**
+
+| Hospital destino | Remisiones | TAM | Especialidades más solicitadas |
+|---|---|---|---|
+| Hospital del Sarare (Saravena) | 181 | 55 | Medicina interna 53 · ortopedia 34 · ginecoobstetricia 31 |
+| IPS no especificada, Saravena (solo se escribió el municipio) | 115 | 43 | Medicina interna 34 · pediatría 23 · ortopedia 20 |
+| Hospital San Vicente de Arauca | 53 | 15 | Medicina interna 21 · ginecoobstetricia 6 · neurocirugía 5 |
+| IPS no especificada, Arauca | 16 | 5 | — |
+| Locales en Fortul (IPS no especificada / Hospital San Francisco) | 17 | 0 | Urgencias |
+| Otros (Hospital San Antonio de Tame, Clínica Samear, barrio) | 3 | 1 | — |
+
+| Especialidad | Remisiones | TAM | | Grupo de diagnóstico (aproximado) | Remisiones | TAM |
+|---|---|---|---|---|---|---|
+| Medicina interna | 111 | 41 | | Trauma, fracturas y heridas | 87 | 17 |
+| Ortopedia y traumatología | 57 | 3 | | Abdomen agudo y digestivo | 52 | 6 |
+| Ginecoobstetricia | 53 | 33 | | Obstétrico y ginecológico | 46 | 29 |
+| Pediatría | 51 | 24 | | Cardiovascular | 30 | 21 |
+| Cirugía general | 47 | 6 | | Infeccioso y tropical | 29 | 5 |
+| Urgencias | 19 | 0 | | Respiratorio | 25 | 11 |
+| Neurocirugía | 8 | 3 | | Urinario y renal | 20 | 1 |
+| Otras (11 especialidades) | 39 | 9 | | Neurológico | 19 | 10 |
+| | | | | APH sin diagnóstico | 13 | 0 |
+| | | | | Otros grupos y sin clasificar | 64 | 19 |
+
+- 5 especialidades concentran el 83 % de las remisiones; los traslados medicalizados (TAM) se concentran en ginecoobstetricia (62 %) y en lo cardiovascular (70 %).
+- 131 remisiones (34 %) solo registran el municipio destino, no el hospital: la v003 trae la lista de IPS destino.
+- Solo 15 de 385 diagnósticos traen código CIE-10 (al inicio del texto); hay 290 textos distintos. La v003 tiene columna de código CIE-10.
+
 **Calidad del registro (lo que corrige la versión 003)**
 
 | Problema | Casos | Efecto |

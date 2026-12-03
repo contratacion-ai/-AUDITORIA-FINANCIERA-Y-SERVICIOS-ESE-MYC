@@ -70,6 +70,135 @@ IPS_DESTINO = {
     "OTRA IPS": "",
 }
 
+# Palabras del nombre de la IPS destino -> municipio (cómo lo escribe referencia: «HOSPITAL DEL SARARE», «HSVA»...)
+DESTINOS_IPS = [
+    (("SARARE", "SARERE"), "SARAVENA"),
+    (("SAN VICENTE", "HSVA", "HOSPITAL DEPARTAMENTAL DE ARAUCA"), "ARAUCA"),
+    (("ORINOQUIA", "HORO"), "YOPAL"),
+    (("ERASMO MEOZ", "HUEM"), "CUCUTA"),
+    (("SAN ANTONIO DE TAME", "HSAT"), "TAME"),
+    (("SAN FRANCISCO DE FORTUL", "HSFF"), "FORTUL"),
+    (("SAN LORENZO", "HSLA"), "ARAUQUITA"),
+    (("SAN JUAN DE DIOS", "HSJD"), "PUERTO RONDON"),
+    (("SAN JOSE DE CRAVO",), "CRAVO NORTE"),
+]
+# Municipio -> nombre de la IPS destino de la lista (para mostrar un solo nombre por hospital)
+MUNICIPIO_A_IPS = {m: nombre for nombre, m in IPS_DESTINO.items() if m}
+
+# Especialidad escrita a mano -> especialidad de la lista (la palabra que aparece primero manda:
+# «MEDICINA INTERNA + CIRUGIA» -> MEDICINA INTERNA)
+ESPECIALIDADES_CLAVE = [
+    (("GINECO", "GINECOLOGO", "OBSTET", "OBSTRET"), "GINECOOBSTETRICIA"),
+    (("ORTOP", "TRAUMATOLOG"), "ORTOPEDIA Y TRAUMATOLOGÍA"),
+    (("NEUROCIRUG",), "NEUROCIRUGÍA"),
+    (("NEUROLOG",), "NEUROLOGÍA"),
+    (("PEDI", "PEDITRIA", "PEDIETRIA"), "PEDIATRÍA"),
+    (("MEDICINA INTERNA", "MEDICIINA INTERNA", "MEDICINA INTERA", "INTERNISTA"), "MEDICINA INTERNA"),
+    (("CIRUGIA PLASTICA", "PLASTICA"), "CIRUGÍA PLÁSTICA"),
+    (("CIRUGIA", "CIRUJANO"), "CIRUGÍA GENERAL"),
+    (("UCI", "CUIDADO INTENSIVO", "CUIDADOS INTENSIVOS"), "UCI ADULTOS"),
+    (("PSIQ", "PSQUI", "PSICOLOG"), "PSIQUIATRÍA"),
+    (("UROLOG",), "UROLOGÍA"),
+    (("OFTALMOL",), "OFTALMOLOGÍA"),
+    (("OTORRINO",), "OTORRINOLARINGOLOGÍA"),
+    (("CARDIOLOG",), "CARDIOLOGÍA"),
+    (("GASTRO",), "GASTROENTEROLOGÍA"),
+    (("QUEMADO",), "UNIDAD DE QUEMADOS"),
+    (("IMAGEN", "TAC", "RESONANCIA", "ECOGRAF", "RAYOS X"), "IMAGENOLOGÍA / APOYO DIAGNÓSTICO"),
+    (("URGENCIA",), "URGENCIAS"),
+    (("MEDICINA GENERAL",), "MEDICINA GENERAL"),
+    (("APH", "PREHOSPITALARIA"), "APH"),
+]
+
+# Grupos de diagnóstico aproximados (por código CIE-10 o por palabras del texto). La primera regla que aplica manda.
+GRUPOS_DIAGNOSTICO = [
+    ("Atención prehospitalaria (APH, sin diagnóstico)", (), ("APH",)),
+    ("Obstétrico y ginecológico", ("O",), ("PARTO", "EMBARAZO", "GESTACION", "ABORTO", "AMENAZA DE", "SEMANAS", "PREECLAMPSIA",
+                                           "PRECLAMSIA", "ECLAMPSIA", "PUERPER", "HEMORRAGIA UTERINA", "HEMORRAGIA VAGINAL", "POSPARTO",
+                                           "SANGRADO VAGINAL", "OBSTETRIC")),
+    ("Trauma, fracturas y heridas", ("S", "T0", "T1"), ("FRACTURA", "TRAUMA", "HERIDA", "CONTUSION", "LUXACION", "ESGUINCE",
+                                                         "AMPUTACION", "TENDON", "POLITRAUM", "ACCIDENTE", "LESION TRAUMATICA",
+                                                         "EPIFISIS", "DIAFISIS", "LACERACION", "LIGAMENTO", "RUPTURA", "TRAUATIM",
+                                                         "TRAUMATIMO")),
+    ("Quemaduras, intoxicaciones y mordeduras", ("T2", "T3", "T4", "T5", "T6"),
+     ("QUEMADURA", "INTOXIC", "ENVENEN", "MORDEDURA", "OFIDIC", "ACCIDENTE OFIDICO", "ALACRAN", "PICADURA", "HERBICIDA",
+      "TOXIC", "ORGANOFOSFOR")),
+    ("Neurológico", ("G", "I6"), ("CEFALEA", "CONVULS", "EPILEP", "INTRACRANEAL", "CEREBROVASCULAR", "ACV", "PARALISIS",
+                                   "HEMIPARESIA", "ISQUEMICO TRANSITORIO", "MENINGITIS", "ENCEFAL")),
+    ("Cardiovascular", ("I",), ("INFARTO", "MIOCARDIO", "ANGINA", "PRECORDIAL", "CARDIACA", "HIPERTENSI", "HIPERTENCI",
+                                "ARRITMIA", "TORACICO", "CORONARI", "TROMBOSIS", "TAQUICARDIA", "BRADICARDIA", "BRADCARDIA",
+                                "FIBRILACION", "BLOQUEO", "SUPRAVENTRICULAR", "ICC", "SINCOPE", "SICOPE")),
+    ("Abdomen agudo y digestivo", ("K", "R10"), ("ABDOMINAL", "APENDICITIS", "COLECIST", "COLELITIASIS", "COLESTASIS",
+                                                  "OBSTRUCCION", "HERNIA", "PERITONITIS", "PANCREATITIS",
+                                                  "HEMORRAGIA DIGESTIVA", "GASTRO", "APENDI", "AENDICITIS", "VESICULA",
+                                                  "BILIAR", "COLANGITIS", "HEMORROID")),
+    ("Respiratorio", ("J",), ("NEUMONIA", "ASMA", "EPOC", "BRONQUI", "RESPIRATORI", "DISNEA", "INSUFICIENCIA RESPIRATORIA",
+                              "PLEURAL")),
+    ("Urinario y renal", ("N",), ("URINARI", "IVU", "RENAL", "PIELONEFR", "LITIASIS", "HEMATURIA", "ESCROTO", "TESTICUL",
+                                  "NEFRITIC")),
+    ("Infeccioso y tropical", ("A", "B"), ("DENGUE", "MALARIA", "PALUDISMO", "LEPTOSPIROSIS", "SEPSIS", "CELULITIS",
+                                          "FIEBRE", "INFECCION", "FECCION", "ABSCESO", "TUBERCULOSIS", "VIH", "OSTEOM", "OTITIS")),
+    ("Oftalmológico", ("H0", "H1", "H2", "H3", "H4", "H5"), ("GLAUCOMA", "CORNEA", "PARPADO", "OCULAR", "OJO")),
+    ("Salud mental", ("F",), ("PSICOS", "PSIQUI", "DEPRESI", "SUICID", "AGITACION", "ANSIEDAD", "ESQUIZOFREN", "BIPOLAR")),
+    ("Nutricional y metabólico", ("E",), ("DESNUTRICION", "DESHIDRATACION", "DIABET", "HIPOGLICEMIA", "HIPERGLICEMIA",
+                                          "CETOACIDOSIS")),
+    ("Neonatal y perinatal", ("P",), ("NEONAT", "RECIEN NACIDO", "ICTERICIA", "PREMATURO")),
+    ("Síntomas generales (malestar, mareo, fatiga)", ("R",), ("MALESTAR", "MAREO", "FATIGA", "DESVANECIMIENTO", "COLAPSO")),
+]
+
+
+def normalizar_especialidad(v) -> str:
+    t = normalizar(v)
+    if not t:
+        return ""
+    mejor = None
+    for claves, nombre in ESPECIALIDADES_CLAVE:
+        for k in claves:
+            pos = t.find(k)
+            if pos >= 0 and (mejor is None or pos < mejor[0]):
+                mejor = (pos, nombre)
+    if mejor:
+        return mejor[1]
+    return "NO RECONOCIDA" if re.search(r"\d", t) else t[:80]
+
+
+def extraer_cie10(texto) -> str:
+    """Código CIE-10 al inicio del diagnóstico («K359 APENDICITIS…» -> K359)."""
+    m = re.match(r"\s*([A-Z]\d{2}[0-9X]?)\b", normalizar(texto))
+    return m.group(1) if m else ""
+
+
+def grupo_diagnostico(cie10: str, texto: str) -> str:
+    """Grupo clínico aproximado: por el código CIE-10 si lo hay, si no por palabras del texto."""
+    codigo = (cie10 or extraer_cie10(texto) or "").upper()
+    t = normalizar(texto)
+    if codigo:
+        for nombre, prefijos, _ in GRUPOS_DIAGNOSTICO:
+            if prefijos and codigo.startswith(prefijos):
+                return nombre
+    palabras_texto = set(re.findall(r"[A-Z]+", t))
+    for nombre, _, palabras in GRUPOS_DIAGNOSTICO:
+        if any((p in palabras_texto) if len(p) <= 3 else (p in t) for p in palabras):
+            return nombre
+    return "Otros y sin clasificar" if t else "Sin diagnóstico"
+
+
+def ips_destino_canonica(texto: str, municipio: str = "") -> str:
+    """Un solo nombre por hospital destino («HOSPITAL SARARE», «SARERE» -> HOSPITAL DEL SARARE (SARAVENA)).
+    Si solo se escribió el municipio, no se supone el hospital: «IPS NO ESPECIFICADA (SARAVENA)»."""
+    t = normalizar(texto)
+    compacto = re.sub(r"[^A-Z]", "", t)
+    for nombre in IPS_DESTINO:
+        if t and t == normalizar(nombre):
+            return nombre
+    for claves, m in DESTINOS_IPS:
+        if any(k in t or (" " not in k and len(k) <= 5 and compacto == k) for k in claves):
+            return MUNICIPIO_A_IPS.get(m, f"IPS DE {m}")
+    if municipio and (not t or t == normalizar(municipio) or normalizar(municipio) in t):
+        return f"IPS NO ESPECIFICADA ({normalizar(municipio)})"
+    return t[:150] or "SIN DESTINO"
+
+
 # (clave, encabezado, ancho, tipo, obligatorio, ayuda)
 COLUMNAS = [
     ("tipo_registro", "TIPO DE REGISTRO", 17, "lista", True, "REFERENCIA (remisión que sale) o CONTRARREFERENCIA (paciente que regresa)."),
@@ -832,8 +961,8 @@ def leer_referencia(archivo, nombre: str, sal: str) -> dict:
             "documento_hash": hashes[0][1] if hashes else "", "documento_hashes": hashes,
             "edad": edad, "unidad_edad": unidad if edad is not None else "",
             "sexo": normalizar(val(fila, "sexo"))[:1],
-            "especialidad": normalizar(val(fila, "especialidad"))[:80],
-            "cie10": re.sub(r"[^A-Z0-9]", "", normalizar(val(fila, "cie10")))[:6],
+            "especialidad": normalizar_especialidad(val(fila, "especialidad")),
+            "cie10": re.sub(r"[^A-Z0-9]", "", normalizar(val(fila, "cie10")))[:6] or extraer_cie10(val(fila, "diagnostico")),
             "diagnostico": _texto_celda(val(fila, "diagnostico"), 200),
             "tipo_traslado": normalizar_tipo_traslado(val(fila, "tipo_traslado")),
             "acompanamiento": normalizar(val(fila, "acompanamiento")) in ("SI", "S", "X", "1", "TRUE"),

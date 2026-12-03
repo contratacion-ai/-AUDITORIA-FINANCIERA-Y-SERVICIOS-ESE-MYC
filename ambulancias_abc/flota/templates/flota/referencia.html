@@ -51,6 +51,38 @@
     <td class="n">{{ d.duracion_h|num:1|default:"—" }}</td><td class="n">{{ d.conciliadas|num }}</td><td class="n {% if d.sin_facturar %}neg{% endif %}">{{ d.sin_facturar|num }}</td><td class="n">{{ d.valor_sin_facturar|pesos }}</td></tr>{% endfor %}
 </table></div>
 
+<div class="panel"><h2>Por hospital destino (a dónde se remite)</h2><table>
+  <tr><th>Hospital destino</th><th class="n">Remisiones</th><th class="n">TAB</th><th class="n">TAM</th><th class="n">Espera (h)</th><th>Especialidades más solicitadas</th><th>Hospitales que remiten</th></tr>
+  {% for d in por_ips %}<tr><td>{{ d.ips }}</td><td class="n"><b>{{ d.total|num }}</b></td><td class="n">{{ d.TAB|num }}</td><td class="n">{{ d.TAM|num }}</td>
+    <td class="n">{{ d.espera_h|num:1|default:"—" }}</td><td class="suave">{{ d.especialidades }}</td><td class="suave">{{ d.remiten }}</td></tr>{% endfor %}
+</table></div>
+
+<div class="panel"><h2>Por especialidad a la que se remite</h2><table>
+  <tr><th>Especialidad</th><th class="n">Remisiones</th><th class="n">TAB</th><th class="n">TAM</th><th class="n">Espera (h)</th><th class="n">% ≤ 24 h</th><th>Hospitales destino</th><th>Grupos de diagnóstico</th></tr>
+  {% for d in por_especialidad %}<tr><td>{{ d.especialidad }}</td><td class="n"><b>{{ d.total|num }}</b></td><td class="n">{{ d.TAB|num }}</td><td class="n">{{ d.TAM|num }}</td>
+    <td class="n">{{ d.espera_h|num:1|default:"—" }}</td><td class="n">{{ d.pct_24h|num:0|default:"—" }}</td><td class="suave">{{ d.destinos }}</td><td class="suave">{{ d.diagnosticos }}</td></tr>{% endfor %}
+</table></div>
+
+{% if cruce.filas %}<div class="panel"><h2>Especialidad × hospital destino</h2><div style="overflow-x:auto"><table>
+  <tr><th>Especialidad</th>{% for c in cruce.columnas %}<th class="n">{{ c }}</th>{% endfor %}<th class="n">Otros</th></tr>
+  {% for f in cruce.filas %}<tr><td>{{ f.especialidad }}</td>{% for v in f.valores %}<td class="n {% if not v %}suave{% endif %}">{{ v|default:"·" }}</td>{% endfor %}<td class="n">{{ f.otros|default:"·" }}</td></tr>{% endfor %}
+</table></div></div>{% endif %}
+
+<div class="panel"><h2>Por grupo de diagnóstico</h2>
+  <p class="suave">Grupo aproximado: por el código CIE-10 cuando se registra; si no, por palabras del diagnóstico escrito (fractura, parto, neumonía…). El texto original se conserva en el Excel.</p>
+  <table>
+  <tr><th>Grupo</th><th class="n">Remisiones</th><th class="n">TAB</th><th class="n">TAM</th><th class="n">Espera (h)</th><th>Especialidades</th><th>Hospitales destino</th></tr>
+  {% for d in por_grupo_dx %}<tr><td>{{ d.grupo }}</td><td class="n"><b>{{ d.total|num }}</b></td><td class="n">{{ d.TAB|num }}</td><td class="n">{{ d.TAM|num }}</td>
+    <td class="n">{{ d.espera_h|num:1|default:"—" }}</td><td class="suave">{{ d.especialidades }}</td><td class="suave">{{ d.destinos }}</td></tr>{% endfor %}
+</table></div>
+
+<div class="panel"><h2>Diagnósticos más frecuentes</h2><table>
+  <tr><th>Diagnóstico</th><th>Grupo</th><th class="n">Remisiones</th><th class="n">TAM</th><th>Especialidad</th></tr>
+  {% for d in top_diagnosticos %}<tr><td>{% if d.cie10 %}<b>{{ d.diagnostico }}</b> <span class="suave">(CIE-10)</span>{% else %}{{ d.diagnostico|truncatechars:70 }}{% endif %}</td><td class="suave">{{ d.grupo }}</td>
+    <td class="n">{{ d.total|num }}</td><td class="n">{{ d.TAM|num }}</td><td class="suave">{{ d.especialidades }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="suave">Sin diagnósticos en el periodo.</td></tr>{% endfor %}
+</table></div>
+
 <div class="panel"><h2>Por ambulancia</h2><table>
   <tr><th>Placa</th><th>Sede</th><th class="n">Remisiones</th><th class="n">TAB</th><th class="n">TAM</th><th class="n">Km reportados</th><th class="n">Horas en traslado</th><th class="n">Cruzadas</th><th class="n">Sin facturar</th></tr>
   {% for d in por_ambulancia %}<tr><td><a href="{% url 'flota:ambulancia' d.ambulancia.placa %}">{{ d.ambulancia.placa }}</a></td><td>{{ d.ambulancia.sede }}</td><td class="n">{{ d.total|num }}</td>
