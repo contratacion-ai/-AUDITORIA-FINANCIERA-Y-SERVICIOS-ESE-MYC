@@ -125,6 +125,12 @@ Cada remisión trasladada se cruza con la facturación del mismo hospital: por n
 
 Tablero **Referencia**: remisiones por mes y hospital, por EPS, por destino y por ambulancia; **por hospital destino** (un solo nombre por hospital aunque se escriba distinto: «HOSPITAL SARARE», «SARERE» → Hospital del Sarare (Saravena); si solo se escribió el municipio, en Saravena y Arauca se asigna su único hospital (Hospital del Sarare, Hospital San Vicente) y en otros municipios aparece como «IPS no especificada (municipio)»); **por especialidad** a la que se remite (variantes unificadas: «PEDIETRIA» → Pediatría); **especialidad × hospital destino**; **por grupo de diagnóstico** (por el código CIE-10 si se registra o, si no, por palabras del diagnóstico: trauma y fracturas, obstétrico, abdomen agudo, cardiovascular, respiratorio, infeccioso…; es una agrupación aproximada y el texto original se conserva) y **diagnósticos más frecuentes**; oportunidad (espera hasta aceptación, % en ≤ 24 h, respuesta del equipo, duración del traslado); **trasladadas en ambulancia de la ESE sin facturar** (con la tarifa del recorrido) y **facturado sin registro de referencia**; registros con alertas. Botón *Descargar tablero (Excel)*.
 
+## 2e. Traslados con médico por sede (reporte de referencia)
+
+El consolidado mensual de referencia «N° remisiones según acompañamiento médico» (con médico / básico por sede) está cargado de julio a octubre de 2026 (Pampurí septiembre sin dato). Se ve en **Parámetros › Traslados con médico por sede** y en el tablero **Referencia** (frente a las remisiones cargadas del formato). Con él se calcula el **% de traslados con médico** de cada sede (parámetros `pct_con_medico_<sede>`), que pondera la tripulación del costo por recorrido: el médico solo viaja en ese % de traslados; en los demás van auxiliar y conductor.
+
+Para agregar un mes o corregir uno: *Parámetros › Agregar o corregir meses* (Administración › Remisiones según acompañamiento médico). Al guardar se recalculan los porcentajes. Una celda sin dato se deja vacía (no en 0).
+
 ## 3. Tablas de consumos
 
 Menú **Consumos** (o los botones naranjas de *Cargas del mes*). Una pestaña por tabla:

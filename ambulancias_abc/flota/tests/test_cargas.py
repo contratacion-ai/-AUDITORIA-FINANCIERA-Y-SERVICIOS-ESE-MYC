@@ -939,3 +939,53 @@ class EspecialidadDestinoDiagnosticoTests(BaseDatos):
         self.assertEqual({d["grupo"]: d["total"] for d in t["por_grupo_dx"]}, {"Respiratorio": 2, "Trauma, fracturas y heridas": 1})
         self.assertIn({"diagnostico": "J189", "cie10": True}, [{k: d[k] for k in ("diagnostico", "cie10")} for d in t["top_diagnosticos"]])
         self.assertEqual(t["cruce"]["filas"][0]["valores"][0], 2)
+
+
+class AcompanamientoMedicoTests(BaseDatos):
+    def test_reporte_inicial_y_parametros(self):
+        from flota.models import Parametro, RemisionesAcompanamiento
+
+        self.assertEqual(RemisionesAcompanamiento.objects.count(), 28)  # 7 sedes × jul–oct
+        pampuri_sep = RemisionesAcompanamiento.objects.get(sede__codigo="la-esmeralda", mes=dt.date(2026, 9, 1))
+        self.assertIsNone(pampuri_sep.total)  # celda vacía del reporte: sin dato, no cero
+        cravo = RemisionesAcompanamiento.objects.filter(sede__codigo="cravo-norte")
+        self.assertEqual((sum(r.con_medico for r in cravo), sum(r.total for r in cravo)), (16, 63))
+        self.assertEqual(Parametro.objects.get(clave="pct_con_medico_cravo-norte").valor, Decimal("0.2540"))
+        self.assertEqual(Parametro.objects.get(clave="pct_con_medico_la-esmeralda").valor, Decimal("0.2500"))  # 33 de 132
+        self.assertEqual(Parametro.objects.get(clave="pct_con_medico_ese").valor, Decimal("0.3000"))  # 606 de 2.020
+        # Recargar los datos iniciales no cambia meses ya registrados (ni ediciones del usuario)
+        r = RemisionesAcompanamiento.objects.get(sede__codigo="tame", mes=dt.date(2026, 7, 1))
+        r.con_medico = 60
+        r.save()
+        cargar()
+        r.refresh_from_db()
+        self.assertEqual(r.con_medico, 60)
+
+    def test_tripulacion_ponderada_en_el_costo_del_recorrido(self):
+        from flota.servicios.comunes import parametros
+        from flota.servicios.costeo import tasas_sede, tasas_vigentes
+
+        pars = parametros()
+        t = tasas_vigentes(pars)
+        cravo = tasas_sede(t, pars, "cravo-norte")
+        sin = 2754000 / 191 + 3500000 / 191
+        self.assertAlmostEqual(cravo.tripulacion_hora, 0.254 * t.tripulacion_hora + 0.746 * sin, places=2)
+        self.assertAlmostEqual(tasas_sede(t, pars, "panama").tripulacion_hora, 0.3 * t.tripulacion_hora + 0.7 * sin, places=2)
+
+    def test_admin_recalcula_y_pantallas(self):
+        from flota.models import Parametro
+
+        self.client.force_login(User.objects.create_superuser("acm", "", "Clave-Prueba-1"))
+        p = self.client.get(reverse("flota:parametros"))
+        self.assertContains(p, "Traslados con médico por sede")
+        self.assertContains(p, "sin dato")
+        from flota.models import RemisionesAcompanamiento
+
+        obj = RemisionesAcompanamiento.objects.get(sede__codigo="cravo-norte", mes=dt.date(2026, 10, 1))
+        r = self.client.post(reverse("admin:flota_remisionesacompanamiento_change", args=[obj.pk]), {
+            "sede": obj.sede_id, "mes": "2026-10-01", "con_medico": 13, "basico": 0, "fuente": "x", "observacion": "",
+        })
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Parametro.objects.get(clave="pct_con_medico_cravo-norte").valor, Decimal(str(round(27 / 63, 4))))
+        ref = self.client.get(reverse("flota:referencia"), {"desde": "2026-07", "hasta": "2026-10"})
+        self.assertContains(ref, "Reporte de referencia: remisiones con médico y básicas")

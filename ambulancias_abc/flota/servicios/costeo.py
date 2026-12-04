@@ -59,6 +59,20 @@ def tasas_vigentes(pars=None, perfiles=None) -> TasasFlota:
     return tasas_flota(perfiles.values(), float(pars["tripulacion_valor_hora"]), float(pars["velocidad_flota_kmh"]))
 
 
+def tasas_sede(tasas: TasasFlota, pars: dict, sede_codigo: str) -> TasasFlota:
+    """Tasas de flota con la tripulación ponderada por el % de traslados con médico de la sede
+    (reporte de referencia). Sin ese dato se deja el equipo completo (médico + auxiliar + conductor)."""
+    from dataclasses import replace
+
+    from .acompanamiento import pct_con_medico
+
+    pct = pct_con_medico(pars, sede_codigo)
+    sin_medico = pars.get("tripulacion_valor_hora_sin_medico")
+    if pct is None or sin_medico is None:
+        return tasas
+    return replace(tasas, tripulacion_hora=pct * tasas.tripulacion_hora + (1 - pct) * float(sin_medico))
+
+
 def precios_vigentes(pars=None) -> Precios:
     pars = pars or parametros()
     return Precios(gasolina=float(pars["precio_gasolina"]), acpm=float(pars["precio_acpm"]))
@@ -368,9 +382,10 @@ def matriz_rutas(metodo=METODO_ESTANDAR, sede_codigo=None, placa=None, solo_orig
             if solo_origen and normalizar(ruta.origen) != normalizar(amb.sede.origen_tarifa):
                 continue
             km_cond = float(ruta.km) * factor
-            c = costo_recorrido(perfil, km_cond, precios, metodo, tasas)
+            t_sede = tasas_sede(tasas, pars, amb.sede.codigo)
+            c = costo_recorrido(perfil, km_cond, precios, metodo, t_sede)
             absorcion = costo_recorrido(perfil, km_cond, precios, METODO_REAL)
-            estandar = c if metodo == METODO_ESTANDAR else costo_recorrido(perfil, km_cond, precios, METODO_ESTANDAR, tasas)
+            estandar = c if metodo == METODO_ESTANDAR else costo_recorrido(perfil, km_cond, precios, METODO_ESTANDAR, t_sede)
             tarifa = float(ruta.tarifa) if ruta.tarifa is not None else None
             margen = tarifa - c.total if tarifa is not None else None
             filas.append(
@@ -458,7 +473,8 @@ def recorridos_por_sede(desde: dt.date, hasta: dt.date, metodo=METODO_REAL, sede
             if normalizar(ruta.origen) != normalizar(sede.origen_tarifa):
                 continue
             d = real.get((sede.codigo, ruta.pk), {})
-            costos = [costo_recorrido(p, float(ruta.km) * factor, precios, metodo_recorrido, tasas).total for p in ambs] if ruta.km else []
+            costos = [costo_recorrido(p, float(ruta.km) * factor, precios, metodo_recorrido,
+                                     tasas_sede(tasas, pars, sede.codigo)).total for p in ambs] if ruta.km else []
             estandar = sum(costos) / len(costos) if costos else None
             tarifa = float(ruta.tarifa) if ruta.tarifa is not None else None
             fila = {

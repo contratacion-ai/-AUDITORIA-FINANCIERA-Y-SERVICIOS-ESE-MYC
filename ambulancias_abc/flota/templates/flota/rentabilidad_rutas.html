@@ -12,7 +12,7 @@
 <div class="aviso">Costo del recorrido = km de la ruta × {{ factor|num:1 }} (ida y vuelta, parámetro configurable).
 {% if metodo == "ESTANDAR" %}
 Combustible con el rendimiento de cada ambulancia (km ÷ km/gal × precio). Los demás recursos con <b>tasas de flota</b>, que cobran al recorrido solo lo que consume:
-horas = km ÷ {{ tasas.velocidad_kmh|num:1 }} km/h; tripulación {{ tasas.tripulacion_hora|pesos }}/hora (valor hora del equipo, tabla TH);
+horas = km ÷ {{ tasas.velocidad_kmh|num:1 }} km/h; tripulación ponderada por el % de traslados con médico de cada sede (reporte de referencia): equipo completo {{ tasas.tripulacion_hora|pesos }}/hora, sin médico {{ hora_sin_medico|pesos }}/hora (tabla TH; ver Parámetros);
 mantenimiento {{ tasas.mantenimiento_km|pesos }}/km (promedio de la flota); indirectos {{ tasas.indirectos_hora|pesos }}/hora; más gastos administrativos.
 <br><b>{{ n_perdida }} de {{ n_filas }}</b> combinaciones ruta-ambulancia dan pérdida{% if n_perdida_absorcion is not None %} (con el método anterior, que carga a cada recorrido el día completo de la ambulancia, eran {{ n_perdida_absorcion }}){% endif %}.
 La columna <i>Sobrecosto por baja utilización</i> es lo que el tiempo ocioso de esa ambulancia sumaría al recorrido: es costo de capacidad no utilizada de la unidad, no de la ruta.

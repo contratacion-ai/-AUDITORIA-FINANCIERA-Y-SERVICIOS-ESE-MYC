@@ -185,6 +185,10 @@ def cargar(incluir_tarifas=True, incluir_ceco=True) -> dict:
                                    forzar_parametros=False)
         resumen["partidas_ceco"] = lote.nuevos + lote.actualizados
 
+    from .acompanamiento import cargar_iniciales
+
+    resumen["remisiones_acompanamiento"] = cargar_iniciales()
+
     for nombre, acciones in GRUPOS.items():
         grupo, _ = Group.objects.get_or_create(name=nombre)
         modelos = ["traslado", "consumo"] if nombre == "Operador" else None

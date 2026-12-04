@@ -13,6 +13,7 @@ from .models import (
     PerfilCostoEstudio,
     RegistroAuditoria,
     Remision,
+    RemisionesAcompanamiento,
     Sede,
     TarifaRuta,
 )
@@ -89,6 +90,33 @@ class ActividadMensualAdmin(AuditadoAdmin):
 @admin.register(CombustibleFlotaMes)
 class CombustibleFlotaMesAdmin(AuditadoAdmin):
     list_display = ("mes", "real_flota", "esperado_flota", "factor", "asignado_ambulancias", "asignado_otros", "periodo_reporte")
+
+
+@admin.register(RemisionesAcompanamiento)
+class RemisionesAcompanamientoAdmin(AuditadoAdmin):
+    """Reporte mensual de referencia: al guardar o borrar se recalcula el % con médico de cada sede."""
+
+    list_display = ("sede", "mes", "con_medico", "basico", "total", "observacion")
+    list_filter = ("sede", "mes")
+    list_editable = ("con_medico", "basico")
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        from .servicios.acompanamiento import recalcular_parametros
+
+        recalcular_parametros()
+
+    def delete_model(self, request, obj):
+        super().delete_model(request, obj)
+        from .servicios.acompanamiento import recalcular_parametros
+
+        recalcular_parametros()
+
+    def delete_queryset(self, request, queryset):
+        super().delete_queryset(request, queryset)
+        from .servicios.acompanamiento import recalcular_parametros
+
+        recalcular_parametros()
 
 
 @admin.register(Remision)

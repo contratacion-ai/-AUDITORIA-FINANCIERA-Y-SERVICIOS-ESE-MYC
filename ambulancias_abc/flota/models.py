@@ -440,6 +440,38 @@ class CombustibleFlotaMes(models.Model):
         return f"Combustible flota {self.mes:%Y-%m}"
 
 
+class RemisionesAcompanamiento(models.Model):
+    """Remisiones del mes por sede según acompañamiento (con médico / básico), del reporte
+    consolidado de referencia. Con ellas se calcula el % de traslados con médico de cada sede."""
+
+    sede = models.ForeignKey(Sede, on_delete=models.PROTECT, related_name="remisiones_acompanamiento")
+    mes = models.DateField()
+    con_medico = models.PositiveIntegerField(null=True, blank=True, help_text="Vacío = sin dato (no es cero)")
+    basico = models.PositiveIntegerField(null=True, blank=True, help_text="Vacío = sin dato (no es cero)")
+    fuente = models.CharField(max_length=200, blank=True)
+    observacion = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        unique_together = [("sede", "mes")]
+        ordering = ["sede__nombre", "mes"]
+        verbose_name = "remisiones según acompañamiento médico"
+        verbose_name_plural = "remisiones según acompañamiento médico"
+
+    def __str__(self):
+        return f"{self.sede} {self.mes:%Y-%m}"
+
+    @property
+    def total(self):
+        if self.con_medico is None and self.basico is None:
+            return None
+        return (self.con_medico or 0) + (self.basico or 0)
+
+    @property
+    def pct_medico(self):
+        t = self.total
+        return (self.con_medico or 0) / t * 100 if t else None
+
+
 class Remision(models.Model):
     """Registro del formato RYC-FO-015 de referencia y contrarreferencia.
 

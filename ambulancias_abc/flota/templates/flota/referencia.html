@@ -38,6 +38,15 @@
   {% empty %}<tr><td colspan="13" class="suave">No hay remisiones cargadas en el periodo. Descargue el formato v003, envíelo a referencia y cargue el archivo de cada mes.</td></tr>{% endfor %}
 </table></div>
 
+{% if comparacion_acompanamiento %}<div class="panel"><h2>Reporte de referencia: remisiones con médico y básicas</h2>
+  <p class="suave">Consolidado mensual que entrega referencia (base del % de traslados con médico en Parámetros), frente a las remisiones cargadas del formato RYC-FO-015. «Cargadas» vacío = ese mes aún no se cargó el formato.</p>
+  <table><tr><th>Mes</th><th>Hospital</th><th class="n">Con médico</th><th class="n">Básico</th><th class="n">Total reporte</th><th class="n">% con médico</th><th class="n">Cargadas (formato)</th><th class="n">TAM cargadas</th><th class="n">Diferencia</th></tr>
+  {% for c in comparacion_acompanamiento %}<tr><td>{{ c.mes|date:"M Y" }}</td><td>{{ c.sede }}</td>
+    {% if c.reporte_total is not None %}<td class="n">{{ c.reporte_medico }}</td><td class="n">{{ c.reporte_basico }}</td><td class="n">{{ c.reporte_total }}</td><td class="n">{{ c.pct_medico|num:1 }} %</td>{% else %}<td class="n suave" colspan="4">sin dato</td>{% endif %}
+    <td class="n">{{ c.cargadas|default:"—" }}</td><td class="n">{% if c.cargadas %}{{ c.cargadas_tam }}{% else %}—{% endif %}</td>
+    <td class="n {% if c.diferencia %}neg{% endif %}">{% if c.diferencia is not None %}{{ c.diferencia }}{% else %}—{% endif %}</td></tr>{% endfor %}
+  </table></div>{% endif %}
+
 <div class="panel"><h2>Por EPS</h2><table>
   <tr><th>EPS</th><th class="n">Remisiones</th><th class="n">TAB</th><th class="n">TAM</th><th class="n">Aéreo</th><th class="n">Fluvial / otro</th><th class="n">Acomp. médico</th><th class="n">Espera (h)</th><th class="n">Sin facturar</th></tr>
   {% for d in por_eps %}<tr><td>{{ d.eps }}</td><td class="n">{{ d.total|num }}</td><td class="n">{{ d.TAB|num }}</td><td class="n">{{ d.TAM|num }}</td><td class="n">{{ d.AÉREO|num }}</td>

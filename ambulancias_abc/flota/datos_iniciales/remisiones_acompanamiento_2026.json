@@ -1,0 +1,121 @@
+{
+ "fuente": "Referencia: N° remisiones según acompañamiento médico, julio a octubre de 2026",
+ "meses": [
+  "2026-07",
+  "2026-08",
+  "2026-09",
+  "2026-10"
+ ],
+ "sedes": {
+  "pto-jordan": {
+   "medico": [
+    24,
+    14,
+    10,
+    10
+   ],
+   "basico": [
+    26,
+    32,
+    16,
+    18
+   ]
+  },
+  "tame": {
+   "medico": [
+    50,
+    45,
+    40,
+    53
+   ],
+   "basico": [
+    86,
+    111,
+    82,
+    99
+   ]
+  },
+  "cravo-norte": {
+   "medico": [
+    0,
+    7,
+    7,
+    2
+   ],
+   "basico": [
+    13,
+    15,
+    8,
+    11
+   ]
+  },
+  "pto-rondon": {
+   "medico": [
+    6,
+    8,
+    6,
+    11
+   ],
+   "basico": [
+    15,
+    26,
+    27,
+    18
+   ]
+  },
+  "fortul": {
+   "medico": [
+    41,
+    42,
+    27,
+    43
+   ],
+   "basico": [
+    67,
+    71,
+    51,
+    85
+   ]
+  },
+  "la-esmeralda": {
+   "medico": [
+    10,
+    9,
+    null,
+    14
+   ],
+   "basico": [
+    31,
+    33,
+    null,
+    35
+   ]
+  },
+  "arauquita": {
+   "medico": [
+    34,
+    28,
+    26,
+    39
+   ],
+   "basico": [
+    190,
+    105,
+    72,
+    71
+   ]
+  }
+ },
+ "nombres_en_reporte": {
+  "pto-jordan": "JORDAN",
+  "tame": "TAME",
+  "cravo-norte": "CRAVO",
+  "pto-rondon": "RONDON",
+  "fortul": "FORTUL",
+  "la-esmeralda": "PAMPURI",
+  "arauquita": "ARAUQUITA"
+ },
+ "notas": {
+  "la-esmeralda|2026-09": "Celda vacía (verde) en el reporte: sin dato"
+ }
+}

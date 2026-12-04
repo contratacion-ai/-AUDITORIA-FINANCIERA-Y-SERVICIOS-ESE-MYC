@@ -91,7 +91,9 @@ La facturación del HIS no trae la placa. Hasta que se asigne (pantalla *Traslad
 horas          = km conducidos ÷ velocidad_flota_kmh (34,6)
 combustible    = km conducidos ÷ rendimiento de la ambulancia × precio
 mantenimiento  = km conducidos × Σ mantenimiento/día ÷ Σ km/día de la flota
-tripulación    = horas × tripulacion_valor_hora (Σ salario ÷ 191 h; $72.010)
+tripulación    = horas × [ p × tripulacion_valor_hora ($72.010, con médico)
+                         + (1 − p) × tripulacion_valor_hora_sin_medico ($32.743, auxiliar + conductor) ]
+                 p = % de traslados con médico de la sede (pct_con_medico_<sede>; sin dato: pct_con_medico_ese)
 indirectos     = horas × Σ indirectos/día ÷ Σ horas/día de la flota
 administración = 6,2 % del subtotal
 sobrecosto por baja utilización = costo con absorción del día (REAL) − costo ESTANDAR
@@ -140,6 +142,7 @@ Parametro · PartidaCostoIndirecto · RegistroAuditoria · ClaveAPI
 | `HallazgoCalidad` | (`fuente`, `ubicacion`, `tipo`, `descripcion`) | celda o fila exacta del archivo fuente |
 | `RegistroAuditoria` | — | quién, cuándo y qué cambió |
 | `ActividadMensual` | (`ambulancia`, `mes`) | viajes, km estimados, galones y rendimiento esperados del informe mensual; combustible pendiente |
+| `RemisionesAcompanamiento` | (`sede`, `mes`) | reporte mensual de referencia: remisiones con médico y básicas (vacío = sin dato) |
 | `Remision` | `llave` (hash de hospital, tipo, fecha de reporte, documento y destino) | formato RYC-FO-015: tiempos de cada etapa, EPS, tipo de traslado, placa, destino y recorrido; documento como hash; `traslado` = línea facturada con que se cruzó |
 | `CombustibleFlotaMes` | `mes` | combustible real de toda la flota, esperado, factor y reparto ambulancias / otros vehículos |
 
@@ -153,6 +156,8 @@ Los modelos editables (`Ambulancia`, `Parametro`, `Traslado`, `Consumo`) llevan 
 | `precio_acpm` | 18.500 | Informe num. 4.2 | No |
 | `tripulacion_dia` | 457.592,67 | Modelo corregido, tabla TH | No |
 | `tripulacion_valor_hora` | 72.010,47 | Modelo corregido, tabla TH (Σ salario ÷ 191 h) | No |
+| `tripulacion_valor_hora_sin_medico` | 32.743,46 | Tabla TH: auxiliar + conductor (Σ salario ÷ 191 h) | No |
+| `pct_con_medico_<sede>` | Tame 0,3322 · Fortul 0,3583 · Pto Jordán 0,3867 · Pto Rondón 0,2650 · Cravo Norte 0,2540 · La Esmeralda 0,2500 · Arauquita 0,2248 · ESE 0,3000 | Referencia: remisiones según acompañamiento médico, jul–oct 2026 (se recalculan al editar los meses) | No |
 | `tripulacion_dia_informe` | 458.467 | Informe num. 4.4 (solo contraste) | No |
 | `tasa_gastos_admin` | 0,062 | Modelo corregido, E44 | No |
 | `ambulancias_reparto_indirectos` | 21 | Modelo corregido, F10 (TOTAL AMBULANCIAS) | No |

@@ -30,6 +30,21 @@
 <tr><th>Costo total por día</th><th class="n">{{ modelo.oeu846.total_dia|pesos }}</th></tr>{% endif %}
 </table></div>
 </div></div>
+{% if acompanamiento.filas %}
+<div class="panel"><h2>Traslados con médico por sede (reporte de referencia)</h2>
+<p class="suave">Remisiones según acompañamiento médico. Con ellas se calcula el % de traslados con médico de cada sede (parámetro
+<code>pct_con_medico_&lt;sede&gt;</code>). En el costo por recorrido la tripulación se pondera: el médico solo viaja en ese % de los
+traslados (equipo completo {{ acompanamiento.hora_con|pesos }}/h); en los demás van auxiliar y conductor ({{ acompanamiento.hora_sin|pesos }}/h).
+{% if perms.flota.change_remisionesacompanamiento %}<a href="{% url 'admin:flota_remisionesacompanamiento_changelist' %}">Agregar o corregir meses</a> (al guardar se recalculan los %).{% endif %}</p>
+<div style="overflow-x:auto"><table>
+  <tr><th rowspan="2">Sede</th>{% for m in acompanamiento.meses %}<th class="n" colspan="2">{{ m|date:"M Y" }}</th>{% endfor %}<th class="n" rowspan="2">Total con médico</th><th class="n" rowspan="2">Total</th><th class="n" rowspan="2">% con médico</th><th class="n" rowspan="2">Tripulación por hora en el costo del recorrido</th></tr>
+  <tr>{% for m in acompanamiento.meses %}<th class="n">Médico</th><th class="n">Básico</th>{% endfor %}</tr>
+  {% for f in acompanamiento.filas %}<tr><td>{{ f.sede }}</td>
+    {% for c in f.celdas %}{% if c and c.total is not None %}<td class="n">{{ c.con_medico }}</td><td class="n">{{ c.basico }}</td>{% else %}<td class="n suave" colspan="2" title="{{ c.observacion|default:'' }}">sin dato</td>{% endif %}{% endfor %}
+    <td class="n">{{ f.con_medico|num }}</td><td class="n">{{ f.total|num }}</td><td class="n"><b>{{ f.pct_parametro|num:1 }} %</b></td><td class="n">{{ f.tripulacion_hora|pesos }}</td></tr>{% endfor %}
+</table></div>
+</div>
+{% endif %}
 {% if ejemplo %}
 <div class="panel"><h2>Ejemplo de cálculo: OKZ365, Tame → Arauca (194 km)</h2>
 <table>

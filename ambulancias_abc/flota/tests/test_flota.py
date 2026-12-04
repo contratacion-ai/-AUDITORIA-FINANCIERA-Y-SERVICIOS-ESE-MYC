@@ -206,7 +206,10 @@ class CosteoTests(BaseCargada):
         arauca = next(f for f in filas if f["ruta"].destino == "ARAUCA")
         km = 194 * 2
         horas = km / 34.6
-        esperado = (206551 / 209.6 * km + km * t.mantenimiento_km + horas * t.tripulacion_hora + horas * t.indirectos_hora) * 1.062
+        # Tame: el médico va en 188 de 566 traslados (reporte de referencia jul–oct 2026); en el resto, auxiliar y conductor
+        pct = round(188 / 566, 4)
+        trip_hora = pct * t.tripulacion_hora + (1 - pct) * (2754000 / 191 + 3500000 / 191)
+        esperado = (206551 / 209.6 * km + km * t.mantenimiento_km + horas * trip_hora + horas * t.indirectos_hora) * 1.062
         self.assertAlmostEqual(arauca["costo"], esperado, delta=1)
         real = next(f for f in matriz_rutas("REAL", sede_codigo="tame", placa="OKZ365") if f["ruta"].destino == "ARAUCA")
         self.assertAlmostEqual(arauca["sobrecosto_unidad"], real["costo"] - arauca["costo"], delta=0.01)

@@ -248,6 +248,7 @@ def rentabilidad_rutas(request):
             "metodo": metodo,
             "metodos": METODOS_RECORRIDO,
             "tasas": tasas_vigentes(pars),
+            "hora_sin_medico": pars.get("tripulacion_valor_hora_sin_medico"),
             "sede": sede,
             "placa": placa,
             "solo_origen": solo_origen,
@@ -561,8 +562,25 @@ def parametros_vista(request):
             "incluidas": PartidaCostoIndirecto.objects.filter(incluir_en_abc=True).aggregate(v=Sum("valor_mensual"))["v"] or Decimal(0),
             "ejemplo": ejemplo,
             "modelo": modelo,
+            "acompanamiento": _acompanamiento(pars),
         },
     )
+
+
+def _acompanamiento(pars):
+    """Tabla del reporte de referencia (con médico / básico) y tripulación por hora resultante por sede."""
+    from .servicios.acompanamiento import pct_con_medico, resumen_por_sede
+
+    filas = resumen_por_sede()
+    meses = sorted({r.mes for f in filas for r in f["meses"]})
+    con, sin = float(pars["tripulacion_valor_hora"]), float(pars.get("tripulacion_valor_hora_sin_medico") or 0)
+    for f in filas:
+        por_mes = {r.mes: r for r in f["meses"]}
+        f["celdas"] = [por_mes.get(m) for m in meses]
+        pct = pct_con_medico(pars, f["sede"].codigo)
+        f["pct_parametro"] = pct * 100 if pct is not None else None
+        f["tripulacion_hora"] = pct * con + (1 - pct) * sin if pct is not None and sin else con
+    return {"filas": filas, "meses": meses, "hora_con": con, "hora_sin": sin}
 
 
 @login_required

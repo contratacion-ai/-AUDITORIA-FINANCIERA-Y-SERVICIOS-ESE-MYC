@@ -401,6 +401,20 @@ def tablero_referencia(desde: dt.date, hasta: dt.date, sede_codigo=None, tipo_tr
     cruce = {"columnas": ips_top, "filas": [{"especialidad": e, "valores": [conteo[(e, i)] for i in ips_top],
                                              "otros": sum(c for (e2, i), c in conteo.items() if e2 == e and i not in ips_top)}
                                             for e in esp_top]}
+    # Reporte de referencia (con médico / básico) frente a las remisiones cargadas del formato
+    from ..models import RemisionesAcompanamiento
+
+    aq = RemisionesAcompanamiento.objects.filter(mes__gte=desde, mes__lte=hasta).select_related("sede")
+    if sede_codigo:
+        aq = aq.filter(sede__codigo=sede_codigo)
+    cargadas = Counter((r.sede_id, r.mes) for r in rems if r.tipo_registro == "REFERENCIA")
+    cargadas_tam = Counter((r.sede_id, r.mes) for r in rems if r.tipo_registro == "REFERENCIA" and r.tipo_traslado == "TAM")
+    comparacion = []
+    for a in aq.order_by("sede__nombre", "mes"):
+        n, tam = cargadas.get((a.sede_id, a.mes), 0), cargadas_tam.get((a.sede_id, a.mes), 0)
+        comparacion.append({"sede": a.sede, "mes": a.mes, "reporte_medico": a.con_medico, "reporte_basico": a.basico,
+                            "reporte_total": a.total, "pct_medico": a.pct_medico, "cargadas": n, "cargadas_tam": tam,
+                            "diferencia": (n - a.total) if a.total is not None and n else None, "observacion": a.observacion})
     # Facturado sin remisión: viajes (factura + fecha + paciente) de hospitales y meses con referencia cargada
     cubiertos = {(r.sede_id, r.mes) for r in Remision.objects.filter(mes__gte=desde, mes__lte=hasta)}
     viajes = defaultdict(list)
@@ -414,7 +428,7 @@ def tablero_referencia(desde: dt.date, hasta: dt.date, sede_codigo=None, tipo_tr
     return {
         "total": resumen(rems), "por_mes": por_mes, "por_eps": por_eps, "por_destino": por_destino,
         "por_ambulancia": por_ambulancia, "remisiones": rems, "por_especialidad": por_especialidad, "por_ips": por_ips,
-        "por_grupo_dx": por_grupo_dx, "top_diagnosticos": top_diagnosticos, "cruce": cruce,
+        "por_grupo_dx": por_grupo_dx, "top_diagnosticos": top_diagnosticos, "cruce": cruce, "comparacion_acompanamiento": comparacion,
         "sin_facturar": [r for r in rems if sin_facturar(r)],
         "alertas": [r for r in rems if r.alertas],
         "facturado_sin_remision": [
