@@ -246,7 +246,7 @@ COLUMNAS = [
     ("espera_h", "ESPERA HASTA ACEPTACIÓN (HORAS)", 12, "calculo", False, "Se calcula sola: aceptación − reporte."),
     ("respuesta_min", "RESPUESTA DEL EQUIPO (MINUTOS)", 12, "calculo", False, "Se calcula sola: llegada del equipo − llamada."),
     ("duracion_h", "DURACIÓN DEL TRASLADO (HORAS)", 12, "calculo", False, "Se calcula sola: llegada al destino − salida."),
-    ("mes_clave", "MES (AAAAMM)", 9, "calculo", False, "Se calcula solo; lo usan las hojas INDICADOR y MEDICIÓN POR EPS."),
+    ("mes_clave", "MES (AAAAMM)", 9, "calculo", False, "Se calcula solo; lo usan las hojas de indicadores y MEDICIÓN POR EPS."),
 ]
 COL = {c[0]: i + 1 for i, c in enumerate(COLUMNAS)}
 
@@ -330,6 +330,215 @@ def _encabezados_tabla(ws, fila, textos):
     ws.row_dimensions[fila].height = 45
 
 
+def _grupos_dx_formula() -> list[tuple[str, str, list[tuple[str, str]]]]:
+    """(grupo, códigos, criterios ±) de cada grupo de diagnóstico con prefijos CIE-10. Respeta el orden de
+    GRUPOS_DIAGNOSTICO: un prefijo más específico de un grupo anterior (I6 en Neurológico) se resta del general (I)."""
+    salida, anteriores = [], []
+    for nombre, prefijos, _ in GRUPOS_DIAGNOSTICO:
+        if not prefijos:
+            continue
+        crit = [("+", f'"{p}*"') for p in prefijos]
+        crit += [("-", f'"{q}*"') for q in anteriores if any(q.startswith(p) and q != p for p in prefijos)]
+        codigos = ", ".join(p + "…" for p in prefijos)
+        if any(s == "-" for s, _ in crit):
+            codigos += " (sin " + ", ".join(c.strip('"*') for s, c in crit if s == "-") + ")"
+        salida.append((nombre, codigos, crit))
+        anteriores += list(prefijos)
+    return salida
+
+
+def _tabla_indicador(ws, rg, campo: str, etiquetas: list[str], filas: list[dict], columnas: list[tuple], fila0: int):
+    """Tabla de indicador con fórmulas sobre la hoja REGISTRO.
+
+    filas: {"etiquetas": [...], "crit": [(±, criterio)] | None, "tipo": "item"|"otras"|"total"}
+    columnas: (encabezado, tipo, arg, formato). tipo "n" (conteo; arg = condiciones extra), "pct" (arg = índice
+    de la columna de conteo), "avg" (arg = (campo a promediar, condiciones))."""
+    n_lab = len(etiquetas)
+    _encabezados_tabla(ws, fila0, etiquetas + [c[0] for c in columnas])
+    prim = fila0 + 1
+    tot = prim + len(filas) - 1
+    otras = [prim + i for i, f in enumerate(filas) if f["tipo"] == "otras"]
+    items = [prim + i for i, f in enumerate(filas) if f["tipo"] == "item"]
+    for i, f in enumerate(filas):
+        r = prim + i
+        for j, v in enumerate(f["etiquetas"], start=1):
+            ws.cell(r, j, v)
+        for k, (enc, tipo, arg, fmt) in enumerate(columnas):
+            j = n_lab + 1 + k
+            letra = get_column_letter(j)
+            valor = None
+            if tipo == "n":
+                if f["tipo"] == "total":
+                    valor = f"=COUNTIFS({arg[1:]})"
+                elif f["tipo"] == "otras":
+                    resta = "-".join(f"{letra}{x}" for x in items + [o for o in otras if o != r])
+                    valor = f"=MAX(0,{letra}{tot}-{resta})"
+                else:
+                    partes = [f"{s if n or s == '-' else ''}COUNTIFS({rg(campo)},{c}{arg})" for n, (s, c) in enumerate(f["crit"])]
+                    valor = "=" + "".join(partes)
+            elif tipo == "pct":
+                col_n = get_column_letter(n_lab + 1 + arg)
+                valor = f'=IFERROR({col_n}{r}/{col_n}${tot},"")'
+            elif tipo == "avg":
+                campo_avg, conds = arg
+                if f["tipo"] == "total":
+                    valor = f'=IFERROR(AVERAGEIFS({rg(campo_avg)}{conds}),"")'
+                elif f["tipo"] == "item" and len(f["crit"]) == 1:
+                    valor = f'=IFERROR(AVERAGEIFS({rg(campo_avg)},{rg(campo)},{f["crit"][0][1]}{conds}),"")'
+            c = ws.cell(r, j, valor)
+            if fmt:
+                c.number_format = fmt
+        for j in range(1, n_lab + len(columnas) + 1):
+            c = ws.cell(r, j)
+            c.border = BORDE
+            if f["tipo"] == "total":
+                c.font = Font(bold=True)
+                c.fill = VERDE_CLARO
+            elif f["tipo"] == "otras":
+                c.font = Font(italic=True)
+    # barra de datos en el conteo del mes para ver de un vistazo los más frecuentes
+    from openpyxl.formatting.rule import DataBarRule
+
+    col_mes = get_column_letter(n_lab + 1)
+    ws.conditional_formatting.add(f"{col_mes}{prim}:{col_mes}{tot - 1}",
+                                  DataBarRule(start_type="num", start_value=0, end_type="max", color="63BE7B"))
+    return tot
+
+
+def _selector_mes(ws, ultima_col: int, titulo: str):
+    _titulo_tabla(ws, 6, titulo, ultima_col)
+    ws["A7"] = "MES A MEDIR (AAAAMM):"
+    ws["A7"].font = Font(bold=True)
+    hoy = dt.date.today()
+    ws["B7"] = hoy.year * 100 + hoy.month
+    ws["B7"].fill = AMARILLO
+    ws["B7"].font = Font(bold=True)
+    ws["C7"] = "Escriba el mes en la celda amarilla (p. ej. 202610). Las columnas «del año» suman enero a diciembre de ese año."
+    ws["C7"].font = Font(italic=True, size=9)
+
+
+def _condiciones(rg):
+    mes = f",{rg('mes_clave')},$B$7"
+    ano = (f',{rg("mes_clave")},">="&(INT($B$7/100)*100+1),{rg("mes_clave")},"<="&(INT($B$7/100)*100+12)')
+    return mes, ano
+
+
+def _indicador_especialidad(ws, rg, logo):
+    _encabezado(ws, "INDICADOR: REMISIONES POR ESPECIALIDAD REQUERIDA", 9, logo)
+    _selector_mes(ws, 9, "¿QUÉ ESPECIALIDADES SE ESTÁN REMITIENDO? (se calcula con la hoja REGISTRO)")
+    mes, ano = _condiciones(rg)
+    filas = [{"etiquetas": [e], "crit": [("+", f"$A{9 + i}")], "tipo": "item"} for i, e in enumerate(ESPECIALIDADES)]
+    filas += [{"etiquetas": ["SIN DILIGENCIAR"], "crit": [("+", '""')], "tipo": "item"},
+              {"etiquetas": ["OTRAS (escritas fuera de la lista)"], "crit": None, "tipo": "otras"},
+              {"etiquetas": ["TOTAL"], "crit": None, "tipo": "total"}]
+    columnas = [
+        ("REMISIONES DEL MES", "n", mes, "0"),
+        ("% DEL MES", "pct", 0, "0.0%"),
+        ("TRASLADADAS (MES)", "n", mes + f',{rg("estado")},"TRASLADADO"', "0"),
+        ("CON ACOMPAÑAMIENTO MÉDICO (MES)", "n", mes + f',{rg("acompanamiento")},"SI"', "0"),
+        ("TAM – MEDICALIZADO (MES)", "n", mes + f',{rg("tipo_traslado")},"TAM"', "0"),
+        ("ESPERA PROMEDIO HASTA ACEPTACIÓN (HORAS, MES)", "avg", ("espera_h", mes), "0.0"),
+        ("REMISIONES DEL AÑO", "n", ano, "0"),
+        ("% DEL AÑO", "pct", 6, "0.0%"),
+    ]
+    tot = _tabla_indicador(ws, rg, "especialidad", ["ESPECIALIDAD REQUERIDA"], filas, columnas, 8)
+    _nota(ws, tot + 2, [
+        "Lectura: la especialidad con más remisiones indica dónde la ESE depende más de la red externa; compárela "
+        "con la oferta de especialistas propios o por telemedicina.",
+        "«SIN DILIGENCIAR» y «OTRAS» deben tender a cero: use la lista desplegable de la hoja REGISTRO.",
+    ])
+    ws.column_dimensions["A"].width = 36
+    for col in "BCDEFGHI":
+        ws.column_dimensions[col].width = 15
+
+
+def _indicador_diagnostico(ws, rg, logo):
+    _encabezado(ws, "INDICADOR: REMISIONES POR GRUPO DE DIAGNÓSTICO (CIE-10)", 9, logo)
+    _selector_mes(ws, 9, "¿POR QUÉ DIAGNÓSTICOS SE REMITE? (según el código CIE-10 de la hoja REGISTRO)")
+    mes, ano = _condiciones(rg)
+    filas = [{"etiquetas": [g, cod], "crit": crit, "tipo": "item"} for g, cod, crit in _grupos_dx_formula()]
+    filas += [{"etiquetas": ["SIN CÓDIGO CIE-10", "(columna vacía)"], "crit": [("+", '""')], "tipo": "item"},
+              {"etiquetas": ["OTROS CAPÍTULOS CIE-10", "resto de códigos"], "crit": None, "tipo": "otras"},
+              {"etiquetas": ["TOTAL", ""], "crit": None, "tipo": "total"}]
+    columnas = [
+        ("REMISIONES DEL MES", "n", mes, "0"),
+        ("% DEL MES", "pct", 0, "0.0%"),
+        ("TRASLADADAS (MES)", "n", mes + f',{rg("estado")},"TRASLADADO"', "0"),
+        ("CON ACOMPAÑAMIENTO MÉDICO (MES)", "n", mes + f',{rg("acompanamiento")},"SI"', "0"),
+        ("REMISIONES DEL AÑO", "n", ano, "0"),
+        ("% DEL AÑO", "pct", 4, "0.0%"),
+    ]
+    tot = _tabla_indicador(ws, rg, "cie10", ["GRUPO DE DIAGNÓSTICO", "CÓDIGOS CIE-10"], filas, columnas, 8)
+    sin = tot - 2
+    r = tot + 2
+    _titulo_tabla(ws, r, "CALIDAD DEL REGISTRO DEL DIAGNÓSTICO", 8)
+    ws.cell(r + 1, 1, "% de remisiones del mes con código CIE-10").font = Font(bold=True)
+    c = ws.cell(r + 1, 3, f'=IFERROR(1-C{sin}/C{tot},"")')
+    c.number_format = "0.0%"
+    ws.cell(r + 2, 1, "Meta institucional").font = Font(bold=True)
+    meta = ws.cell(r + 2, 3, 0.9)
+    meta.number_format = "0%"
+    meta.fill = AMARILLO
+    ws.cell(r + 3, 1, "Resultado").font = Font(bold=True)
+    ws.cell(r + 3, 3, f'=IF(C{r + 1}="","",IF(C{r + 1}>=C{r + 2},"CUMPLE","NO CUMPLE"))').font = Font(bold=True)
+    for k in range(r + 1, r + 4):
+        for j in (1, 2, 3):
+            ws.cell(k, j).border = BORDE
+    ws.conditional_formatting.add(f"C{r + 3}", FormulaRule(formula=[f'C{r + 3}="NO CUMPLE"'], fill=ROJO_CLARO))
+    _nota(ws, r + 5, [
+        "Los grupos se cuentan por el código CIE-10 (columna «DIAGNÓSTICO CIE-10 (CÓDIGO)»): O80 cuenta en Obstétrico, "
+        "S82 en Trauma. Sin código, la remisión queda en «SIN CÓDIGO CIE-10» aunque el texto del diagnóstico esté escrito.",
+        "La herramienta de costeo agrupa además por las palabras del diagnóstico, así que allí el resultado puede ser más completo.",
+    ])
+    ws.column_dimensions["A"].width = 40
+    ws.column_dimensions["B"].width = 22
+    for col in "CDEFGH":
+        ws.column_dimensions[col].width = 15
+
+
+def _indicador_ips(ws, rg, logo):
+    _encabezado(ws, "INDICADOR: REMISIONES POR IPS DESTINO", 10, logo)
+    _selector_mes(ws, 10, "¿A QUÉ HOSPITALES SE REMITE Y CÓMO RESPONDEN? (se calcula con la hoja REGISTRO)")
+    mes, ano = _condiciones(rg)
+    filas = [{"etiquetas": [e], "crit": [("+", f"$A{9 + i}")], "tipo": "item"} for i, e in enumerate(IPS_DESTINO)]
+    filas += [{"etiquetas": ["SIN DILIGENCIAR"], "crit": [("+", '""')], "tipo": "item"},
+              {"etiquetas": ["OTRAS (escritas fuera de la lista)"], "crit": None, "tipo": "otras"},
+              {"etiquetas": ["TOTAL"], "crit": None, "tipo": "total"}]
+    columnas = [
+        ("REMISIONES DEL MES", "n", mes, "0"),
+        ("% DEL MES", "pct", 0, "0.0%"),
+        ("TRASLADADAS (MES)", "n", mes + f',{rg("estado")},"TRASLADADO"', "0"),
+        ("RECHAZADAS POR LA IPS (MES)", "n", mes + f',{rg("estado")},"RECHAZADO POR IPS DESTINO"', "0"),
+        ("ESPERA PROMEDIO HASTA ACEPTACIÓN (HORAS, MES)", "avg", ("espera_h", mes), "0.0"),
+        ("DURACIÓN PROMEDIO DEL TRASLADO (HORAS, MES)", "avg", ("duracion_h", mes), "0.0"),
+        ("REMISIONES DEL AÑO", "n", ano, "0"),
+        ("% DEL AÑO", "pct", 6, "0.0%"),
+        ("% RECHAZO (MES)", "pct_rechazo", None, "0.0%"),
+    ]
+    # % de rechazo = rechazadas / remisiones de la misma IPS (no sobre el total)
+    cols = [c if c[1] != "pct_rechazo" else (c[0], "skip", None, c[3]) for c in columnas]
+    tot = _tabla_indicador(ws, rg, "ips_destino", ["IPS DESTINO"], filas, cols, 8)
+    for r in range(9, tot + 1):
+        c = ws.cell(r, 10, f'=IFERROR(E{r}/B{r},"")')
+        c.number_format = "0.0%"
+    ws.conditional_formatting.add(f"J9:J{tot}", FormulaRule(formula=["AND(ISNUMBER(J9),J9>0.1)"], fill=AMARILLO))
+    _nota(ws, tot + 2, [
+        "La espera hasta la aceptación mide la respuesta de cada IPS de la red; el % de rechazo en amarillo supera el 10 %.",
+        "El Hospital del Sarare es el único de Saravena y el San Vicente el único de Arauca: si solo se conoce el municipio, "
+        "elija ese hospital.",
+    ])
+    ws.column_dimensions["A"].width = 44
+    for col in "BCDEFGHIJ":
+        ws.column_dimensions[col].width = 15
+
+
+def _nota(ws, fila, textos):
+    for k, t in enumerate(textos):
+        c = ws.cell(fila + k, 1, t)
+        c.font = Font(italic=True, size=9)
+        c.alignment = Alignment(wrap_text=False)
+
+
 def generar_formato(sedes: list[str], placas: list[str], destinos: list[str], eps: list[str] | None = None,
                     logo: bool = True) -> bytes:
     """Libro .xlsx del formato RYC-FO-015 versión 003."""
@@ -339,6 +548,9 @@ def generar_formato(sedes: list[str], placas: list[str], destinos: list[str], ep
     instr = wb.create_sheet("INSTRUCCIONES")
     ind = wb.create_sheet("INDICADOR")
     med = wb.create_sheet("MEDICION POR EPS")
+    ind_esp = wb.create_sheet("IND ESPECIALIDAD")
+    ind_dx = wb.create_sheet("IND DIAGNOSTICO")
+    ind_ips = wb.create_sheet("IND IPS DESTINO")
     ctrl = wb.create_sheet("CONTROL DE CAMBIOS")
     lis = wb.create_sheet("LISTAS")
 
@@ -461,7 +673,8 @@ def generar_formato(sedes: list[str], placas: list[str], destinos: list[str], ep
         "Use las listas desplegables. Fechas: 15/11/2026 (día/mes/año). Horas: 14:30 (24 horas, con dos puntos; no 14+30 "
         "ni 2:30 PM). Tipo de documento y número en columnas separadas; la edad solo con el número y la unidad al lado.",
         "Las columnas grises (tiempos y mes) se calculan solas; no las escriba. Una celda roja indica horas fuera de orden; "
-        "amarilla, espera de más de 24 horas para la aceptación.",
+        "amarilla, espera de más de 24 horas para la aceptación. Las hojas IND ESPECIALIDAD, IND DIAGNOSTICO e IND IPS DESTINO "
+        "se llenan solas: escriba el mes (AAAAMM) en su celda amarilla.",
         "Entregue un archivo por mes (de un hospital o consolidado de la ESE) a más tardar el día 5 del mes siguiente. "
         "Nombre sugerido: RYC-FO-015_<HOSPITAL o ESE>_<AAAA-MM>.xlsx",
         "El archivo se carga en la herramienta de Costeo ABC de ambulancias (Cargas del mes › Referencia y contrarreferencia): "
@@ -570,6 +783,11 @@ def generar_formato(sedes: list[str], placas: list[str], destinos: list[str], ep
     for col in "BCDEFGH":
         med.column_dimensions[col].width = 14
 
+    # --- INDICADORES DE ESPECIALIDAD, DIAGNÓSTICO E IPS DESTINO ---
+    _indicador_especialidad(ind_esp, rg, logo)
+    _indicador_diagnostico(ind_dx, rg, logo)
+    _indicador_ips(ind_ips, rg, logo)
+
     # --- CONTROL DE CAMBIOS ---
     _encabezado(ctrl, TITULO, 6, logo)
     _titulo_tabla(ctrl, 7, "APROBACIÓN Y CONTROL DE CAMBIOS DEL DOCUMENTO", 6)
@@ -593,14 +811,15 @@ def generar_formato(sedes: list[str], placas: list[str], destinos: list[str], ep
          "Ajustes con los registros reales de enero a octubre de 2026: fecha y hora en columnas separadas (como se diligencia), "
          "firmas del médico, auxiliar y jefe del turno; tipo de documento separado del número; edad con su unidad; lista de "
          "IPS destino con su municipio; validación que rechaza horas como 14+30 y fechas con año mal escrito; listas de EPS "
-         "y especialidades con los valores que más se usan."),
+         "y especialidades con los valores que más se usan. Hojas de indicadores por especialidad requerida, grupo de "
+         "diagnóstico CIE-10 (con meta de diligenciamiento del código) e IPS destino (aceptación, rechazo y duración)."),
     ]
     for k, (v, f, d) in enumerate(cambios, start=15):
         ctrl.cell(k, 2, v).alignment = CENTRO
         ctrl.cell(k, 3, f)
         ctrl.merge_cells(start_row=k, start_column=4, end_row=k, end_column=6)
         ctrl.cell(k, 4, d).alignment = Alignment(wrap_text=True, vertical="top")
-        ctrl.row_dimensions[k].height = 20 if v == 1 else 92
+        ctrl.row_dimensions[k].height = 20 if v == 1 else (92 if v == 2 else 120)
         for j in range(2, 7):
             ctrl.cell(k, j).border = BORDE
     for col, w in zip("ABCDEF", (3, 12, 30, 30, 30, 30)):

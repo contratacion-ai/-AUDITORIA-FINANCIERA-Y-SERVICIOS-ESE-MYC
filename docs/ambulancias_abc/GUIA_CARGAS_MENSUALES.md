@@ -115,7 +115,7 @@ Pantalla **Costos reales por ambulancia** (*Consumos › Costos reales por ambul
 | Destino como nombre del hospital | IPS destino (lista con su municipio) + municipio o vereda (lista del manual tarifario) |
 | Sin hora de llegada al destino | Fecha y hora de llegada al hospital destino (duración del traslado) |
 | Firmas de médico, auxiliar y jefe | Se mantienen (la aplicación no las lee) |
-| — | Estado, acompañamiento médico, km, autorización y factura; tiempos calculados con alertas de color; INDICADOR y MEDICIÓN POR EPS automáticos; instrucciones; control de cambios versión 003 |
+| — | Estado, acompañamiento médico, km, autorización y factura; tiempos calculados con alertas de color; INDICADOR, MEDICIÓN POR EPS e indicadores por especialidad requerida, grupo de diagnóstico CIE-10 e IPS destino automáticos; instrucciones; control de cambios versión 003 |
 
 **Definición de los tiempos** (para que el indicador sea confiable): *reporte* = cuando el médico decide y solicita la remisión; *aceptación* = cuando la IPS destino acepta (siempre después del reporte); *llamada y llegada del equipo de referencia* = respuesta del equipo; *salida* = la ambulancia sale con el paciente; *llegada* = el paciente llega a la IPS destino.
 

@@ -546,8 +546,19 @@ class ReferenciaTests(BaseDatos):
         from flota.servicios.referencia import formato_vacio
 
         wb = load_workbook(io.BytesIO(formato_vacio()))
-        self.assertEqual(wb.sheetnames, ["REGISTRO", "INSTRUCCIONES", "INDICADOR", "MEDICION POR EPS", "CONTROL DE CAMBIOS", "LISTAS"])
+        self.assertEqual(wb.sheetnames, ["REGISTRO", "INSTRUCCIONES", "INDICADOR", "MEDICION POR EPS", "IND ESPECIALIDAD",
+                                         "IND DIAGNOSTICO", "IND IPS DESTINO", "CONTROL DE CAMBIOS", "LISTAS"])
         self.assertEqual(wb["LISTAS"].sheet_state, "hidden")
+        # indicadores de especialidad, diagnóstico e IPS destino con fórmulas sobre REGISTRO
+        esp = wb["IND ESPECIALIDAD"]
+        self.assertEqual(esp["A9"].value, "MEDICINA INTERNA")
+        self.assertTrue(esp["B9"].value.startswith("=COUNTIFS(REGISTRO!"))
+        dx = {r[0].value: r[2].value for r in wb["IND DIAGNOSTICO"].iter_rows(min_row=9) if r[0].value}
+        self.assertIn('"I*"', dx["Cardiovascular"])
+        self.assertIn('-COUNTIFS(REGISTRO!', dx["Cardiovascular"])  # resta I6 (neurológico)
+        ips = wb["IND IPS DESTINO"]
+        self.assertEqual(ips["A9"].value, "HOSPITAL DEL SARARE (SARAVENA)")
+        self.assertIn("RECHAZADO POR IPS DESTINO", ips["E9"].value)
         ws = wb["REGISTRO"]
         self.assertTrue(ws.cell(FILA_ENC, COL["placa"]).value.startswith("No. DE PLACA DE LA AMBULANCIA"))
         self.assertEqual(ws.cell(FILA_ENC + 1, COL["hora_salida"]).number_format, "hh:mm")
