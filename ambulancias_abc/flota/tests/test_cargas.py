@@ -1000,3 +1000,107 @@ class AcompanamientoMedicoTests(BaseDatos):
         self.assertEqual(Parametro.objects.get(clave="pct_con_medico_cravo-norte").valor, Decimal(str(round(27 / 63, 4))))
         ref = self.client.get(reverse("flota:referencia"), {"desde": "2026-07", "hasta": "2026-10"})
         self.assertContains(ref, "Reporte de referencia: remisiones con médico y básicas")
+
+
+def xlsx_consolidado(meses=("Julio", "Agosto")) -> bytes:
+    """Consolidado de referencia de prueba con la estructura del informe trimestral real."""
+    wb = Workbook()
+    comp = wb.active
+    comp.title = "Cpmparativo"
+    comp["B1"], comp["E1"] = meses[0], meses[1]
+    for col, f in zip("BCDEFG", ["Formato RYC-FO-015", "Sistemas INF", "360"] * 2):
+        comp[f"{col}2"] = f
+    comp.append([])
+    comp.append(["Jordan", 10, 9, 10, 8, 8, 8])
+
+    esp = wb.create_sheet("ESPECIALIDAD")
+    esp.append(["N° Remisiones según especialidad", None, *meses, "TOTAL Trimestre", "Noviembre"])
+    esp.append([])
+    esp.append(["SEDE", "ESPECIALIDAD", "N°", "N°", "N°", "N°"])
+    esp.append(["JORDAN", "GINECOLOGIA", 3, 2, 5, 0])
+    esp.append([None, "GINECO OBSTETICIA", 1, 0, 1, 0])   # se suma con GINECOLOGIA
+    esp.append([None, "Medicina interna", 6, 6, 12, 0])
+    esp.append([None, "TOTAL", 10, 9, 19, 0])             # julio cuadra; agosto dice 9 y suman 8
+    esp.append([None, "APH", 0, 0, 0, 5])                 # fuera del bloque: se informa
+    esp.append(["CRAVO N", "Pediatria", 2, 3, 5, 0])
+    esp.append([None, "TOTAL", 2, 3, 5, 0])
+
+    aco = wb.create_sheet("Tipo acompañante ")
+    aco.append([None, "N° REMISIONES SEGÚN ACOMPAÑAMIENTO", None, *meses, "Octubre"])
+    aco.append([None, "SEDE", "ACOMPAÑANTE"])
+    aco.append([None, "JORDAN", "Medico", 4, 3])
+    aco.append([None, None, "Basico", 6, 5])
+    aco.append([None, None, "Total", 10, 8])
+    aco.append([])
+    aco.append([None, "Sede", "Sede", *meses])             # segunda tabla: no se lee
+    aco.append([None, "Jordan", "Medico", 99, 99])
+
+    pla = wb.create_sheet("PLACAS")
+    pla.append(["N° Remisiones por vehiculo", None, *meses, "Septiembre"])
+    pla.append(["SEDE", "PLACAS VEHICULO", "NUMERO", "NUMERO", "NUMERO"])
+    pla.append(["JORDAN", "OKZ 367", 9, 8, 0])
+    pla.append([None, "apoyos", 1, 0, 0])
+    pla.append([None, "TOTAL", 10, 8, 0])
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+class ConsolidadoReferenciaTests(BaseDatos):
+    def test_lectura_normaliza_y_valida(self):
+        from flota.importacion.referencia_consolidado import leer_consolidado
+
+        d = leer_consolidado(io.BytesIO(xlsx_consolidado()), "c.xlsx", 2026)
+        reg = {(r["sede_texto"], r["mes"].month, r["dimension"], r["categoria"]): r["cantidad"] for r in d["registros"]}
+        self.assertEqual(reg[("JORDAN", 7, "ESPECIALIDAD", "GINECOOBSTETRICIA")], 4)
+        self.assertEqual(reg[("JORDAN", 7, "ACOMPANAMIENTO", "CON MÉDICO")], 4)  # no el 99 de la segunda tabla
+        self.assertEqual(reg[("JORDAN", 8, "PLACA", "OKZ367")], 8)
+        self.assertEqual(reg[("JORDAN", 7, "PLACA", "OTRA / APOYO")], 1)
+        self.assertEqual(reg[("Jordan", 7, "FUENTE", "SISTEMAS DE INFORMACIÓN")], 9)
+        self.assertNotIn(("JORDAN", 11, "ESPECIALIDAD", "APH"), reg)  # fila fuera del bloque y mes sin reportar
+        self.assertFalse(any(k[1] == 9 for k in reg))  # septiembre de PLACAS todo en cero: no reportado
+        textos = " ".join(h["descripcion"] for h in d["hallazgos"])
+        self.assertIn("después del TOTAL", textos)
+        self.assertIn("la fila TOTAL dice 9 y la suma de las categorías da 8", textos)
+
+    def test_carga_actualiza_acompanamiento_y_es_idempotente(self):
+        from flota.models import Parametro, RemisionesAcompanamiento, RemisionesConsolidado
+        from flota.servicios.referencia_consolidado import importar_consolidado, tablero_consolidado
+
+        antes = Parametro.objects.get(clave="pct_con_medico_pto-jordan").valor
+        lote = importar_consolidado(io.BytesIO(xlsx_consolidado()), None, "consolidado_2026.xlsx")
+        jul = RemisionesAcompanamiento.objects.get(sede__codigo="pto-jordan", mes=dt.date(2026, 7, 1))
+        self.assertEqual((jul.con_medico, jul.basico), (4, 6))
+        self.assertNotEqual(Parametro.objects.get(clave="pct_con_medico_pto-jordan").valor, antes)
+        self.assertIn("pto-jordan|2026-07", lote.detalle["acompanamiento_actualizado"])
+        okz = RemisionesConsolidado.objects.get(sede__codigo="pto-jordan", mes=dt.date(2026, 8, 1), dimension="PLACA", categoria="OKZ367")
+        self.assertEqual(okz.ambulancia.placa, "OKZ367")
+        n = RemisionesConsolidado.objects.filter(lote=lote).count()
+        lote2 = importar_consolidado(io.BytesIO(xlsx_consolidado()), None, "consolidado_2026.xlsx")
+        self.assertEqual((lote2.nuevos, lote2.actualizados), (0, 0))
+        self.assertEqual(RemisionesConsolidado.objects.filter(mes__gte=dt.date(2026, 7, 1), mes__lte=dt.date(2026, 8, 1),
+                                                          sede__codigo__in=["pto-jordan", "cravo-norte"]).exclude(lote=None).count(), n)
+        t = tablero_consolidado(dt.date(2026, 7, 1), dt.date(2026, 8, 1), "pto-jordan")
+        jul = next(c for c in t["coherencia"] if c["mes"] == dt.date(2026, 7, 1))
+        self.assertEqual(jul["dims"][0], 10)  # especialidad
+        self.assertEqual(jul["fuentes"], [10, 9, 10])
+        self.assertTrue(t["uso"])
+
+    def test_datos_iniciales_y_pantallas(self):
+        from flota.models import RemisionesConsolidado
+        from flota.servicios.carga_universal import REF_CONSOLIDADO, detectar
+
+        # el consolidado real de julio a octubre de 2026 viene con la instalación
+        self.assertGreater(RemisionesConsolidado.objects.count(), 800)
+        cravo = sum(RemisionesConsolidado.objects.filter(sede__codigo="cravo-norte", dimension="PLACA").values_list("cantidad", flat=True))
+        self.assertEqual(cravo, 63)
+        self.assertEqual(detectar("x.xlsx", xlsx_consolidado())[0], REF_CONSOLIDADO)
+        u = User.objects.create_superuser("adm_cons", "a@b.co", "x")
+        self.client.force_login(u)
+        r = self.client.get(reverse("flota:referencia_consolidado") + "?desde=2026-07&hasta=2026-10")
+        self.assertContains(r, "Uso de las ambulancias")
+        r = self.client.get(reverse("flota:referencia_consolidado") + "?desde=2026-07&hasta=2026-10&formato=xlsx")
+        self.assertIn("Coherencia", load_workbook(io.BytesIO(r.content)).sheetnames)
+        r = self.client.post(reverse("flota:cargar_referencia_consolidado"),
+                             {"archivo": SimpleUploadedFile("c.xlsx", xlsx_consolidado()), "anio": 2026})
+        self.assertEqual(r.status_code, 302)

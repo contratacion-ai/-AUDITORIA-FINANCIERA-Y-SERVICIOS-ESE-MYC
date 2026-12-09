@@ -188,6 +188,9 @@ def cargar(incluir_tarifas=True, incluir_ceco=True) -> dict:
     from .acompanamiento import cargar_iniciales
 
     resumen["remisiones_acompanamiento"] = cargar_iniciales()
+    from .referencia_consolidado import cargar_iniciales as consolidado_inicial
+
+    resumen["remisiones_consolidado"] = consolidado_inicial()
 
     for nombre, acciones in GRUPOS.items():
         grupo, _ = Group.objects.get_or_create(name=nombre)

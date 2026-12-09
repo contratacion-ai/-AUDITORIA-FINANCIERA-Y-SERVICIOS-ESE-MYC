@@ -131,6 +131,25 @@ El consolidado mensual de referencia «N° remisiones según acompañamiento mé
 
 Para agregar un mes o corregir uno: *Parámetros › Agregar o corregir meses* (Administración › Remisiones según acompañamiento médico). Al guardar se recalculan los porcentajes. Una celda sin dato se deja vacía (no en 0).
 
+## 2f. Consolidado de referencia (informe trimestral o mensual)
+
+*Cargas › Cargar consolidado de referencia* (o *Cargar cualquier archivo*, que lo reconoce solo). Es el informe en Excel que arma referencia con el **número de remisiones por hospital y mes**, una hoja por tema:
+
+| Hoja | Qué se toma |
+|---|---|
+| ESPECIALIDAD | remisiones por especialidad (variantes unificadas: «GINECOLOGIA» y «GINECO OBSTETICIA» → Ginecoobstetricia; «NEURLOGIA» → Neurología) |
+| DESTINO | por hospital destino (San Vicente / HSVA → Hospital San Vicente de Arauca; Sarare → Hospital del Sarare) |
+| Tipo acompañante | con médico / básico: **actualiza «Traslados con médico por sede» y recalcula el % con médico** que usa el costeo |
+| EPS | por EPS o pagador |
+| PLACAS | por ambulancia (la placa se reconoce aunque venga como «OEU-845» o «KSM 545»; «apoyos» y «otra» quedan como *Otra / apoyo*) |
+| Comparativo | total del mes según el formato RYC-FO-015, los sistemas de información y 360 |
+
+Reglas de lectura: los meses se toman del encabezado (las columnas «TOTAL Trimestre» y las tablas resumen de la derecha no se leen); la segunda tabla repetida de una hoja no se lee; los meses de un hospital que vienen todos en cero (noviembre y diciembre aún sin reportar) no se cargan; las filas que quedan después del TOTAL de un hospital no se suman y se informan; la suma de cada hospital se compara con su fila TOTAL. El año sale del nombre del archivo (…2026.xlsx) o se escribe al cargar. Volver a cargar el informe, o cargar el del trimestre siguiente, **reemplaza los meses que trae** y deja los demás.
+
+El consolidado de julio a octubre de 2026 (III_TRIMESTRE.xlsx) ya viene cargado con la instalación.
+
+Pantalla **Referencia › Consolidado por hospital y mes**: (1) **¿Cuadran las cifras?**: total de remisiones de cada hospital y mes según cada hoja y cada fuente, frente a los registros del formato cargados, con la diferencia; (2) **uso de las ambulancias**: remisiones por ambulancia al mes por sede y por placa; (3) una tabla por especialidad, destino, acompañamiento, EPS y placa, por mes y por hospital. Botón *Descargar (Excel)*.
+
 ## 3. Tablas de consumos
 
 Menú **Consumos** (o los botones naranjas de *Cargas del mes*). Una pestaña por tabla:

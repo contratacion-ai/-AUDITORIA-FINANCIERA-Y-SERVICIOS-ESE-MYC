@@ -14,6 +14,7 @@ from .models import (
     RegistroAuditoria,
     Remision,
     RemisionesAcompanamiento,
+    RemisionesConsolidado,
     Sede,
     TarifaRuta,
 )
@@ -117,6 +118,14 @@ class RemisionesAcompanamientoAdmin(AuditadoAdmin):
         from .servicios.acompanamiento import recalcular_parametros
 
         recalcular_parametros()
+
+
+@admin.register(RemisionesConsolidado)
+class RemisionesConsolidadoAdmin(AuditadoAdmin):
+    list_display = ("sede", "mes", "dimension", "categoria", "cantidad", "reportado_como", "fuente")
+    list_filter = ("dimension", "sede", "mes")
+    search_fields = ("categoria", "reportado_como")
+    list_editable = ("cantidad",)
 
 
 @admin.register(Remision)

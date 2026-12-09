@@ -180,6 +180,18 @@ class CargaUniversalForm(forms.Form):
                                   help_text="Solo si carga el Anexo 3 de tarifas; vacío = año actual.")
 
 
+class CargaConsolidadoReferenciaForm(forms.Form):
+    archivo = forms.FileField(
+        label="Consolidado de referencia (.xlsx)",
+        help_text="Informe trimestral o mensual con hojas ESPECIALIDAD, DESTINO, acompañamiento, EPS, PLACAS y comparativo "
+                  "(conteos por hospital y mes, sin datos de pacientes).",
+    )
+    anio = forms.IntegerField(
+        label="Año de los meses", required=False, min_value=2020, max_value=2100,
+        help_text="Vacío: el año del nombre del archivo o, si no lo trae, el año en curso (el anterior para meses que aún no llegan).",
+    )
+
+
 class CargaReferenciaForm(forms.Form):
     archivo = forms.FileField(
         label="Formato RYC-FO-015 de referencia y contrarreferencia (.xlsx)",

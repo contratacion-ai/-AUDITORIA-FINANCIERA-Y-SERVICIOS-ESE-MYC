@@ -7,7 +7,7 @@ import datetime as dt
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
-from django.db.models import Count, Max, Sum
+from django.db.models import Count, Max, Min, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,6 +16,7 @@ from abc_engine.calculo import METODO_REAL
 
 from .exportar import FORMATO_NUM, FORMATO_PESOS, respuesta_xlsx
 from .forms import (
+    CargaConsolidadoReferenciaForm,
     CargaConsumosForm,
     CargaCostosMensualesForm,
     CargaFacturacionForm,
@@ -313,6 +314,67 @@ def referencia_vista(request):
     return render(request, "flota/referencia.html", {
         **datos, "desde": desde, "hasta": hasta, "sede": sede or "", "tipo": tipo or "",
         "sedes": Sede.objects.filter(activa=True),
+    })
+
+
+@login_required
+@permission_required("flota.add_traslado", raise_exception=True)
+def cargar_referencia_consolidado(request):
+    from .servicios.referencia_consolidado import importar_consolidado
+
+    form = CargaConsolidadoReferenciaForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        f = form.cleaned_data["archivo"]
+        lote = importar_consolidado(f, request.user, f.name, form.cleaned_data["anio"])
+        registrar(request.user, lote, "importar", {"tipo": "referencia_consolidado", "archivo": f.name})
+        messages.success(request, lote.resumen)
+        if lote.hallazgos:
+            messages.warning(request, f"{lote.hallazgos} observaciones (totales que no cuadran entre hojas): revise Calidad.")
+        meses = lote.detalle.get("meses") or []
+        destino = reverse("flota:referencia_consolidado")
+        return redirect(f"{destino}?desde={meses[0]}&hasta={meses[-1]}" if meses else destino)
+    return render(request, "flota/cargar.html", {
+        "form": form, "titulo": "Cargar consolidado de referencia (informe trimestral)",
+        "ayuda": "Cargue el informe de referencia con el número de remisiones por hospital y mes (especialidad, destino, "
+                 "acompañamiento médico, EPS, placas y comparativo de fuentes). Puede traer uno o varios meses; volver a cargarlo "
+                 "o cargar el siguiente trimestre actualiza los meses que trae. El acompañamiento actualiza el % de traslados con "
+                 "médico de cada sede que usa el costeo de recorridos.",
+        "multipart": True,
+    })
+
+
+@login_required
+def referencia_consolidado_vista(request):
+    from .models import RemisionesConsolidado
+    from .servicios.referencia_consolidado import tablero_consolidado
+
+    ultimo = RemisionesConsolidado.objects.aggregate(m=Max("mes"))["m"]
+    primero = RemisionesConsolidado.objects.aggregate(m=Min("mes"))["m"]
+    hasta = _mes(request.GET.get("hasta"), ultimo or _mes_ref())
+    desde = _mes(request.GET.get("desde"), max(primero, sumar_meses(hasta, -11)) if primero else sumar_meses(hasta, -3))
+    if desde > hasta:
+        desde, hasta = hasta, desde
+    sede = request.GET.get("sede") or None
+    datos = tablero_consolidado(desde, hasta, sede)
+    if request.GET.get("formato") == "xlsx":
+        meses = [f"{m:%Y-%m}" for m in datos["meses"]]
+        hojas = []
+        for d in datos["dimensiones"]:
+            hojas.append((d["nombre"][:28], [d["nombre"]] + meses + ["Total", "%", "Promedio mes"],
+                          [[f["categoria"]] + f["meses"] + [f["total"], f["pct"] and round(f["pct"], 1), f["promedio"]]
+                           for f in d["filas"]], {}))
+            hojas.append((f"{d['nombre'][:18]} x hospital", [d["nombre"]] + [s.nombre for s in d["sedes"]] + ["Total"],
+                          [[f["categoria"]] + f["sedes"] + [f["total"]] for f in d["filas"]], {}))
+        hojas.append(("Coherencia", ["Mes", "Hospital"] + datos["orden_dim"] + datos["orden_fuentes"]
+                      + ["Formato cargado (registros)", "Mínimo", "Máximo", "Diferencia", "Diferencia %"],
+                      [[c["mes"], c["sede"].nombre] + c["dims"] + c["fuentes"] + [c["cargadas"], c["minimo"], c["maximo"],
+                       c["diferencia"], c["dif_pct"] and round(c["dif_pct"], 1)] for c in datos["coherencia"]], {}))
+        hojas.append(("Uso de ambulancias", ["Placa", "Sede de la flota", "Remite desde"] + meses + ["Total", "Promedio mes", "Por día"],
+                      [[u["placa"], u["sede_flota"], u["sedes"]] + u["meses"] + [u["total"], u["promedio_mes"], u["por_dia"]]
+                       for u in datos["uso"]], {}))
+        return respuesta_xlsx(f"consolidado_referencia_{desde:%Y-%m}_{hasta:%Y-%m}", hojas)
+    return render(request, "flota/referencia_consolidado.html", {
+        **datos, "desde": desde, "hasta": hasta, "sede": sede or "", "todas_sedes": Sede.objects.filter(activa=True),
     })
 
 

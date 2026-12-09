@@ -5,6 +5,7 @@
   <a class="boton" style="float:right" href="?{{ request.GET.urlencode }}&formato=xlsx">Descargar tablero (Excel)</a></h1>
 <div class="botonera no-imprimir">
   {% if perms.flota.add_traslado %}<a class="boton-grande az" href="{% url 'flota:cargar_referencia' %}"><b>Cargar formato del mes</b><span>Versión 003, 002 o la 001 actual (una hoja por mes o una sola), de un hospital o consolidado.</span></a>{% endif %}
+  <a class="boton-grande" href="{% url 'flota:referencia_consolidado' %}"><b>Consolidado por hospital y mes</b><span>Informe trimestral: especialidad, destino, acompañamiento, EPS, placas y comparativo.</span></a>
   <a class="boton-grande alt" href="{% url 'flota:formato_referencia' %}"><b>Descargar formato RYC-FO-015 v003</b><span>Con listas, validaciones, indicador y medición por EPS.</span></a>
 </div>
 <form method="get" class="filtros panel no-imprimir">

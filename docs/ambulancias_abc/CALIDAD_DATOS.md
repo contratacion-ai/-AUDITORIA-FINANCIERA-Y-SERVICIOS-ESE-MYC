@@ -221,3 +221,26 @@ En Saravena y Arauca hay un solo hospital de destino (confirmado por la ESE): la
 | Acompañamiento médico | no se registra | Columna nueva en la v003 |
 
 **Siguiente paso**: cargar la facturación del HIS de enero a octubre. Con ella, cada remisión se cruza con su traslado facturado (asigna la placa y el recorrido a lo facturado) y el tablero *Referencia* muestra los **traslados realizados sin facturar** y lo **facturado sin remisión**.
+
+## Consolidado de referencia, julio a octubre de 2026 (III_TRIMESTRE.xlsx)
+
+Informe con conteos por hospital y mes (sin datos de pacientes): 896 cifras de 8 hospitales en seis hojas (especialidad, destino, acompañamiento, EPS, placas y comparativo de fuentes). El acompañamiento médico coincide con el reporte ya cargado (no cambió el % con médico).
+
+**Las hojas no suman lo mismo para el mismo hospital y mes** (15 de 28 combinaciones hospital-mes; diferencias de más del 10 % en 9):
+
+| Hospital y mes | Especialidad | Destino | Acompañamiento | EPS | Placas |
+|---|---|---|---|---|---|
+| Arauquita jul | 111 | **225** | **224** | 111 | 111 |
+| Arauquita ago | 104 | **133** | **133** | 104 | 104 |
+| Fortul jul / ago / sep | 143 / 140 / 96 | **108 / 113 / 78** | **108 / 113 / 78** | 142 / 140 / 96 | 143 / 140 / 96 |
+| Pampurí ago / sep | 42 / 53 | **33 / 34** | 42 / sin dato | 42 / 53 | 42 / 53 |
+| Pampurí oct | 53 (TOTAL dice 58) | sin dato | 49 | **67** | 49 |
+| Tame ago | 144 | 156 | 156 | 144 | 144 |
+
+* En Arauquita (julio y agosto) las hojas de destino y acompañamiento casi duplican a las demás: el % con médico de Arauquita (22,5 %) se calcula sobre 224 remisiones en julio cuando las otras hojas dicen 111. Conviene que referencia confirme cuál es la cifra correcta.
+* El comparativo de fuentes difiere: Tame septiembre 122 (formato) frente a 191 (sistemas de información) y 163 (360); Pampurí septiembre 42 / 59 / 45; en octubre, 360 reporta más que el formato en Arauquita (147 vs 110), Puerto Rondón (63 vs 29) y Cravo Norte (29 vs 13).
+* Filas fuera de bloque: «APH» de Fortul (5 en octubre) quedó debajo del TOTAL; la hoja de acompañamiento trae una segunda tabla repetida y unos totales sueltos.
+* Placas: OLM774 (Puerto Jordán) y OLM778 (Pampurí) no están en la flota de la herramienta; KSM545, KSM550, KSM551 y OLM788 aparecen remitiendo desde sedes distintas a la registrada en la flota (confirmar la sede actual de las Ford Ranger nuevas).
+
+**Uso de la flota** (remisiones por ambulancia al mes, julio a octubre): Tame 27,7 · Arauquita 26,4 · Fortul 25,4 · Pampurí 23,1 · Puerto Jordán 19,0 · Puerto Rondón 9,8 · **Cravo Norte 3,9** (63 remisiones en 4 meses repartidas en 4 ambulancias). Confirma la causa de la pérdida de Cravo Norte: el costo fijo de cuatro ambulancias con tripulación se reparte en unas 16 remisiones al mes.
+

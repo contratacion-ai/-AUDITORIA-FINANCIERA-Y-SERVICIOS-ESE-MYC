@@ -472,6 +472,33 @@ class RemisionesAcompanamiento(models.Model):
         return (self.con_medico or 0) / t * 100 if t else None
 
 
+class RemisionesConsolidado(models.Model):
+    """Conteo mensual de remisiones por hospital del consolidado de referencia (informe trimestral):
+    por especialidad, hospital destino, acompañamiento, EPS, ambulancia y fuente del conteo."""
+
+    DIMENSIONES = [("ESPECIALIDAD", "Especialidad"), ("DESTINO", "Hospital destino"), ("ACOMPANAMIENTO", "Acompañamiento"),
+                   ("EPS", "EPS"), ("PLACA", "Ambulancia (placa)"), ("FUENTE", "Fuente del conteo")]
+
+    sede = models.ForeignKey(Sede, on_delete=models.PROTECT, related_name="remisiones_consolidado")
+    mes = models.DateField()
+    dimension = models.CharField(max_length=20, choices=DIMENSIONES)
+    categoria = models.CharField(max_length=120)
+    reportado_como = models.CharField(max_length=250, blank=True, help_text="Texto o textos del informe que se sumaron en la categoría")
+    cantidad = models.PositiveIntegerField(default=0)
+    ambulancia = models.ForeignKey(Ambulancia, null=True, blank=True, on_delete=models.SET_NULL, related_name="remisiones_consolidado")
+    fuente = models.CharField(max_length=200, blank=True)
+    lote = models.ForeignKey("LoteImportacion", null=True, blank=True, on_delete=models.SET_NULL, related_name="remisiones_consolidado")
+
+    class Meta:
+        unique_together = [("sede", "mes", "dimension", "categoria")]
+        ordering = ["sede__nombre", "mes", "dimension", "-cantidad"]
+        verbose_name = "remisiones del consolidado de referencia"
+        verbose_name_plural = "remisiones del consolidado de referencia"
+
+    def __str__(self):
+        return f"{self.sede} {self.mes:%Y-%m} {self.dimension} {self.categoria}: {self.cantidad}"
+
+
 class Remision(models.Model):
     """Registro del formato RYC-FO-015 de referencia y contrarreferencia.
 

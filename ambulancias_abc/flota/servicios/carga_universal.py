@@ -7,6 +7,7 @@ extensión) y lo envía a la carga que corresponde.
 | Excel con COD. PROCEDIMIENTO y VALOR TOTAL | Facturación del HIS |
 | Excel con Placa, Mes y Mantenimiento ($) | Informe mensual de mantenimiento y combustible |
 | Excel del formato RYC-FO-015 (v001, v002 o v003) | Referencia y contrarreferencia |
+| Excel con hojas ESPECIALIDAD, DESTINO, EPS, PLACAS… (conteos por hospital y mes) | Consolidado de referencia |
 | Excel o CSV con placa, fecha y valor | Consumos |
 | Excel con hoja de TRASLADOS (ORIGEN, DESTINO, km) | Manual tarifario (Anexo 3) |
 | Excel con VR. PESOS MES o TABLA DE VALOR TH | Costos de las ambulancias (centro de costos) |
@@ -30,14 +31,16 @@ from openpyxl import Workbook, load_workbook
 
 from ..importacion import normalizar
 from ..importacion.referencia import _encontrar_encabezado
+from ..importacion.referencia_consolidado import es_consolidado
 from ..importacion.rips import es_intercambio
 
-RIPS, FACTURACION, COSTOS_MENSUALES, REFERENCIA, CONSUMOS, TARIFAS, CECO = (
-    "RIPS", "FACTURACION", "COSTOS_MENSUALES", "REFERENCIA", "CONSUMOS", "TARIFAS", "CECO")
+RIPS, FACTURACION, COSTOS_MENSUALES, REFERENCIA, CONSUMOS, TARIFAS, CECO, REF_CONSOLIDADO = (
+    "RIPS", "FACTURACION", "COSTOS_MENSUALES", "REFERENCIA", "CONSUMOS", "TARIFAS", "CECO", "REF_CONSOLIDADO")
 NOMBRES = {
     RIPS: "RIPS (traslados y APH)", FACTURACION: "Facturación del HIS", COSTOS_MENSUALES: "Mantenimiento y combustible mensual",
     REFERENCIA: "Referencia y contrarreferencia (RYC-FO-015)", CONSUMOS: "Consumos por ambulancia",
     TARIFAS: "Manual tarifario (Anexo 3)", CECO: "Costos de las ambulancias (centro de costos)",
+    REF_CONSOLIDADO: "Consolidado de referencia (conteos por hospital y mes)",
 }
 NO_PROCESABLES = {
     ".xml": "Factura electrónica XML: los traslados se toman del RIPS JSON que la acompaña",
@@ -70,7 +73,7 @@ class Resultado:
             return None
         if self.tipo == RIPS:
             return reverse("flota:rips_detalle", args=[self.lote.pk])
-        return reverse({FACTURACION: "flota:facturacion_ambito", COSTOS_MENSUALES: "flota:costos_reales", REFERENCIA: "flota:referencia",
+        return reverse({FACTURACION: "flota:facturacion_ambito", COSTOS_MENSUALES: "flota:costos_reales", REFERENCIA: "flota:referencia", REF_CONSOLIDADO: "flota:referencia_consolidado",
                         CONSUMOS: "flota:consumos", TARIFAS: "flota:rentabilidad_rutas", CECO: "flota:parametros"}[self.tipo])
 
 
@@ -108,6 +111,8 @@ def _tipo_excel(contenido: bytes) -> tuple[str | None, str]:
         return None, f"No se pudo abrir como Excel: {e}"
     if _encontrar_encabezado_seguro(wb):
         return REFERENCIA, ""
+    if es_consolidado(wb):
+        return REF_CONSOLIDADO, ""
     for ws in wb.worksheets:
         titulo = normalizar(ws.title)
         textos = set()
@@ -214,6 +219,7 @@ def cargar_archivos(archivos: list[tuple[str, bytes]], usuario=None, mes: dt.dat
                     vigencia: int | None = None) -> list[Resultado]:
     from . import importar
     from .referencia import importar_referencia
+    from .referencia_consolidado import importar_consolidado
 
     piezas: list[tuple[str, str | None, bytes, str]] = []
     total = [0]
@@ -244,6 +250,8 @@ def cargar_archivos(archivos: list[tuple[str, bytes]], usuario=None, mes: dt.dat
                 lote = importar.importar_costos_mensuales(buf, usuario, nombre)
             elif tipo == REFERENCIA:
                 lote = importar_referencia(buf, usuario, nombre, sede)
+            elif tipo == REF_CONSOLIDADO:
+                lote = importar_consolidado(buf, usuario, nombre)
             elif tipo == CONSUMOS:
                 if not nombre.lower().endswith((".xlsx", ".xlsm", ".csv")):
                     nombre = f"{nombre}.csv"

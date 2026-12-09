@@ -1,0 +1,7173 @@
+{
+"fuente": "Referencia: consolidado III trimestre y octubre de 2026 (III_TRIMESTRE.xlsx)",
+"conteos": [
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 190
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 34
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "SARARE",
+"cantidad": 96
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "HSVA",
+"cantidad": 65
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "Otro",
+"cantidad": 64
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 67
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 13
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 12
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 7
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 6
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "PARTICULAR",
+"reportado": "PARTICULAR",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA.",
+"cantidad": 42
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOBSTETRICIA.",
+"cantidad": 18
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA.",
+"cantidad": 18
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROCIRUGÍA",
+"reportado": "NEUROCIRUGIA.",
+"cantidad": 12
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA.",
+"cantidad": 9
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL.",
+"cantidad": 8
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTRA",
+"reportado": "Otra",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA.",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "ODS688",
+"reportado": "ODS 688",
+"cantidad": 57
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OYX015",
+"reportado": "OYX 015",
+"cantidad": 40
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OKZ362",
+"reportado": "OKZ 362",
+"cantidad": 13
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "OTRA",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "KSM545",
+"reportado": "KSM545",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 105
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 28
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "HSVA",
+"cantidad": 47
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "SARARE",
+"cantidad": 45
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "Otro",
+"cantidad": 41
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 59
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 17
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 9
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 7
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 4
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 4
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "PARTICULAR",
+"reportado": "PARTICULAR",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA.",
+"cantidad": 40
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOBSTETRICIA.",
+"cantidad": 20
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA.",
+"cantidad": 20
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL.",
+"cantidad": 10
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA.",
+"cantidad": 10
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROCIRUGÍA",
+"reportado": "NEUROCIRUGIA.",
+"cantidad": 2
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTEROLOGIA.",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA.",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTRA",
+"reportado": "Otra",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "ODS688",
+"reportado": "ODS 688",
+"cantidad": 45
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OYX015",
+"reportado": "OYX 015",
+"cantidad": 42
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OKZ362",
+"reportado": "OKZ 362",
+"cantidad": 17
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "KSM545",
+"reportado": "KSM545",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 72
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 26
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "SARARE",
+"cantidad": 57
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "HSVA",
+"cantidad": 41
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "Otro",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 59
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 13
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 10
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 8
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 2
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "PARTICULAR",
+"reportado": "PARTICULAR",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOBSTETRICIA.",
+"cantidad": 23
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA.",
+"cantidad": 20
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA.",
+"cantidad": 19
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA.",
+"cantidad": 17
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL.",
+"cantidad": 16
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 2
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROCIRUGÍA",
+"reportado": "NEUROCIRUGIA.",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTRA",
+"reportado": "Otra",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA.",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OYX015",
+"reportado": "OYX 015",
+"cantidad": 51
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "ODS688",
+"reportado": "ODS 688",
+"cantidad": 46
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "OTRA",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "KSM545",
+"reportado": "KSM545",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OKZ362",
+"reportado": "OKZ 362",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 71
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 39
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "SARARE",
+"cantidad": 77
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "HSVA",
+"cantidad": 29
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "Otro",
+"cantidad": 4
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 70
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 18
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 10
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 7
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "PARTICULAR",
+"reportado": "PARTICULAR",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 1
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA.",
+"cantidad": 36
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOBSTETRICIA.",
+"cantidad": 20
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA.",
+"cantidad": 18
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL.",
+"cantidad": 13
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA.",
+"cantidad": 9
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 7
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA.",
+"cantidad": 4
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTRA",
+"reportado": "Otra",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTEROLOGIA.",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROCIRUGÍA",
+"reportado": "NEUROCIRUGIA.",
+"cantidad": 0
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 147
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "FORMATO RYC-FO-015",
+"reportado": "Formato RYC-FO-015",
+"cantidad": 110
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OKZ362",
+"reportado": "OKZ 362",
+"cantidad": 55
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "KSM545",
+"reportado": "KSM545",
+"cantidad": 37
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "ODS688",
+"reportado": "ODS 688",
+"cantidad": 15
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OYX015",
+"reportado": "OYX 015",
+"cantidad": 3
+},
+{
+"sede": "arauquita",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 13
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 13
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 6
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTREOROLOGO",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEURLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTAMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "SIN INFORMACIÓN",
+"reportado": "SIN INF",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "KSM545",
+"reportado": "KSM 545",
+"cantidad": 5
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OEU828",
+"reportado": "OEU-828",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OYX018",
+"reportado": "OYX-018",
+"cantidad": 3
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OEU845",
+"reportado": "OEU-845",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 15
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 7
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 22
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 15
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 3
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 5
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 5
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 5
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 3
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEURLOGIA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTREOROLOGO",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTAMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "SIN INFORMACIÓN",
+"reportado": "SIN INF",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OEU845",
+"reportado": "OEU-845",
+"cantidad": 9
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "KSM545",
+"reportado": "KSM 545",
+"cantidad": 8
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OEU828",
+"reportado": "OEU-828",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OYX018",
+"reportado": "OYX-018",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 8
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 7
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 15
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 7
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 5
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 5
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 5
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTREOROLOGO",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEURLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTAMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "SIN INFORMACIÓN",
+"reportado": "SIN INF",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OEU845",
+"reportado": "OEU-845",
+"cantidad": 5
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OEU828",
+"reportado": "OEU-828",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "KSM545",
+"reportado": "KSM 545",
+"cantidad": 3
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OYX018",
+"reportado": "OYX-018",
+"cantidad": 3
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 11
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 13
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 8
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 3
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 3
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEURLOGIA",
+"cantidad": 1
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTREOROLOGO",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTAMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "SIN INFORMACIÓN",
+"reportado": "SIN INF",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 29
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OEU845",
+"reportado": "OEU-845",
+"cantidad": 7
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "KSM545",
+"reportado": "KSM 545",
+"cantidad": 4
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OYX018",
+"reportado": "OYX-018",
+"cantidad": 2
+},
+{
+"sede": "cravo-norte",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OEU828",
+"reportado": "OEU-828",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 67
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 41
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 101
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 7
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 90
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 30
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 12
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 7
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "APH",
+"reportado": "APH",
+"cantidad": 39
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA + MEDICINA INTERNA Y CIRUGIA GENERAL",
+"cantidad": 33
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA + ORTOPEDIA Y TRAUMATOLOGIA",
+"cantidad": 21
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 20
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 12
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA + GINECOLOGIA Y ODSTETRICA",
+"cantidad": 9
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTALMOLOGIA",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA MAXILOFACIAL",
+"reportado": "MAXILOFACIAL",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEUROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTRA",
+"reportado": "otra",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINOLARINGOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "URGENCIAS",
+"reportado": "URGENCIAS",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OJZ193",
+"reportado": "OJZ-193",
+"cantidad": 71
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OKZ364",
+"reportado": "OKZ 364",
+"cantidad": 41
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OYX016",
+"reportado": "OYX-016",
+"cantidad": 31
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "KSM551",
+"reportado": "KSM 551",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OLM788",
+"reportado": "OLM 788",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 71
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 42
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 102
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 11
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 92
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 18
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 15
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 5
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 5
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 3
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA + MEDICINA INTERNA Y CIRUGIA GENERAL",
+"cantidad": 38
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "APH",
+"reportado": "APH",
+"cantidad": 27
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA + ORTOPEDIA Y TRAUMATOLOGIA",
+"cantidad": 24
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 17
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA + GINECOLOGIA Y ODSTETRICA",
+"cantidad": 16
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 8
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "URGENCIAS",
+"reportado": "URGENCIAS",
+"cantidad": 7
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINOLARINGOLOGIA",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA MAXILOFACIAL",
+"reportado": "MAXILOFACIAL",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEUROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTALMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTRA",
+"reportado": "otra",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OJZ193",
+"reportado": "OJZ-193",
+"cantidad": 75
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OYX016",
+"reportado": "OYX-016",
+"cantidad": 37
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OKZ364",
+"reportado": "OKZ 364",
+"cantidad": 28
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "KSM551",
+"reportado": "KSM 551",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OLM788",
+"reportado": "OLM 788",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 51
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 27
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 68
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 10
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 60
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 17
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 14
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA + MEDICINA INTERNA Y CIRUGIA GENERAL",
+"cantidad": 22
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA + ORTOPEDIA Y TRAUMATOLOGIA",
+"cantidad": 17
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "APH",
+"reportado": "APH",
+"cantidad": 16
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 14
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA + GINECOLOGIA Y ODSTETRICA",
+"cantidad": 12
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 9
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 3
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA MAXILOFACIAL",
+"reportado": "MAXILOFACIAL",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTALMOLOGIA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEUROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINOLARINGOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTRA",
+"reportado": "otra",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "URGENCIAS",
+"reportado": "URGENCIAS",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OJZ193",
+"reportado": "OJZ-193",
+"cantidad": 49
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OYX016",
+"reportado": "OYX-016",
+"cantidad": 38
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OLM788",
+"reportado": "OLM 788",
+"cantidad": 7
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "OTRA",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "KSM551",
+"reportado": "KSM 551",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OKZ364",
+"reportado": "OKZ 364",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 85
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 43
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 102
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 18
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 8
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 97
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 14
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 10
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 5
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 33
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 27
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "APH",
+"reportado": "APH",
+"cantidad": 18
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA + ORTOPEDIA Y TRAUMATOLOGIA",
+"cantidad": 18
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 14
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 10
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 3
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTALMOLOGIA",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 2
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTRA",
+"reportado": "otra",
+"cantidad": 1
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA MAXILOFACIAL",
+"reportado": "MAXILOFACIAL",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEUROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINOLARINGOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "URGENCIAS",
+"reportado": "URGENCIAS",
+"cantidad": 0
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "FORMATO RYC-FO-015",
+"reportado": "Formato RYC-FO-015",
+"cantidad": 128
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 113
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "KSM551",
+"reportado": "KSM 551",
+"cantidad": 46
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OKZ364",
+"reportado": "OKZ 364",
+"cantidad": 46
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OJZ193",
+"reportado": "OJZ-193",
+"cantidad": 20
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "OTRA",
+"cantidad": 9
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OLM788",
+"reportado": "OLM 788",
+"cantidad": 7
+},
+{
+"sede": "fortul",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OYX016",
+"reportado": "OYX-016",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 31
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 10
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 28
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 10
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 24
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 6
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 5
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 4
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 15
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA Y TRAUMATOLOGIA",
+"cantidad": 7
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 7
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 3
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA Y OBSETETRICIA",
+"cantidad": 3
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICO GENERAL + MEDICINA GENERAL",
+"cantidad": 2
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA MAXILOFACIAL",
+"reportado": "CIRUGIA MAXILOFACIAL",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROCIRUGÍA",
+"reportado": "NEUROCIRUGIA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OEU843",
+"reportado": "OEU 843",
+"cantidad": 34
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OLM778",
+"reportado": "OLM 778",
+"cantidad": 7
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "APOYO + OTRO",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 33
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 9
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 20
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 13
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 25
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 5
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 5
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 4
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 3
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 16
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA Y TRAUMATOLOGIA",
+"cantidad": 9
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 6
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 3
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA Y OBSETETRICIA",
+"cantidad": 3
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICO GENERAL + MEDICINA GENERAL",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "TRAUMATISMO CRANEOENCEFALICO",
+"reportado": "TRAUMATISMO CRANEOENCEFALICO",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA MAXILOFACIAL",
+"reportado": "CIRUGIA MAXILOFACIAL",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROCIRUGÍA",
+"reportado": "NEUROCIRUGIA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OLM778",
+"reportado": "OLM 778",
+"cantidad": 20
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OEU843",
+"reportado": "OEU 843",
+"cantidad": 13
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "APOYO + OTRO",
+"cantidad": 9
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 23
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 11
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 29
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 12
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 5
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 4
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 3
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 20
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA Y OBSETETRICIA",
+"cantidad": 12
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA Y TRAUMATOLOGIA",
+"cantidad": 8
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 5
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 5
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA MAXILOFACIAL",
+"reportado": "CIRUGIA MAXILOFACIAL",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROCIRUGÍA",
+"reportado": "NEUROCIRUGIA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICO GENERAL + MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "TRAUMATISMO CRANEOENCEFALICO",
+"reportado": "TRAUMATISMO CRANEOENCEFALICO",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "SISTEMAS DE INFORMACIÓN",
+"reportado": "Sistemas INF",
+"cantidad": 59
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 45
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "FORMATO RYC-FO-015",
+"reportado": "Formato RYC-FO-015",
+"cantidad": 42
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OLM778",
+"reportado": "OLM 778",
+"cantidad": 28
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OEU843",
+"reportado": "OEU 843",
+"cantidad": 25
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "APOYO + OTRO",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 35
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 14
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 33
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 15
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 11
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 5
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 3
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 18
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA Y TRAUMATOLOGIA",
+"cantidad": 13
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 8
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA Y OBSETETRICIA",
+"cantidad": 6
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 4
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROCIRUGÍA",
+"reportado": "NEUROCIRUGIA",
+"cantidad": 3
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA MAXILOFACIAL",
+"reportado": "CIRUGIA MAXILOFACIAL",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICO GENERAL + MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "TRAUMATISMO CRANEOENCEFALICO",
+"reportado": "TRAUMATISMO CRANEOENCEFALICO",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 53
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OEU843",
+"reportado": "OEU 843",
+"cantidad": 33
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OLM778",
+"reportado": "OLM 778",
+"cantidad": 16
+},
+{
+"sede": "la-esmeralda",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "APOYO + OTRO",
+"cantidad": 0
+},
+{
+"sede": "panama",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 53
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 26
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 24
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 47
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 3
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "Otro",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 22
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 11
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 9
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 6
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 4
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 1
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "Medicina interna",
+"cantidad": 23
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "Pediatria",
+"cantidad": 11
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA + GINECO OBSTETICIA",
+"cantidad": 9
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "Ortopedia",
+"cantidad": 6
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 3
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "psiquitria",
+"cantidad": 1
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "Medico general",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 53
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "FUENTE",
+"categoria": "FORMATO RYC-FO-015",
+"reportado": "Formato RYC-FO-015",
+"cantidad": 53
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "FUENTE",
+"categoria": "SISTEMAS DE INFORMACIÓN",
+"reportado": "Sistemas INF",
+"cantidad": 50
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OKZ367",
+"reportado": "OKZ367",
+"cantidad": 41
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OLM774",
+"reportado": "OLM774",
+"cantidad": 10
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "otra",
+"cantidad": 2
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 32
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 14
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 44
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "Otro",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 27
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 9
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 5
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 4
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "Medicina interna",
+"cantidad": 20
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA + GINECO OBSTETICIA",
+"cantidad": 10
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "Pediatria",
+"cantidad": 7
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "Ortopedia",
+"cantidad": 4
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 3
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 1
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "Medico general",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "psiquitria",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 45
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "FUENTE",
+"categoria": "FORMATO RYC-FO-015",
+"reportado": "Formato RYC-FO-015",
+"cantidad": 45
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "FUENTE",
+"categoria": "SISTEMAS DE INFORMACIÓN",
+"reportado": "Sistemas INF",
+"cantidad": 42
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OKZ367",
+"reportado": "OKZ367",
+"cantidad": 24
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OLM774",
+"reportado": "OLM774",
+"cantidad": 21
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "otra",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 16
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 10
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 26
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "Otro",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 18
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 4
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 3
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 1
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "Medicina interna",
+"cantidad": 12
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "Ortopedia",
+"cantidad": 7
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "Pediatria",
+"cantidad": 4
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA + GINECO OBSTETICIA",
+"cantidad": 2
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 1
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "Medico general",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "psiquitria",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "SISTEMAS DE INFORMACIÓN",
+"reportado": "Sistemas INF",
+"cantidad": 30
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 26
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "FORMATO RYC-FO-015",
+"reportado": "Formato RYC-FO-015",
+"cantidad": 26
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OKZ367",
+"reportado": "OKZ367",
+"cantidad": 18
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OLM774",
+"reportado": "OLM774",
+"cantidad": 6
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "otra",
+"cantidad": 2
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 18
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 10
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 26
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 2
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "Otro",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 13
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 7
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 5
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 2
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 1
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "Medicina interna",
+"cantidad": 10
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "Ortopedia",
+"cantidad": 6
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 4
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "Neurologia",
+"cantidad": 3
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA + GINECO OBSTETICIA",
+"cantidad": 2
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "Pediatria",
+"cantidad": 2
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "APH",
+"reportado": "APH",
+"cantidad": 1
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "Medico general",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "psiquitria",
+"cantidad": 0
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 28
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OKZ367",
+"reportado": "OKZ367",
+"cantidad": 22
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OLM774",
+"reportado": "OLM774",
+"cantidad": 6
+},
+{
+"sede": "pto-jordan",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "otra",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 15
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 15
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 10
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 2
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 7
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 4
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 3
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEUROLOGIA",
+"cantidad": 3
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINOLARINGOLOGIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTEROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTALMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OYX013",
+"reportado": "OYX 013",
+"cantidad": 11
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OLM779",
+"reportado": "OLM779",
+"cantidad": 10
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 26
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 8
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 24
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 10
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 22
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 9
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 8
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 4
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 3
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 2
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTEROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEUROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTALMOLOGIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINOLARINGOLOGIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OYX013",
+"reportado": "OYX 013",
+"cantidad": 20
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OLM779",
+"reportado": "OLM779",
+"cantidad": 14
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 27
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 27
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 16
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 11
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 3
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 12
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 5
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 5
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 2
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 2
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEUROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTEROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTALMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINOLARINGOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OYX013",
+"reportado": "OYX 013",
+"cantidad": 18
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OLM779",
+"reportado": "OLM779",
+"cantidad": 16
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 18
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 11
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 24
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 5
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 19
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 5
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 2
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 2
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 9
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 6
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 4
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 2
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 1
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTEROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA GENERAL",
+"reportado": "MEDICINA GENERAL",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEUROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTALMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINOLARINGOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 0
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 63
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "FORMATO RYC-FO-015",
+"reportado": "Formato RYC-FO-015",
+"cantidad": 29
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OLM779",
+"reportado": "OLM779",
+"cantidad": 16
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OYX013",
+"reportado": "OYX 013",
+"cantidad": 10
+},
+{
+"sede": "pto-rondon",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "KSM550",
+"reportado": "KSM-550",
+"cantidad": 3
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 86
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 50
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 121
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 15
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 86
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 25
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 9
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 6
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 4
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 4
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 37
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 35
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 18
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 14
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 13
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEURLOGIA",
+"cantidad": 7
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 4
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "SIN INFORMACIÓN",
+"reportado": "SIN INF",
+"cantidad": 4
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 2
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTREOROLOGO",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTAMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OEU846",
+"reportado": "OEU846",
+"cantidad": 58
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OKZ365",
+"reportado": "OKZ365",
+"cantidad": 32
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OYX014",
+"reportado": "OYX014",
+"cantidad": 22
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "LXS630",
+"reportado": "LXS630",
+"cantidad": 20
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "apoyos",
+"cantidad": 4
+},
+{
+"sede": "tame",
+"mes": "2026-07",
+"dimension": "PLACA",
+"categoria": "KSM552",
+"reportado": "KSM552",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 111
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 45
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 134
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 22
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 80
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 27
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 15
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 13
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 4
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 2
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 45
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 30
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 23
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 17
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 17
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 5
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 3
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 2
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTREOROLOGO",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTAMOLOGIA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEURLOGIA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "ESPECIALIDAD",
+"categoria": "SIN INFORMACIÓN",
+"reportado": "SIN INF",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OKZ365",
+"reportado": "OKZ365",
+"cantidad": 45
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OEU846",
+"reportado": "OEU846",
+"cantidad": 39
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "LXS630",
+"reportado": "LXS630",
+"cantidad": 30
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OYX014",
+"reportado": "OYX014",
+"cantidad": 30
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "KSM552",
+"reportado": "KSM552",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-08",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "apoyos",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 82
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 40
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 101
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 21
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 76
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 19
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 9
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 9
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 5
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 2
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 36
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 29
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 21
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 16
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 9
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 5
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTREOROLOGO",
+"cantidad": 2
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEURLOGIA",
+"cantidad": 2
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 2
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTAMOLOGIA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "ESPECIALIDAD",
+"categoria": "SIN INFORMACIÓN",
+"reportado": "SIN INF",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "SISTEMAS DE INFORMACIÓN",
+"reportado": "Sistemas INF",
+"cantidad": 191
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 163
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "FUENTE",
+"categoria": "FORMATO RYC-FO-015",
+"reportado": "Formato RYC-FO-015",
+"cantidad": 122
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OEU846",
+"reportado": "OEU846",
+"cantidad": 40
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "LXS630",
+"reportado": "LXS630",
+"cantidad": 33
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OKZ365",
+"reportado": "OKZ365",
+"cantidad": 28
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OYX014",
+"reportado": "OYX014",
+"cantidad": 17
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "apoyos",
+"cantidad": 4
+},
+{
+"sede": "tame",
+"mes": "2026-09",
+"dimension": "PLACA",
+"categoria": "KSM552",
+"reportado": "KSM552",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "BÁSICO",
+"reportado": "Basico",
+"cantidad": 99
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ACOMPANAMIENTO",
+"categoria": "CON MÉDICO",
+"reportado": "Medico",
+"cantidad": 53
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL DEL SARARE (SARAVENA)",
+"reportado": "Sarare",
+"cantidad": 133
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "HOSPITAL SAN VICENTE DE ARAUCA (ARAUCA)",
+"reportado": "San Vicente",
+"cantidad": 19
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "DESTINO",
+"categoria": "OTRA IPS",
+"reportado": "otro",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "NUEVA EPS",
+"reportado": "Nueva eps",
+"cantidad": 91
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SANITAS",
+"reportado": "Sanitas",
+"cantidad": 27
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "SOAT",
+"reportado": "SOAT",
+"cantidad": 16
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "COOSALUD",
+"reportado": "COOSALUD",
+"cantidad": 13
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "OTRA",
+"reportado": "OTRA",
+"cantidad": 2
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "CAPRESOCA",
+"reportado": "CAPRESOCA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "POLICÍA NACIONAL",
+"reportado": "POLICIA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "UAESA",
+"reportado": "UAESA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "ADRES",
+"reportado": "ADRES",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "EPS",
+"categoria": "FOMAG (FIDUPREVISORA)",
+"reportado": "FIDUPREVISORA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "MEDICINA INTERNA",
+"reportado": "MEDICINA INTERNA",
+"cantidad": 36
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GINECOOBSTETRICIA",
+"reportado": "GINECOLOGIA",
+"cantidad": 34
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "ORTOPEDIA Y TRAUMATOLOGÍA",
+"reportado": "ORTOPEDIA",
+"cantidad": 26
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA GENERAL",
+"reportado": "CIRUGIA GENERAL",
+"cantidad": 20
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PEDIATRÍA",
+"reportado": "PEDIATRIA",
+"cantidad": 20
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "PSIQUIATRÍA",
+"reportado": "PSIQUIATRIA",
+"cantidad": 9
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "NEUROLOGÍA",
+"reportado": "NEURLOGIA",
+"cantidad": 4
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OFTALMOLOGÍA",
+"reportado": "OFTAMOLOGIA",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "OTORRINOLARINGOLOGÍA",
+"reportado": "OTORRINO",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "SIN INFORMACIÓN",
+"reportado": "SIN INF",
+"cantidad": 1
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "CIRUGÍA PLÁSTICA",
+"reportado": "CIRUGIA PLASTICA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "GASTROENTEROLOGÍA",
+"reportado": "GASTROENTREOROLOGO",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "ESPECIALIDAD",
+"categoria": "UROLOGÍA",
+"reportado": "UROLOGIA",
+"cantidad": 0
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "FUENTE",
+"categoria": "360",
+"reportado": "360",
+"cantidad": 207
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OEU846",
+"reportado": "OEU846",
+"cantidad": 48
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "KSM552",
+"reportado": "KSM552",
+"cantidad": 40
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OKZ365",
+"reportado": "OKZ365",
+"cantidad": 36
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OYX014",
+"reportado": "OYX014",
+"cantidad": 20
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "LXS630",
+"reportado": "LXS630",
+"cantidad": 7
+},
+{
+"sede": "tame",
+"mes": "2026-10",
+"dimension": "PLACA",
+"categoria": "OTRA / APOYO",
+"reportado": "apoyos",
+"cantidad": 1
+}
+]
+}

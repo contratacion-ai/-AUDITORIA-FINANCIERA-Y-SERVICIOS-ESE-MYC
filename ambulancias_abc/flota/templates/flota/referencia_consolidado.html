@@ -1,0 +1,57 @@
+{% extends "flota/base.html" %}{% load formato %}
+{% block titulo %}Consolidado de referencia{% endblock %}
+{% block contenido %}
+<h1>Consolidado de referencia por hospital y mes
+  <a class="boton" style="float:right" href="?{{ request.GET.urlencode }}&formato=xlsx">Descargar (Excel)</a></h1>
+<div class="botonera no-imprimir">
+  {% if perms.flota.add_traslado %}<a class="boton-grande az" href="{% url 'flota:cargar_referencia_consolidado' %}"><b>Cargar consolidado (trimestre o mes)</b><span>Informe de referencia con especialidad, destino, acompañamiento, EPS, placas y comparativo.</span></a>{% endif %}
+  <a class="boton-grande" href="{% url 'flota:referencia' %}"><b>Tablero del formato RYC-FO-015</b><span>Remisión por remisión: tiempos, cruce con la facturación y traslados sin facturar.</span></a>
+</div>
+<form method="get" class="filtros panel no-imprimir">
+  <label>Desde <input type="month" name="desde" value="{{ desde|date:'Y-m' }}"></label>
+  <label>Hasta <input type="month" name="hasta" value="{{ hasta|date:'Y-m' }}"></label>
+  <label>Hospital <select name="sede"><option value="">Todos</option>{% for s in todas_sedes %}<option value="{{ s.codigo }}" {% if sede == s.codigo %}selected{% endif %}>{{ s.nombre }}</option>{% endfor %}</select></label>
+  <button>Aplicar</button>
+</form>
+
+{% if not hay_datos %}
+<div class="aviso">No hay datos del consolidado en el periodo. Cargue el informe trimestral de referencia.</div>
+{% else %}
+
+<div class="panel"><h2>¿Cuadran las cifras? Total de remisiones por hoja y por fuente</h2>
+  <p class="suave">Para un mismo hospital y mes todas las hojas deberían sumar lo mismo. «Formato cargado» son los registros del RYC-FO-015 cargados en la herramienta. En rojo, diferencias de más del 10 %.</p>
+  <div style="overflow-x:auto"><table>
+  <tr><th>Mes</th><th>Hospital</th>{% for d in orden_dim %}<th class="n">{{ d }}</th>{% endfor %}{% for f in orden_fuentes %}<th class="n">{{ f|title }}</th>{% endfor %}<th class="n">Formato cargado</th><th class="n">Diferencia</th></tr>
+  {% for c in coherencia %}<tr><td>{{ c.mes|date:"M Y" }}</td><td>{{ c.sede }}</td>
+    {% for v in c.dims %}<td class="n">{{ v|num|default:"—" }}</td>{% endfor %}
+    {% for v in c.fuentes %}<td class="n suave">{{ v|num|default:"—" }}</td>{% endfor %}
+    <td class="n">{{ c.cargadas|num|default:"—" }}</td>
+    <td class="n {% if c.dif_pct and c.dif_pct > 10 %}neg{% endif %}">{% if c.diferencia %}{{ c.diferencia|num }} ({{ c.dif_pct|num:0 }} %){% else %}0{% endif %}</td></tr>{% endfor %}
+  </table></div></div>
+
+<div class="panel"><h2>Uso de las ambulancias (remisiones por placa)</h2>
+  <p class="suave">Remisiones que reporta referencia por ambulancia. Una sede con pocas remisiones por ambulancia al mes tiene flota de sobra frente a su demanda: su costo fijo (tripulación y mantenimiento) se reparte en pocos traslados.</p>
+  <table><tr><th>Hospital</th><th class="n">Remisiones / mes</th><th class="n">Ambulancias con remisiones</th><th class="n">Ambulancias en costeo</th><th class="n">Remisiones por ambulancia al mes</th></tr>
+  {% for u in uso_sede %}<tr><td>{{ u.sede }}</td><td class="n">{{ u.remisiones_mes|num:1 }}</td><td class="n">{{ u.ambulancias_usadas }}</td><td class="n">{{ u.flota }}</td>
+    <td class="n {% if u.por_ambulancia_mes and u.por_ambulancia_mes < 10 %}neg{% endif %}"><b>{{ u.por_ambulancia_mes|num:1|default:"—" }}</b></td></tr>{% endfor %}
+  </table>
+  <div style="overflow-x:auto"><table style="margin-top:.8rem">
+  <tr><th>Placa</th><th>Sede de la flota</th><th>Remite desde</th>{% for m in meses %}<th class="n">{{ m|date:"M y" }}</th>{% endfor %}<th class="n">Total</th><th class="n">Promedio mes</th><th class="n">Por día</th></tr>
+  {% for u in uso %}<tr><td>{% if u.ambulancia %}<a href="{% url 'flota:ambulancia' u.placa %}">{{ u.placa }}</a>{% else %}{{ u.placa }}{% endif %}</td><td>{{ u.sede_flota|default:"—" }}</td><td class="suave">{{ u.sedes }}</td>
+    {% for v in u.meses %}<td class="n">{{ v|num|default:"—" }}</td>{% endfor %}<td class="n"><b>{{ u.total|num }}</b></td><td class="n">{{ u.promedio_mes|num:1 }}</td><td class="n">{{ u.por_dia|num:1 }}</td></tr>{% endfor %}
+  </table></div></div>
+
+{% for d in dimensiones %}
+<div class="panel"><h2>Por {{ d.nombre|lower }}</h2>
+  <div style="overflow-x:auto"><table>
+  <tr><th>{{ d.nombre }}</th>{% for m in meses %}<th class="n">{{ m|date:"M y" }}</th>{% endfor %}<th class="n">Total</th><th class="n">%</th><th class="n">Promedio mes</th>
+    {% if d.sedes|length > 1 %}{% for s in d.sedes %}<th class="n suave">{{ s.municipio|truncatechars:14 }}</th>{% endfor %}{% endif %}</tr>
+  {% for f in d.filas %}<tr><td>{{ f.categoria }}</td>{% for v in f.meses %}<td class="n">{{ v|num|default:"—" }}</td>{% endfor %}
+    <td class="n"><b>{{ f.total|num }}</b></td><td class="n">{{ f.pct|num:1 }} %</td><td class="n">{{ f.promedio|num:1 }}</td>
+    {% if d.sedes|length > 1 %}{% for v in f.sedes %}<td class="n suave">{{ v|num|default:"—" }}</td>{% endfor %}{% endif %}</tr>{% endfor %}
+  <tr><th>Total</th>{% for v in d.totales_mes %}<th class="n">{{ v|num }}</th>{% endfor %}<th class="n">{{ d.total|num }}</th><th class="n">100 %</th><th></th>
+    {% if d.sedes|length > 1 %}{% for v in d.totales_sede %}<th class="n">{{ v|num }}</th>{% endfor %}{% endif %}</tr>
+  </table></div></div>
+{% endfor %}
+{% endif %}
+{% endblock %}
