@@ -39,8 +39,26 @@ def _mes(valor, defecto):
         return defecto
 
 
+def _conteo_meses():
+    return {c["mes"]: c["n"] for c in Traslado.objects.values("mes").annotate(n=Count("id"))}
+
+
+def _meses_parciales(desde, hasta, conteo=None):
+    """Meses del rango con menos del 30 % de las líneas del mes de mayor volumen."""
+    conteo = _conteo_meses() if conteo is None else conteo
+    maximo = max(conteo.values(), default=0)
+    return [{"mes": m, "n": n} for m, n in sorted(conteo.items()) if desde <= m <= hasta and n < 0.3 * maximo]
+
+
 def _mes_ref():
-    return Traslado.objects.aggregate(m=Max("mes"))["m"] or dt.date.today().replace(day=1)
+    """Último mes con facturación completa: un mes en curso con pocas líneas (p. ej. 7 traslados
+    cargados el día 10) no se toma por defecto, porque el costo de la flota de todo el mes se
+    cargaría contra casi ningún ingreso e inflaría la capacidad no utilizada."""
+    conteo = _conteo_meses()
+    if not conteo:
+        return dt.date.today().replace(day=1)
+    parciales = {p["mes"] for p in _meses_parciales(min(conteo), max(conteo), conteo)}
+    return max((m for m in conteo if m not in parciales), default=max(conteo))
 
 
 def _rango(request, meses_atras=0):
@@ -559,6 +577,7 @@ def recorridos_sede(request):
         ])
     return render(request, "flota/recorridos_sede.html", {
         "datos": datos, "desde": desde, "hasta": hasta, "metodo": metodo, "metodos": METODOS, "categoria": categoria,
+        "parciales": _meses_parciales(desde, hasta),
         "categorias": CATEGORIAS_SERVICIO, "sedes": Sede.objects.filter(activa=True), "sede": request.GET.get("sede", ""),
     })
 

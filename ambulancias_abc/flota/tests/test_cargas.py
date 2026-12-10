@@ -1104,3 +1104,30 @@ class ConsolidadoReferenciaTests(BaseDatos):
         r = self.client.post(reverse("flota:cargar_referencia_consolidado"),
                              {"archivo": SimpleUploadedFile("c.xlsx", xlsx_consolidado()), "anio": 2026})
         self.assertEqual(r.status_code, 302)
+
+
+class MesParcialRecorridosTests(BaseDatos):
+    """El mes en curso con pocas líneas no se toma por defecto en recorridos por sede."""
+
+    def _lineas(self, fecha, n):
+        sede = Sede.objects.get(codigo="tame")
+        for i in range(n):
+            Traslado.objects.create(
+                llave_externa=f"T|{fecha}|{i}", origen_registro=Traslado.HIS, sede=sede, fecha_servicio=fecha,
+                codigo_cups="601T01", cantidad=1, valor_facturado=Decimal("100000"), numero_factura=f"F{fecha:%m}{i}",
+            )
+
+    def test_hasta_por_defecto_es_el_ultimo_mes_completo_y_avisa_el_parcial(self):
+        from flota.views_cargas import _mes_ref, _meses_parciales
+
+        self._lineas(dt.date(2026, 10, 5), 20)
+        self._lineas(dt.date(2026, 11, 5), 20)
+        self._lineas(dt.date(2026, 12, 2), 2)
+        self.assertEqual(_mes_ref(), dt.date(2026, 11, 1))
+        self.assertEqual([p["mes"] for p in _meses_parciales(dt.date(2026, 1, 1), dt.date(2026, 12, 1))], [dt.date(2026, 12, 1)])
+        u = User.objects.create_superuser("admin_parcial", "a@a.co", "x")
+        self.client.force_login(u)
+        r = self.client.get(reverse("flota:recorridos_sede"))
+        self.assertEqual(r.context["hasta"], dt.date(2026, 11, 1))
+        r = self.client.get(reverse("flota:recorridos_sede"), {"desde": "2026-01", "hasta": "2026-12"})
+        self.assertContains(r, "facturación parcial")
