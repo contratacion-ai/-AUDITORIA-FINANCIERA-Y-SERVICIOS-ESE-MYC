@@ -192,6 +192,14 @@ class CargaConsolidadoReferenciaForm(forms.Form):
     )
 
 
+class CargaCombustibleForm(forms.Form):
+    archivo = forms.FileField(
+        label="Registro de combustible (.xlsx)",
+        help_text="Formato de registro mensual de combustible, o la exportación del formulario de Google de combustible "
+                  "(una fila por tanqueo). Puede traer uno o varios meses y sedes.",
+    )
+
+
 class CargaReferenciaForm(forms.Form):
     archivo = forms.FileField(
         label="Formato RYC-FO-015 de referencia y contrarreferencia (.xlsx)",

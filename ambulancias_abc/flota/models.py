@@ -499,6 +499,42 @@ class RemisionesConsolidado(models.Model):
         return f"{self.sede} {self.mes:%Y-%m} {self.dimension} {self.categoria}: {self.cantidad}"
 
 
+class TanqueoCombustible(models.Model):
+    """Tanqueo del registro mensual de combustible de una sede (formato de combustible o formulario
+    de Google): ambulancias, vehículos y demás equipos. Lo de ambulancias se resume en un Consumo de
+    combustible por ambulancia y mes; lo demás es gasto de la sede y no entra al costo de la flota."""
+
+    sede = models.ForeignKey(Sede, on_delete=models.PROTECT, related_name="tanqueos")
+    fecha = models.DateField(db_index=True)
+    mes = models.DateField(db_index=True)
+    tipo_equipo = models.CharField(max_length=30)
+    equipo = models.CharField(max_length=120, help_text="Placa o identificación tal como se registró")
+    ambulancia = models.ForeignKey(Ambulancia, null=True, blank=True, on_delete=models.SET_NULL, related_name="tanqueos")
+    combustible = models.CharField(max_length=30, blank=True)
+    galones = models.DecimalField(max_digits=10, decimal_places=3)
+    valor = models.DecimalField(max_digits=14, decimal_places=2)
+    estacion = models.CharField(max_length=120, blank=True)
+    odometro = models.PositiveIntegerField(null=True, blank=True)
+    horometro = models.DecimalField(max_digits=10, decimal_places=1, null=True, blank=True)
+    soporte = models.CharField(max_length=300, blank=True, help_text="Número de factura o comprobante, o enlace")
+    observaciones = models.CharField(max_length=300, blank=True)
+    registrado = models.DateTimeField(null=True, blank=True, help_text="Marca temporal del formulario")
+    lote = models.ForeignKey("LoteImportacion", null=True, blank=True, on_delete=models.SET_NULL, related_name="tanqueos")
+
+    class Meta:
+        ordering = ["sede__nombre", "fecha", "tipo_equipo", "equipo"]
+        indexes = [models.Index(fields=["sede", "mes"])]
+        verbose_name = "tanqueo de combustible"
+        verbose_name_plural = "tanqueos de combustible"
+
+    def __str__(self):
+        return f"{self.sede} {self.fecha} {self.equipo} {self.galones} gal"
+
+    @property
+    def valor_galon(self):
+        return self.valor / self.galones if self.galones else None
+
+
 class Remision(models.Model):
     """Registro del formato RYC-FO-015 de referencia y contrarreferencia.
 

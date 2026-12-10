@@ -267,7 +267,8 @@ CENTRO = Alignment(horizontal="center", vertical="center", wrap_text=True)
 # ---------------------------------------------------------------------------
 
 
-def _encabezado(ws, titulo: str, ultima_col: int, logo: bool):
+def _encabezado(ws, titulo: str, ultima_col: int, logo: bool, codigo: str = None, version: str = None,
+                fecha: str = "noviembre de 2026"):
     """Bloque de logo y NIT, título y bloque de código/versión. En hojas anchas
     (REGISTRO) el título y el código quedan junto al logo, visibles en pantalla."""
     n_logo = 3 if ultima_col >= 8 else 1  # columnas del bloque del logo
@@ -288,7 +289,8 @@ def _encabezado(ws, titulo: str, ultima_col: int, logo: bool):
     for celda, es_titulo in ((f"{ini}1", False), (f"{ini}3", True)):
         ws[celda].alignment = CENTRO
         ws[celda].font = Font(bold=True, size=12 if es_titulo else 11, color="1E7B34" if es_titulo else "000000")
-    for fila, texto in ((1, f"CÓDIGO: {CODIGO}"), (2, f"VERSIÓN: {VERSION}"), (3, "FECHA: noviembre de 2026"), (4, "PÁGINA: 1 DE 1")):
+    for fila, texto in ((1, f"CÓDIGO: {codigo or CODIGO}"), (2, f"VERSIÓN: {version or VERSION}"), (3, f"FECHA: {fecha}"),
+                        (4, "PÁGINA: 1 DE 1")):
         if fin_cod > col_cod:
             ws.merge_cells(start_row=fila, start_column=col_cod, end_row=fila, end_column=fin_cod)
         c = ws.cell(fila, col_cod, texto)

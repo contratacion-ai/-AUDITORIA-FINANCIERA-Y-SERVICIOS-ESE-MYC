@@ -30,17 +30,19 @@ from pathlib import PurePosixPath
 from openpyxl import Workbook, load_workbook
 
 from ..importacion import normalizar
+from ..importacion.combustible import es_registro_combustible
 from ..importacion.referencia import _encontrar_encabezado
 from ..importacion.referencia_consolidado import es_consolidado
 from ..importacion.rips import es_intercambio
 
-RIPS, FACTURACION, COSTOS_MENSUALES, REFERENCIA, CONSUMOS, TARIFAS, CECO, REF_CONSOLIDADO = (
-    "RIPS", "FACTURACION", "COSTOS_MENSUALES", "REFERENCIA", "CONSUMOS", "TARIFAS", "CECO", "REF_CONSOLIDADO")
+RIPS, FACTURACION, COSTOS_MENSUALES, REFERENCIA, CONSUMOS, TARIFAS, CECO, REF_CONSOLIDADO, COMBUSTIBLE = (
+    "RIPS", "FACTURACION", "COSTOS_MENSUALES", "REFERENCIA", "CONSUMOS", "TARIFAS", "CECO", "REF_CONSOLIDADO", "COMBUSTIBLE")
 NOMBRES = {
     RIPS: "RIPS (traslados y APH)", FACTURACION: "Facturación del HIS", COSTOS_MENSUALES: "Mantenimiento y combustible mensual",
     REFERENCIA: "Referencia y contrarreferencia (RYC-FO-015)", CONSUMOS: "Consumos por ambulancia",
     TARIFAS: "Manual tarifario (Anexo 3)", CECO: "Costos de las ambulancias (centro de costos)",
     REF_CONSOLIDADO: "Consolidado de referencia (conteos por hospital y mes)",
+    COMBUSTIBLE: "Registro de combustible (tanqueos de ambulancias y equipos)",
 }
 NO_PROCESABLES = {
     ".xml": "Factura electrónica XML: los traslados se toman del RIPS JSON que la acompaña",
@@ -73,7 +75,7 @@ class Resultado:
             return None
         if self.tipo == RIPS:
             return reverse("flota:rips_detalle", args=[self.lote.pk])
-        return reverse({FACTURACION: "flota:facturacion_ambito", COSTOS_MENSUALES: "flota:costos_reales", REFERENCIA: "flota:referencia", REF_CONSOLIDADO: "flota:referencia_consolidado",
+        return reverse({FACTURACION: "flota:facturacion_ambito", COSTOS_MENSUALES: "flota:costos_reales", REFERENCIA: "flota:referencia", REF_CONSOLIDADO: "flota:referencia_consolidado", COMBUSTIBLE: "flota:combustible",
                         CONSUMOS: "flota:consumos", TARIFAS: "flota:rentabilidad_rutas", CECO: "flota:parametros"}[self.tipo])
 
 
@@ -113,6 +115,8 @@ def _tipo_excel(contenido: bytes) -> tuple[str | None, str]:
         return REFERENCIA, ""
     if es_consolidado(wb):
         return REF_CONSOLIDADO, ""
+    if es_registro_combustible(wb):
+        return COMBUSTIBLE, ""
     for ws in wb.worksheets:
         titulo = normalizar(ws.title)
         textos = set()
@@ -252,6 +256,10 @@ def cargar_archivos(archivos: list[tuple[str, bytes]], usuario=None, mes: dt.dat
                 lote = importar_referencia(buf, usuario, nombre, sede)
             elif tipo == REF_CONSOLIDADO:
                 lote = importar_consolidado(buf, usuario, nombre)
+            elif tipo == COMBUSTIBLE:
+                from .combustible import importar_combustible
+
+                lote = importar_combustible(buf, usuario, nombre)
             elif tipo == CONSUMOS:
                 if not nombre.lower().endswith((".xlsx", ".xlsm", ".csv")):
                     nombre = f"{nombre}.csv"

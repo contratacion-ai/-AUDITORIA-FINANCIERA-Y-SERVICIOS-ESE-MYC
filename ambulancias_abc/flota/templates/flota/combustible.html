@@ -1,0 +1,55 @@
+{% extends "flota/base.html" %}{% load formato %}
+{% block titulo %}Combustible por sede y equipo{% endblock %}
+{% block contenido %}
+<h1>Combustible por sede y equipo · {{ desde|date:"M Y" }}{% if hasta != desde %} – {{ hasta|date:"M Y" }}{% endif %}
+  <a class="boton" style="float:right" href="?{{ request.GET.urlencode }}&formato=xlsx">Descargar (Excel)</a></h1>
+<div class="botonera no-imprimir">
+  {% if perms.flota.add_consumo %}<a class="boton-grande az" href="{% url 'flota:cargar_combustible' %}"><b>Cargar registro de combustible</b><span>Formato mensual o exportación del formulario de Google.</span></a>{% endif %}
+  <a class="boton-grande" href="{% url 'flota:formato_combustible' %}"><b>Descargar el formato</b><span>Registro mensual de combustible v001 para las sedes: listas, validaciones, alertas de precio y resumen del mes.</span></a>
+  <a class="boton-grande" href="{% url 'flota:consumos_tabla' 'combustible' %}"><b>Combustible por ambulancia</b><span>Lo que entra al costo de cada ambulancia, mes a mes.</span></a>
+</div>
+<form method="get" class="filtros panel no-imprimir">
+  <label>Desde <input type="month" name="desde" value="{{ desde|date:'Y-m' }}"></label>
+  <label>Hasta <input type="month" name="hasta" value="{{ hasta|date:'Y-m' }}"></label>
+  <label>Sede <select name="sede"><option value="">Todas</option>{% for s in todas_sedes %}<option value="{{ s.codigo }}" {% if sede == s.codigo %}selected{% endif %}>{{ s.nombre }}</option>{% endfor %}</select></label>
+  <button>Aplicar</button>
+</form>
+
+{% if not hay_datos %}
+<div class="aviso">No hay tanqueos registrados en el periodo. Cargue el registro de combustible del mes.</div>
+{% else %}
+{% with t=datos.total %}
+<div class="kpis">
+  <div class="kpi"><div class="t">Valor del combustible</div><div class="v">{{ t.valor|millones }}</div><div class="s">{{ t.n|num }} tanqueos · {{ t.galones|num:1 }} galones</div></div>
+  <div class="kpi"><div class="t">De otros equipos (no ambulancias)</div><div class="v">{{ datos.otros_valor|millones }}</div><div class="s">{{ datos.pct_otros|pct }} del valor · gasto de la sede, fuera del costo de la flota</div></div>
+</div>
+{% endwith %}
+
+<div class="panel"><h2>¿En qué se gasta el combustible?</h2>
+  <table><tr><th>Tipo de equipo</th><th class="n">Tanqueos</th><th class="n">Galones</th><th class="n">Valor</th><th class="n">Valor por galón</th><th class="n">% del valor</th></tr>
+  {% for r in datos.por_tipo %}<tr><td>{{ r.tipo|title }}</td><td class="n">{{ r.n|num }}</td><td class="n">{{ r.galones|num:1 }}</td><td class="n">{{ r.valor|pesos }}</td><td class="n">{{ r.valor_galon|pesos }}</td><td class="n">{{ r.pct|pct }}</td></tr>{% endfor %}
+  </table></div>
+
+<div class="panel"><h2>Por sede</h2>
+  <table><tr><th>Sede</th><th class="n">Tanqueos</th><th class="n">Galones ambulancias</th><th class="n">Valor ambulancias</th><th class="n">Galones otros equipos</th><th class="n">Valor otros equipos</th><th class="n">Valor total</th></tr>
+  {% for s in datos.por_sede %}<tr><td>{{ s.sede }}</td><td class="n">{{ s.n|num }}</td><td class="n">{{ s.amb_galones|num:1 }}</td><td class="n">{{ s.amb_valor|pesos }}</td><td class="n">{{ s.otros_galones|num:1 }}</td><td class="n">{{ s.otros_valor|pesos }}</td><td class="n"><b>{{ s.valor|pesos }}</b></td></tr>{% endfor %}
+  </table>
+  <table style="margin-top:.8rem"><tr><th>Mes</th><th class="n">Ambulancias</th><th class="n">Otros equipos</th><th class="n">Total</th><th class="n">Galones</th></tr>
+  {% for m in datos.por_mes %}<tr><td>{{ m.mes|date:"M Y" }}</td><td class="n">{{ m.amb_valor|pesos }}</td><td class="n">{{ m.otros_valor|pesos }}</td><td class="n">{{ m.valor|pesos }}</td><td class="n">{{ m.galones|num:1 }}</td></tr>{% endfor %}
+  </table></div>
+
+<div class="panel"><h2>Precio pagado por galón frente al de la herramienta</h2>
+  <p class="suave">Mediana de lo pagado por sede y combustible. La herramienta convierte pesos en galones y estima costos con el precio de los parámetros; una diferencia grande indica que hay que actualizar el precio del contrato.</p>
+  <table><tr><th>Sede</th><th>Combustible</th><th class="n">Tanqueos</th><th class="n">Pagado</th><th class="n">Mínimo</th><th class="n">Máximo</th><th class="n">Herramienta</th><th class="n">Diferencia</th></tr>
+  {% for p in datos.precios %}<tr><td>{{ p.sede }}</td><td>{{ p.combustible }}</td><td class="n">{{ p.n }}</td><td class="n">{{ p.pagado|pesos }}</td><td class="n suave">{{ p.minimo|pesos }}</td><td class="n suave">{{ p.maximo|pesos }}</td><td class="n">{{ p.referencia|pesos }}</td>
+    <td class="n {% if p.diferencia and p.diferencia > 10 or p.diferencia < -10 %}neg{% endif %}">{{ p.diferencia|num:0 }} %</td></tr>{% endfor %}
+  </table></div>
+
+<div class="panel"><h2>Por equipo</h2>
+  <p class="suave">Km por galón: con el odómetro de cada tanqueo (necesita dos o más tanqueos con odómetro).</p>
+  <table><tr><th>Sede</th><th>Tipo</th><th>Equipo</th><th class="n">Tanqueos</th><th class="n">Galones</th><th class="n">Valor</th><th class="n">Km (odómetro)</th><th class="n">Km por galón</th></tr>
+  {% for e in datos.equipos %}<tr><td>{{ e.sede }}</td><td>{{ e.tipo|title }}</td><td>{% if e.tipo == "AMBULANCIA" %}<a href="{% url 'flota:ambulancia' e.equipo %}">{{ e.equipo }}</a>{% else %}{{ e.equipo }}{% endif %}</td>
+    <td class="n">{{ e.n }}</td><td class="n">{{ e.galones|num:1 }}</td><td class="n">{{ e.valor|pesos }}</td><td class="n">{{ e.km|num|default:"—" }}</td><td class="n">{{ e.rendimiento|num:1|default:"—" }}</td></tr>{% endfor %}
+  </table></div>
+{% endif %}
+{% endblock %}

@@ -9,6 +9,7 @@ from .models import (
     HallazgoCalidad,
     LoteImportacion,
     Parametro,
+    TanqueoCombustible,
     PartidaCostoIndirecto,
     PerfilCostoEstudio,
     RegistroAuditoria,
@@ -118,6 +119,13 @@ class RemisionesAcompanamientoAdmin(AuditadoAdmin):
         from .servicios.acompanamiento import recalcular_parametros
 
         recalcular_parametros()
+
+
+@admin.register(TanqueoCombustible)
+class TanqueoCombustibleAdmin(AuditadoAdmin):
+    list_display = ("sede", "fecha", "tipo_equipo", "equipo", "combustible", "galones", "valor", "estacion", "soporte")
+    list_filter = ("tipo_equipo", "combustible", "sede", "mes")
+    search_fields = ("equipo", "soporte", "estacion")
 
 
 @admin.register(RemisionesConsolidado)

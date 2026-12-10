@@ -16,6 +16,7 @@ from abc_engine.calculo import METODO_REAL
 
 from .exportar import FORMATO_NUM, FORMATO_PESOS, respuesta_xlsx
 from .forms import (
+    CargaCombustibleForm,
     CargaConsolidadoReferenciaForm,
     CargaConsumosForm,
     CargaCostosMensualesForm,
@@ -358,6 +359,85 @@ def cargar_referencia_consolidado(request):
                  "o cargar el siguiente trimestre actualiza los meses que trae. El acompañamiento actualiza el % de traslados con "
                  "médico de cada sede que usa el costeo de recorridos.",
         "multipart": True,
+    })
+
+
+@login_required
+def formato_combustible(request):
+    from django.http import HttpResponse
+
+    from .servicios.combustible import formato_xlsx
+
+    r = HttpResponse(formato_xlsx(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    r["Content-Disposition"] = 'attachment; filename="Registro_mensual_combustible_v001.xlsx"'
+    return r
+
+
+@login_required
+@permission_required("flota.add_consumo", raise_exception=True)
+def cargar_combustible(request):
+    from .servicios.combustible import importar_combustible
+
+    form = CargaCombustibleForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        f = form.cleaned_data["archivo"]
+        lote = importar_combustible(f, request.user, f.name)
+        registrar(request.user, lote, "importar", {"tipo": "combustible", "archivo": f.name})
+        messages.success(request, lote.resumen)
+        if lote.hallazgos:
+            messages.warning(request, f"{lote.hallazgos} observaciones (precios, fechas, duplicados): revise Calidad.")
+        meses = lote.detalle.get("meses") or []
+        destino = reverse("flota:combustible")
+        return redirect(f"{destino}?desde={meses[0]}&hasta={meses[-1]}" if meses else destino)
+    return render(request, "flota/cargar.html", {
+        "form": form, "titulo": "Cargar registro de combustible",
+        "ayuda": "Cargue el registro mensual de combustible (formato de la Subgerencia) o la exportación del formulario de "
+                 "Google. Los tanqueos de ambulancias pasan al costo real de cada ambulancia y reemplazan el combustible "
+                 "repartido del informe mensual en ese mes; plantas eléctricas, guadañas, vehículos y demás equipos quedan "
+                 "como gasto de la sede. Volver a cargar un mes de una sede lo reemplaza.",
+        "multipart": True,
+    })
+
+
+@login_required
+def combustible_vista(request):
+    from .models import TanqueoCombustible
+    from .servicios.combustible import tablero_combustible
+
+    ultimo = TanqueoCombustible.objects.aggregate(m=Max("mes"))["m"]
+    primero = TanqueoCombustible.objects.aggregate(m=Min("mes"))["m"]
+    hasta = _mes(request.GET.get("hasta"), ultimo or dt.date.today().replace(day=1))
+    desde = _mes(request.GET.get("desde"), max(primero or hasta, sumar_meses(hasta, -2)))
+    if desde > hasta:
+        desde, hasta = hasta, desde
+    sede = request.GET.get("sede") or None
+    datos = tablero_combustible(desde, hasta, sede)
+    if request.GET.get("formato") == "xlsx":
+        P = FORMATO_PESOS
+        return respuesta_xlsx(f"combustible_{desde:%Y-%m}_{hasta:%Y-%m}", [
+            ("Por sede", ["Sede", "Tanqueos", "Galones ambulancias", "Valor ambulancias", "Galones otros equipos",
+                          "Valor otros equipos", "Valor total"],
+             [[s["sede"], s["n"], s["amb_galones"], s["amb_valor"], s["otros_galones"], s["otros_valor"], s["valor"]]
+              for s in datos["por_sede"]], {2: FORMATO_NUM, 3: P, 4: FORMATO_NUM, 5: P, 6: P}),
+            ("Por tipo de equipo", ["Tipo de equipo", "Tanqueos", "Galones", "Valor", "Valor por galón", "% del valor"],
+             [[t["tipo"], t["n"], t["galones"], t["valor"], t["valor_galon"], t["pct"]] for t in datos["por_tipo"]],
+             {2: FORMATO_NUM, 3: P, 4: P, 5: FORMATO_NUM}),
+            ("Precios", ["Sede", "Combustible", "Tanqueos", "Pagado (mediana)", "Mínimo", "Máximo", "Referencia herramienta", "Diferencia %"],
+             [[p["sede"], p["combustible"], p["n"], p["pagado"], p["minimo"], p["maximo"], p["referencia"], p["diferencia"]]
+              for p in datos["precios"]], {3: P, 4: P, 5: P, 6: P, 7: FORMATO_NUM}),
+            ("Por equipo", ["Sede", "Tipo", "Equipo", "Tanqueos", "Galones", "Valor", "Km (odómetro)", "Km por galón"],
+             [[e["sede"], e["tipo"], e["equipo"], e["n"], e["galones"], e["valor"], e["km"], e["rendimiento"]]
+              for e in datos["equipos"]], {4: FORMATO_NUM, 5: P, 6: FORMATO_NUM, 7: FORMATO_NUM}),
+            ("Tanqueos", ["Sede", "Fecha", "Tipo de equipo", "Equipo", "Combustible", "Galones", "Valor", "Valor por galón",
+                          "Estación", "Odómetro", "Horómetro", "Soporte"],
+             [[t.sede.nombre, t.fecha, t.tipo_equipo, t.ambulancia.placa if t.ambulancia_id else t.equipo, t.combustible,
+               float(t.galones), float(t.valor), float(t.valor_galon or 0), t.estacion, t.odometro,
+               float(t.horometro) if t.horometro is not None else None, t.soporte] for t in datos["tanqueos"]],
+             {5: FORMATO_NUM, 6: P, 7: P}),
+        ])
+    return render(request, "flota/combustible.html", {
+        "datos": datos, "desde": desde, "hasta": hasta, "sede": sede or "", "hay_datos": bool(datos["tanqueos"]),
+        "todas_sedes": Sede.objects.filter(activa=True).order_by("nombre"),
     })
 
 

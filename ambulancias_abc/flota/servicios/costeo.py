@@ -125,10 +125,20 @@ def meses_entre(desde: dt.date, hasta: dt.date) -> list[dt.date]:
     return meses
 
 
+def sin_combustible_reemplazado(qs):
+    """Quita el combustible «repartido» del informe mensual de costos en los meses en que la
+    ambulancia tiene tanqueos del registro de combustible (dato real, con factura y odómetro)."""
+    from django.db.models import Exists, OuterRef
+
+    registro = Consumo.objects.filter(ambulancia=OuterRef("ambulancia"), mes=OuterRef("mes"), tipo=Consumo.COMBUSTIBLE,
+                                      documento_soporte__startswith="Registro combustible")
+    return qs.exclude(Exists(registro), tipo=Consumo.COMBUSTIBLE, documento_soporte__startswith="Informe costos")
+
+
 def consumos_del_mes(mes: dt.date, placa: str | None = None) -> dict[str, dict[str, float]]:
     """placa -> actividad ABC -> valor del mes, aplicando el prorrateo de cada consumo."""
     reales = defaultdict(lambda: defaultdict(float))
-    qs = Consumo.objects.filter(mes__lte=mes, mes__gte=sumar_meses(mes, -35))
+    qs = sin_combustible_reemplazado(Consumo.objects.filter(mes__lte=mes, mes__gte=sumar_meses(mes, -35)))
     if placa:
         qs = qs.filter(ambulancia__placa=placa)
     for c in qs.values("ambulancia__placa", "tipo", "valor", "mes", "meses_prorrateo"):
@@ -539,7 +549,8 @@ def tabla_consumos(clave: str, desde: dt.date, hasta: dt.date, placa=None) -> di
     meses = meses_entre(desde, hasta)
     pars = parametros()
     perfiles = perfiles_vigentes(pars)
-    qs = Consumo.objects.filter(tipo__in=tipos, mes__lte=hasta, mes__gte=sumar_meses(desde, -35)).select_related("ambulancia")
+    qs = sin_combustible_reemplazado(
+        Consumo.objects.filter(tipo__in=tipos, mes__lte=hasta, mes__gte=sumar_meses(desde, -35))).select_related("ambulancia")
     if placa:
         qs = qs.filter(ambulancia__placa=placa)
     matriz = defaultdict(lambda: defaultdict(float))

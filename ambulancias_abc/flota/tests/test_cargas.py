@@ -1131,3 +1131,108 @@ class MesParcialRecorridosTests(BaseDatos):
         self.assertEqual(r.context["hasta"], dt.date(2026, 11, 1))
         r = self.client.get(reverse("flota:recorridos_sede"), {"desde": "2026-01", "hasta": "2026-12"})
         self.assertContains(r, "facturación parcial")
+
+
+def xlsx_formulario_combustible():
+    """Exportación del formulario de Google de combustible de «otros equipos» (forma real)."""
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["Marca temporal", "Fecha del registro", "HOSPITALES Y CENTROS DE SALUD\n", "ESTACION DE SERVICIO COMBUSTIBLE",
+               "EQUIPO O MAQUINA", "CANTIDAD DE GALONES", "COMPROBANTE DE PAGO O FACTURA", "VALOR TOTAL"])
+    ws.append([dt.datetime(2026, 10, 7, 10, 14), dt.datetime(2026, 10, 7), "SAN JUAN DE DIOS PTO RONDON", "ESTACION LA RESERVA",
+               "PLANTA ELECTRICA GASOLINA ESTATICA", 60, "https://drive/1", 756000])
+    ws.append([dt.datetime(2026, 10, 7, 10, 15), dt.datetime(2026, 10, 7), "SAN JUAN DE DIOS PTO RONDON", "ESTACION LA RESERVA",
+               "PLANTA ELECTRICA DESEL", 20, "https://drive/2", 252000])
+    ws.append([dt.datetime(2026, 11, 18, 10, 30), "8/11/0026", "SAN JUAN DE DIOS PTO RONDON", "ESTACION LA RESERVA",
+               "PLANTA ELECTRICA DESEL", 20, "https://drive/3", 252000])
+    ws.append([dt.datetime(2026, 11, 18, 10, 33), "10/11/0026", "SAN JUAN DE DIOS PTO RONDON", "ESTACION LA RESERVA",
+               "PLANTA ELECTRICA GASOLINA ESTATICA", 8, "https://drive/4", 140400])
+    ws.append([dt.datetime(2026, 11, 18, 10, 34), "29/10/0026", "SAN JUAN DE DIOS PTO RONDON", "ESTACION LA RESERVA",
+               "GUADAÑA", 11, "https://drive/5", 193050])
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+class CombustibleTests(BaseDatos):
+    def test_lee_formulario_google_y_corrige_fechas(self):
+        from flota.importacion.combustible import ACPM, CORRIENTE, leer_combustible
+
+        d = leer_combustible(io.BytesIO(xlsx_formulario_combustible()), "otros_combustible.xlsx")
+        regs = d["registros"]
+        self.assertEqual(len(regs), 5)
+        self.assertEqual(regs[2]["fecha"], dt.date(2026, 11, 8))
+        self.assertEqual(regs[4]["fecha"], dt.date(2026, 10, 29))
+        self.assertEqual([r["tipo_equipo"] for r in regs][:2], ["PLANTA ELÉCTRICA", "PLANTA ELÉCTRICA"])
+        self.assertEqual(regs[0]["combustible"], CORRIENTE)
+        self.assertEqual(regs[1]["combustible"], ACPM)
+        self.assertIsNone(regs[4]["combustible"])
+        textos = " ".join(h["descripcion"] for h in d["hallazgos"])
+        self.assertIn("0026", textos)
+        self.assertIn("más de 15 días", textos)
+
+    def test_importa_otros_equipos_fuera_de_la_flota_y_marca_precios(self):
+        from flota.models import HallazgoCalidad, TanqueoCombustible
+        from flota.servicios.carga_universal import COMBUSTIBLE, detectar
+        from flota.servicios.combustible import importar_combustible, tablero_combustible
+
+        contenido = xlsx_formulario_combustible()
+        self.assertEqual(detectar("otros_combustible.xlsx", contenido)[0], COMBUSTIBLE)
+        lote = importar_combustible(io.BytesIO(contenido), None, "otros_combustible.xlsx")
+        self.assertEqual(TanqueoCombustible.objects.count(), 5)
+        self.assertFalse(TanqueoCombustible.objects.exclude(ambulancia=None).exists())
+        self.assertFalse(Consumo.objects.filter(documento_soporte__startswith="Registro combustible").exists())
+        guadana = TanqueoCombustible.objects.get(tipo_equipo="GUADAÑA")
+        self.assertEqual(guadana.combustible, "GASOLINA CORRIENTE")  # inferido
+        desc = " ".join(HallazgoCalidad.objects.filter(lote=lote).values_list("descripcion", flat=True))
+        self.assertIn("precio de ACPM", desc)  # planta «gasolina» pagada a precio de ACPM
+        self.assertIn("la herramienta usa", desc)
+        # recargar no duplica
+        importar_combustible(io.BytesIO(contenido), None, "otros_combustible.xlsx")
+        self.assertEqual(TanqueoCombustible.objects.count(), 5)
+        d = tablero_combustible(dt.date(2026, 10, 1), dt.date(2026, 11, 1))
+        self.assertAlmostEqual(d["total"]["valor"], 756000 + 252000 + 252000 + 140400 + 193050)
+        self.assertEqual(d["pct_otros"], 100)
+
+    def test_formato_ambulancias_pasan_al_costeo_y_reemplazan_el_informe(self):
+        from flota.importacion.combustible import COL, FILA_ENC
+        from flota.servicios.combustible import formato_xlsx, importar_combustible
+        from flota.servicios.costeo import consumos_del_mes
+
+        contenido = formato_xlsx()
+        wb = load_workbook(io.BytesIO(contenido))
+        self.assertEqual(wb.sheetnames[:6], ["REGISTRO", "INSTRUCCIONES", "RESUMEN DEL MES", "RENDIMIENTO AMBULANCIAS",
+                                             "PRECIOS DE REFERENCIA", "CONTROL DE CAMBIOS"])
+        amb = Ambulancia.objects.filter(sede__codigo="tame").first()
+        mes = dt.date(2026, 11, 1)
+        Consumo.objects.create(ambulancia=amb, fecha=mes, tipo=Consumo.COMBUSTIBLE, cantidad=Decimal(50), unidad="gal",
+                               valor=Decimal("1000000"), documento_soporte="Informe costos 2026-11")
+        self.assertAlmostEqual(consumos_del_mes(mes, amb.placa)[amb.placa]["combustible"], 1000000)
+        ws = wb["REGISTRO"]
+        filas = [(dt.date(2026, 11, 3), amb.sede.nombre, "EDS TAME", "AMBULANCIA", amb.placa, "ACPM (DIÉSEL)", 20, 370000, 1000, "FE-1"),
+                 (dt.date(2026, 11, 12), amb.sede.nombre, "EDS TAME", "AMBULANCIA", amb.placa, "ACPM (DIÉSEL)", 25, 462500, 1500, "FE-2"),
+                 (dt.date(2026, 11, 5), amb.sede.nombre, "EDS TAME", "PLANTA ELÉCTRICA", "PLANTA URGENCIAS", "ACPM (DIÉSEL)", 60, 756000, None, "FE-3")]
+        for i, f in enumerate(filas, start=FILA_ENC + 1):
+            for clave, v in zip(("fecha", "sede", "estacion", "tipo_equipo", "equipo", "combustible", "galones", "valor", "odometro", "soporte"), f):
+                ws.cell(i, COL[clave], v)
+        buf = io.BytesIO()
+        wb.save(buf)
+        lote = importar_combustible(io.BytesIO(buf.getvalue()), None, "COMBUSTIBLE_TAME_2026-11.xlsx")
+        self.assertEqual(lote.detalle["ambulancias"], 2)
+        self.assertEqual(lote.detalle["otros_equipos"], 1)
+        # el combustible real del registro reemplaza al repartido del informe; la planta no entra
+        self.assertAlmostEqual(consumos_del_mes(mes, amb.placa)[amb.placa]["combustible"], 370000 + 462500)
+        self.assertEqual(Consumo.objects.filter(ambulancia=amb, documento_soporte__startswith="Registro combustible").count(), 2)
+
+    def test_vistas(self):
+        u = User.objects.create_superuser("admin_comb", "a@a.co", "x")
+        self.client.force_login(u)
+        from flota.servicios.combustible import importar_combustible
+
+        importar_combustible(io.BytesIO(xlsx_formulario_combustible()), u, "otros_combustible.xlsx")
+        for nombre, params in (("flota:combustible", {}), ("flota:combustible", {"formato": "xlsx"}),
+                               ("flota:cargar_combustible", {}), ("flota:formato_combustible", {})):
+            r = self.client.get(reverse(nombre), params)
+            self.assertEqual(r.status_code, 200, nombre)
+        r = self.client.get(reverse("flota:combustible"), {"desde": "2026-10", "hasta": "2026-11"})
+        self.assertContains(r, "Planta Eléctrica")

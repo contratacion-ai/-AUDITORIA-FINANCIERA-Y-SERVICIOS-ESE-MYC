@@ -150,6 +150,31 @@ El consolidado de julio a octubre de 2026 (III_TRIMESTRE.xlsx) ya viene cargado 
 
 Pantalla **Referencia › Consolidado por hospital y mes**: (1) **¿Cuadran las cifras?**: total de remisiones de cada hospital y mes según cada hoja y cada fuente, frente a los registros del formato cargados, con la diferencia; (2) **uso de las ambulancias**: remisiones por ambulancia al mes por sede y por placa; (3) una tabla por especialidad, destino, acompañamiento, EPS y placa, por mes y por hospital. Botón *Descargar (Excel)*.
 
+## 2g. Registro mensual de combustible (ambulancias, vehículos y equipos)
+
+*Combustible por sede y equipo › Descargar el formato* entrega el **Registro mensual de combustible v001** (código por asignar por Calidad). Cada sede registra **todas** sus facturas o vales de combustible, una fila por tanqueo: ambulancias, vehículos administrativos, motos, plantas eléctricas, guadañas, bombas y otros equipos.
+
+| Hoja | Para qué sirve |
+|---|---|
+| REGISTRO | fecha (año de 4 cifras, validada), hospital, estación, tipo de equipo, placa o identificación, combustible, galones, valor total, odómetro (vehículos) u horómetro (plantas), N° de factura y enlace del soporte. *Valor por galón* y *CONTROL* se calculan solos: CONTROL se pone en rojo si faltan datos obligatorios, si falta el odómetro de un vehículo o si el valor por galón difiere más de 10 % del precio de referencia |
+| RESUMEN DEL MES | en qué se gasta el combustible: por tipo de equipo y por hospital, separando ambulancias de otros equipos (escriba el mes AAAAMM en la celda amarilla) |
+| RENDIMIENTO AMBULANCIAS | km por galón de cada ambulancia con el odómetro de sus tanqueos |
+| PRECIOS DE REFERENCIA | precio por galón contra el que se revisa cada tanqueo (sale con el de la herramienta; actualícelo con el del contrato de la sede) |
+| CONTROL DE CAMBIOS | versión y aprobación de Calidad |
+
+Entrega: un archivo por sede y mes (o consolidado de la ESE) a la Subgerencia Administrativa a más tardar el día 5 del mes siguiente, con nombre `COMBUSTIBLE_<HOSPITAL o ESE>_<AAAA-MM>.xlsx`.
+
+*Cargas › Cargar registro de combustible* (o *Cargar cualquier archivo*, que lo reconoce solo) lee el formato y también **la exportación del formulario de Google** que usan hoy las sedes. La carga:
+
+* **Ambulancias**: cada tanqueo pasa como consumo de combustible de la ambulancia, con su odómetro. En ese mes **reemplaza al combustible repartido del informe mensual de costos** (2c), porque es el dato real con factura; no se suman los dos.
+* **Otros equipos** (plantas, guadañas, vehículos administrativos, bombas): quedan como gasto de la sede y **no entran al costo de la flota** ni a los traslados.
+* Revisa: fechas con el año mal escrito (p. ej. `8/11/0026` del formulario, se leen como 2026), registros hechos más de 15 días después de la factura, tanqueos repetidos, combustible no indicado (se toma el de precio parecido en la sede), un equipo de gasolina pagado a precio de ACPM (o al revés) y el precio pagado frente al de la herramienta.
+* Volver a cargar un mes de una sede lo reemplaza (no duplica).
+
+El tablero *Combustible por sede y equipo* muestra en qué se gasta, el precio pagado por galón frente al de la herramienta y el rendimiento de cada equipo, con descarga a Excel.
+
+Si se sigue usando el formulario de Google, conviene ajustarlo así: pregunta de fecha de tipo «Fecha»; preguntas obligatorias de **tipo de equipo** (lista), **placa o identificación**, **tipo de combustible** (lista), **odómetro u horómetro** y **número de factura**; y la de galones como número.
+
 ## 3. Tablas de consumos
 
 Menú **Consumos** (o los botones naranjas de *Cargas del mes*). Una pestaña por tabla:
