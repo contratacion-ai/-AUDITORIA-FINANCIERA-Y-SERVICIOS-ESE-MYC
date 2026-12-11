@@ -33,16 +33,39 @@ def precios_referencia(pars=None) -> dict[str, float]:
             fmt.EXTRA: float(pars["precio_gasolina"])}
 
 
-def formato_xlsx() -> bytes:
+def formato_xlsx(filas: int | None = None) -> bytes:
     sedes = list(Sede.objects.filter(activa=True).order_by("nombre").values_list("nombre", flat=True))
     placas = list(Ambulancia.objects.order_by("placa").values_list("placa", flat=True))
-    return fmt.generar_formato(sedes, placas, precios_referencia())
+    return fmt.generar_formato(sedes, placas, precios_referencia(), filas=filas or fmt.FILAS)
 
 
 def _combustible_por_precio(vpg: float, medianas: dict[str, float]) -> str | None:
     if not medianas:
         return None
     return min(medianas, key=lambda c: abs(vpg / medianas[c] - 1))
+
+
+def _orden_tanqueo(f) -> tuple:
+    """Orden de los tanqueos de un equipo: fecha, hora de registro y odómetro."""
+    return (f["fecha"], f["registrado"] is not None, f["registrado"], f["odometro"] or 0)
+
+
+def rendimiento(tanqueos: list) -> tuple[float | None, float | None, int]:
+    """(km, km por galón, lecturas descartadas) de tanqueos (fecha, registrado, odometro, galones) de un equipo.
+
+    Usa solo los odómetros en secuencia creíble; los galones son los tanqueados después de la
+    primera lectura válida hasta la última (con o sin odómetro), que son los que movieron esos km.
+    """
+    lista = sorted(({"fecha": t[0], "registrado": t[1], "odometro": t[2], "galones": t[3]} for t in tanqueos),
+                   key=_orden_tanqueo)
+    lect = [t["odometro"] for t in lista]
+    validos = fmt.odometros_validos(lect)
+    descartados = sum(1 for v in lect if v) - len(validos)
+    if len(validos) < 2:
+        return None, None, descartados
+    km = lect[validos[-1]] - lect[validos[0]]
+    galones = sum(t["galones"] for t in lista[validos[0] + 1: validos[-1] + 1])
+    return km, (km / galones if km and galones else None), descartados
 
 
 def _sincronizar_consumos(pares: set[tuple[int, dt.date]], lote, usuario):
@@ -147,6 +170,21 @@ def importar_combustible(archivo, usuario=None, nombre="registro_combustible.xls
             f["registrado"] = timezone.make_aware(f["registrado"])
     for texto, n in no_sede.items():
         hallazgos.append(hallazgo(fuente, "registro", "FALTANTE", f"Hospital «{texto}» no reconocido: {n} tanqueos sin cargar", "ALTA"))
+    # odómetros fuera de secuencia (dígito de más o de menos): no sirven para los km por galón
+    por_amb = defaultdict(list)
+    for f in filas:
+        if f["ambulancia"]:
+            por_amb[(f["ambulancia"].placa, f["fecha"].replace(day=1))].append(f)
+    for (placa, _), lista in sorted(por_amb.items()):
+        lista.sort(key=_orden_tanqueo)
+        lect = [f["odometro"] for f in lista]
+        validos = set(fmt.odometros_validos(lect))
+        for i, f in enumerate(lista):
+            if f["odometro"] and i not in validos:
+                hallazgos.append(hallazgo(fuente, f"{f['hoja']}!fila {f['fila']}", "INCONSISTENCIA",
+                                          f"Odómetro de {placa} del {f['fecha']:%d/%m/%Y} ({int(f['odometro']):,}) no sigue la "
+                                          f"secuencia de los demás tanqueos del mes: posible error de digitación. No se usa "
+                                          "para los km por galón.", "MEDIA"))
 
     grupos = {(f["sede"].pk, f["fecha"].replace(day=1)) for f in filas}
     with transaction.atomic():
@@ -225,18 +263,15 @@ def tablero_combustible(desde: dt.date, hasta: dt.date, sede_codigo: str | None 
         e["galones"] += g
         e["valor"] += v
         e["n"] += 1
-        if t.odometro:
-            e["odo"].append((t.fecha, t.odometro, g))
+        e["odo"].append((t.fecha, t.registrado, t.odometro, g))
     for d in por_tipo.values():
         d["pct"] = d["valor"] / total["valor"] * 100 if total["valor"] else None
         d["valor_galon"] = d["valor"] / d["galones"] if d["galones"] else None
     equipos = []
     for (sede, tipo, equipo), e in por_equipo.items():
-        lect = sorted(e.pop("odo"))
-        km = lect[-1][1] - lect[0][1] if len(lect) >= 2 else None
-        gal_despues = sum(g for _, _, g in lect[1:])
+        km, ren, descartados = rendimiento(e.pop("odo"))
         equipos.append({"sede": sede, "tipo": tipo, "equipo": equipo, **e,
-                        "km": km, "rendimiento": km / gal_despues if km and gal_despues else None})
+                        "km": km, "rendimiento": ren, "odo_descartados": descartados})
     equipos.sort(key=lambda x: -x["valor"])
     tabla_precios = [{"sede": s, "combustible": c, "n": len(v), "pagado": median(v), "minimo": min(v), "maximo": max(v),
                       "referencia": ref.get(c), "diferencia": (median(v) / ref[c] - 1) * 100 if ref.get(c) else None}

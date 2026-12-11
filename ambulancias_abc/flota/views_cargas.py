@@ -425,8 +425,8 @@ def combustible_vista(request):
             ("Precios", ["Sede", "Combustible", "Tanqueos", "Pagado (mediana)", "Mínimo", "Máximo", "Referencia herramienta", "Diferencia %"],
              [[p["sede"], p["combustible"], p["n"], p["pagado"], p["minimo"], p["maximo"], p["referencia"], p["diferencia"]]
               for p in datos["precios"]], {3: P, 4: P, 5: P, 6: P, 7: FORMATO_NUM}),
-            ("Por equipo", ["Sede", "Tipo", "Equipo", "Tanqueos", "Galones", "Valor", "Km (odómetro)", "Km por galón"],
-             [[e["sede"], e["tipo"], e["equipo"], e["n"], e["galones"], e["valor"], e["km"], e["rendimiento"]]
+            ("Por equipo", ["Sede", "Tipo", "Equipo", "Tanqueos", "Galones", "Valor", "Km (odómetro)", "Km por galón", "Odómetros descartados"],
+             [[e["sede"], e["tipo"], e["equipo"], e["n"], e["galones"], e["valor"], e["km"], e["rendimiento"], e["odo_descartados"]]
               for e in datos["equipos"]], {4: FORMATO_NUM, 5: P, 6: FORMATO_NUM, 7: FORMATO_NUM}),
             ("Tanqueos", ["Sede", "Fecha", "Tipo de equipo", "Equipo", "Combustible", "Galones", "Valor", "Valor por galón",
                           "Estación", "Odómetro", "Horómetro", "Soporte"],

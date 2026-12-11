@@ -1198,6 +1198,7 @@ class CombustibleTests(BaseDatos):
         from flota.importacion.combustible import COL, FILA_ENC
         from flota.servicios.combustible import formato_xlsx, importar_combustible
         from flota.servicios.costeo import consumos_del_mes
+        from flota.models import HallazgoCalidad
 
         contenido = formato_xlsx()
         wb = load_workbook(io.BytesIO(contenido))
@@ -1215,14 +1216,35 @@ class CombustibleTests(BaseDatos):
         for i, f in enumerate(filas, start=FILA_ENC + 1):
             for clave, v in zip(("fecha", "sede", "estacion", "tipo_equipo", "equipo", "combustible", "galones", "valor", "odometro", "soporte"), f):
                 ws.cell(i, COL[clave], v)
+        # Excel guarda los resultados de las hojas de resumen: no deben leerse como tanqueos
+        for c, v in enumerate((amb.placa, amb.sede.nombre, 2, 45, 832500, 1000, 1500, 20), start=1):
+            wb["RENDIMIENTO AMBULANCIAS"].cell(10, c, v)
         buf = io.BytesIO()
         wb.save(buf)
         lote = importar_combustible(io.BytesIO(buf.getvalue()), None, "COMBUSTIBLE_TAME_2026-11.xlsx")
+        self.assertEqual(lote.detalle["hojas"], ["REGISTRO"])
+        self.assertFalse(HallazgoCalidad.objects.filter(lote=lote, descripcion__contains="omitida").exists())
         self.assertEqual(lote.detalle["ambulancias"], 2)
         self.assertEqual(lote.detalle["otros_equipos"], 1)
         # el combustible real del registro reemplaza al repartido del informe; la planta no entra
         self.assertAlmostEqual(consumos_del_mes(mes, amb.placa)[amb.placa]["combustible"], 370000 + 462500)
         self.assertEqual(Consumo.objects.filter(ambulancia=amb, documento_soporte__startswith="Registro combustible").count(), 2)
+
+    def test_odometros_mal_digitados_se_descartan(self):
+        from flota.importacion.combustible import odometros_validos
+        from flota.servicios.combustible import rendimiento
+
+        # casos reales: dígito de más (2404219), lectura en cero o vieja (10, 84800), dígito de menos (1442)
+        lect = [242081, 242294, 2404219, 242535, 242725]
+        self.assertEqual(odometros_validos(lect), [0, 1, 3, 4])
+        self.assertEqual(odometros_validos([287798, 10, 288169, 84800, None, 288541]), [0, 2, 5])
+        self.assertEqual(odometros_validos([3761, 3923, 72244, 76485, 4265]), [0, 1, 4])
+        self.assertEqual(odometros_validos([None, None]), [])
+        d = dt.date(2026, 11, 1)
+        km, ren, desc = rendimiento([(d, None, 10000, 20), (d + dt.timedelta(1), None, 100000, 10),
+                                     (d + dt.timedelta(2), None, None, 10), (d + dt.timedelta(3), None, 10400, 10)])
+        self.assertEqual((km, desc), (400, 1))
+        self.assertAlmostEqual(ren, 400 / 30)  # galones tanqueados después de la primera lectura, con o sin odómetro
 
     def test_vistas(self):
         u = User.objects.create_superuser("admin_comb", "a@a.co", "x")

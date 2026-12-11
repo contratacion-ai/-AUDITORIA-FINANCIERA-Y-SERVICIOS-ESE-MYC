@@ -46,10 +46,10 @@
   </table></div>
 
 <div class="panel"><h2>Por equipo</h2>
-  <p class="suave">Km por galón: con el odómetro de cada tanqueo (necesita dos o más tanqueos con odómetro).</p>
-  <table><tr><th>Sede</th><th>Tipo</th><th>Equipo</th><th class="n">Tanqueos</th><th class="n">Galones</th><th class="n">Valor</th><th class="n">Km (odómetro)</th><th class="n">Km por galón</th></tr>
+  <p class="suave">Km por galón: con el odómetro de cada tanqueo (necesita dos o más tanqueos con odómetro). Los odómetros que no siguen la secuencia (un dígito de más o de menos) se descartan y se cuentan en «Odómetros descartados»; corríjalos en el registro.</p>
+  <table><tr><th>Sede</th><th>Tipo</th><th>Equipo</th><th class="n">Tanqueos</th><th class="n">Galones</th><th class="n">Valor</th><th class="n">Km (odómetro)</th><th class="n">Km por galón</th><th class="n">Odómetros descartados</th></tr>
   {% for e in datos.equipos %}<tr><td>{{ e.sede }}</td><td>{{ e.tipo|title }}</td><td>{% if e.tipo == "AMBULANCIA" %}<a href="{% url 'flota:ambulancia' e.equipo %}">{{ e.equipo }}</a>{% else %}{{ e.equipo }}{% endif %}</td>
-    <td class="n">{{ e.n }}</td><td class="n">{{ e.galones|num:1 }}</td><td class="n">{{ e.valor|pesos }}</td><td class="n">{{ e.km|num|default:"—" }}</td><td class="n">{{ e.rendimiento|num:1|default:"—" }}</td></tr>{% endfor %}
+    <td class="n">{{ e.n }}</td><td class="n">{{ e.galones|num:1 }}</td><td class="n">{{ e.valor|pesos }}</td><td class="n">{{ e.km|num|default:"—" }}</td><td class="n">{{ e.rendimiento|num:1|default:"—" }}</td><td class="n {% if e.odo_descartados %}neg{% endif %}">{{ e.odo_descartados|default:"" }}</td></tr>{% endfor %}
   </table></div>
 {% endif %}
 {% endblock %}

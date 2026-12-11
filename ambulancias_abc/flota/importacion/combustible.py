@@ -33,7 +33,7 @@ from .referencia import (AMARILLO, BORDE, CENTRO, GRIS, ROJO_CLARO, _encabezado,
 
 CODIGO, VERSION = "POR ASIGNAR (Calidad)", "001"
 TITULO = "REGISTRO MENSUAL DE CONSUMO DE COMBUSTIBLE – AMBULANCIAS, VEHÍCULOS Y EQUIPOS"
-FILAS = 400
+FILAS = 1000  # filas preparadas: alcanza para el consolidado mensual de la ESE (~450 tanqueos)
 FILA_ENC = 7
 
 AMBULANCIA = "AMBULANCIA"
@@ -187,14 +187,52 @@ def fecha_tanqueo(v) -> tuple[dt.date | None, bool]:
     return f, False
 
 
+MAX_KM_ENTRE_TANQUEOS = 1500   # más que esto entre dos tanqueos seguidos es un error de digitación
+RENDIMIENTO_RAZONABLE = (4, 40)  # km por galón de una ambulancia; fuera de esto se revisan los odómetros
+
+
+def odometros_validos(lecturas: list) -> list[int]:
+    """Posiciones de las lecturas de odómetro que forman la secuencia creíble más larga.
+
+    `lecturas` va en orden de tanqueo (None = sin odómetro). Una lectura es creíble frente a
+    la anterior si no retrocede y no avanza más de MAX_KM_ENTRE_TANQUEOS por cada tanqueo
+    entre ambas. Las que quedan por fuera (un dígito de más o de menos, una lectura vieja)
+    son errores de digitación y no se usan para los km por galón.
+    """
+    pos = [i for i, v in enumerate(lecturas) if v]
+    if not pos:
+        return []
+    largo, previo = [1] * len(pos), [-1] * len(pos)
+    for b in range(len(pos)):
+        for a in range(b):
+            avance = lecturas[pos[b]] - lecturas[pos[a]]
+            if 0 <= avance <= MAX_KM_ENTRE_TANQUEOS * (pos[b] - pos[a]) and largo[a] + 1 > largo[b]:
+                largo[b], previo[b] = largo[a] + 1, a
+    k = max(range(len(pos)), key=lambda j: (largo[j], -j))
+    cadena = []
+    while k >= 0:
+        cadena.append(pos[k])
+        k = previo[k]
+    return cadena[::-1]
+
+
+HOJAS_CALCULADAS = {"RESUMEN DEL MES", "RENDIMIENTO AMBULANCIAS", "PRECIOS DE REFERENCIA",
+                    "INSTRUCCIONES", "CONTROL DE CAMBIOS", "LISTAS"}
+
+
 def _encontrar_encabezado(ws):
+    """Fila y columnas del encabezado de una hoja de tanqueos. Las hojas de resumen del propio
+    formato tienen columnas parecidas (equipo, galones, valor) pero no son tanqueos."""
+    if ws.title.strip().upper() in HOJAS_CALCULADAS:
+        return None, None
     for r, fila in enumerate(ws.iter_rows(min_row=1, max_row=20, values_only=True), start=1):
         col = {}
         for j, v in enumerate(fila):
             k = clave_columna(v) if isinstance(v, str) else None
             if k and k not in col:
                 col[k] = j
-        if "galones" in col and "valor" in col and ("equipo" in col or "tipo_equipo" in col):
+        if ("galones" in col and "valor" in col and ("equipo" in col or "tipo_equipo" in col)
+                and ("fecha" in col or "marca" in col)):
             return r, col
     return None, None
 
@@ -276,7 +314,8 @@ def leer_combustible(archivo, nombre: str) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, float], logo: bool = True) -> bytes:
+def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, float], logo: bool = True,
+                    filas: int = FILAS) -> bytes:
     """Libro .xlsx del registro mensual de combustible. ``precios``: combustible -> $/galón de referencia."""
     wb = Workbook()
     reg = wb.active
@@ -325,7 +364,7 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
     _titulo_tabla(reg, 6, "TANQUEOS DEL MES – una fila por factura o vale de combustible, de cualquier equipo de la sede", n)
     _encabezados_tabla(reg, FILA_ENC, [c[1] for c in COLUMNAS])
     reg.row_dimensions[FILA_ENC].height = 48
-    ultima = FILA_ENC + FILAS
+    ultima = FILA_ENC + filas
     for clave, enc, ancho, tipo, oblig, ayuda in COLUMNAS:
         j = COL[clave]
         letra = get_column_letter(j)
@@ -484,9 +523,11 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
         res.column_dimensions[letra].width = 16
 
     # --- RENDIMIENTO AMBULANCIAS ---
-    _encabezado(ren, "RENDIMIENTO DE COMBUSTIBLE POR AMBULANCIA", 7, logo, **cab)
+    _encabezado(ren, "RENDIMIENTO DE COMBUSTIBLE POR AMBULANCIA", 8, logo, **cab)
     selector(ren, 7, "KM POR GALÓN DE CADA AMBULANCIA (con el odómetro de cada tanqueo)")
-    _encabezados_tabla(ren, 9, ["Placa", "Tanqueos", "Galones", "Valor ($)", "Odómetro inicial", "Odómetro final", "Km por galón"])
+    _encabezados_tabla(ren, 9, ["Placa", "Tanqueos", "Galones", "Valor ($)", "Odómetro inicial", "Odómetro final", "Km por galón",
+                                "Revisar"])
+    bajo, alto = RENDIMIENTO_RAZONABLE
     for k, placa in enumerate(placas):
         r = 10 + k
         cp = f'{mes},{rg("equipo")},$A{r}'
@@ -502,16 +543,21 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
         # el último tanqueo llena lo recorrido desde el anterior: se excluyen los galones del primero
         primero = (f'SUMIFS({rg("galones")}{cp},{rg("odometro")},E{r})')
         ren.cell(r, 7, f'=IF(AND(B{r}>1,N(F{r})>N(E{r})),ROUND((F{r}-E{r})/(C{r}-{primero}),1),"")')
-        for j in range(1, 8):
+        ren.cell(r, 8, f'=IF(N(G{r})=0,"",IF(OR(G{r}<{bajo},G{r}>{alto}),"ODÓMETRO MAL DIGITADO O TANQUEO SIN REGISTRAR",""))')
+        ren.cell(r, 8).font = Font(bold=True, color="C00000")
+        for j in range(1, 9):
             ren.cell(r, j).border = BORDE
             ren.cell(r, j).number_format = {3: "#,##0.0", 7: "0.0"}.get(j, "#,##0") if j > 1 else "General"
     _nota(ren, 11 + len(placas), [
         "Km por galón = (odómetro final − odómetro inicial) ÷ galones tanqueados después del primer tanqueo del mes.",
         "Necesita al menos dos tanqueos con odómetro en el mes. Un valor muy bajo frente a las demás ambulancias es un punto a revisar.",
+        f"Fuera de {bajo} a {alto} km por galón casi siempre es un odómetro con un dígito de más o de menos: corríjalo en REGISTRO. "
+        "La herramienta descarta esas lecturas al calcular y las informa como hallazgo.",
     ])
     ren.column_dimensions["A"].width = 14
     for letra in "BCDEFG":
         ren.column_dimensions[letra].width = 16
+    ren.column_dimensions["H"].width = 30
 
     # --- INSTRUCCIONES ---
     _encabezado(instr, "INSTRUCCIONES – REGISTRO MENSUAL DE CONSUMO DE COMBUSTIBLE", 5, logo, **cab)
