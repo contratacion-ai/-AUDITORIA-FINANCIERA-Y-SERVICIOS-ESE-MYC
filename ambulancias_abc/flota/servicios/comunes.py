@@ -13,6 +13,8 @@ PARAMETROS_DEFECTO = {
     # clave: (valor, unidad, descripción, fuente, es_supuesto)
     "precio_gasolina": (23650, "$/gal", "Precio de contrato del galón de gasolina", "Informe técnico num. 4.2 (contrato 003-0045)", False),
     "precio_acpm": (18500, "$/gal", "Precio de contrato del galón de ACPM", "Informe técnico num. 4.2 (contrato 003-0045)", False),
+    "precio_urea_litro": (8400, "$/L", "Precio de referencia del litro de urea (ARLA 32) de las ambulancias diésel",
+                          "Subgerencia Administrativa, diciembre de 2026", False),
     "tripulacion_dia": (
         457592.6702, "$/día",
         "Tripulación por ambulancia y día: valor hora × horas/día (médico 6,4 h, auxiliar 6,3 h, conductor 6,3 h)",

@@ -37,10 +37,23 @@ FILAS = 1000  # filas preparadas: alcanza para el consolidado mensual de la ESE 
 FILA_ENC = 7
 
 AMBULANCIA = "AMBULANCIA"
-TIPOS_EQUIPO = [AMBULANCIA, "VEHÍCULO ADMINISTRATIVO", "MOTOCICLETA", "PLANTA ELÉCTRICA", "GUADAÑA", "BOMBA DE AGUA", "OTRO"]
-VEHICULOS = {AMBULANCIA, "VEHÍCULO ADMINISTRATIVO", "MOTOCICLETA"}
+ADMINISTRATIVO, ODONTOLOGICA, CARGA = "VEHÍCULO ADMINISTRATIVO", "UNIDAD MÓVIL ODONTOLÓGICA", "VEHÍCULO DE CARGA (BODEGA)"
+TIPOS_EQUIPO = [AMBULANCIA, ADMINISTRATIVO, ODONTOLOGICA, CARGA, "MOTOCICLETA", "PLANTA ELÉCTRICA", "GUADAÑA",
+                "BOMBA DE AGUA", "OTRO"]
+VEHICULOS = {AMBULANCIA, ADMINISTRATIVO, ODONTOLOGICA, CARGA, "MOTOCICLETA"}
+# Vehículos de la ESE que no son ambulancias (confirmado por la Subgerencia, dic-2026): su combustible es
+# gasto de la sede y no entra al costo de la flota.
+OTROS_VEHICULOS = {
+    "OKZ363": ADMINISTRATIVO,
+    "OZC866": CARGA,         # camión de transporte de bodega
+    "OFT036": CARGA,         # furgón de carga de bodega
+    "OKZ369": ODONTOLOGICA,  # Tame
+    "OLM784": ODONTOLOGICA,  # Arauquita
+    "OLM789": ODONTOLOGICA,  # Fortul
+}
 ACPM, CORRIENTE, EXTRA = "ACPM (DIÉSEL)", "GASOLINA CORRIENTE", "GASOLINA EXTRA"
-COMBUSTIBLES = [ACPM, CORRIENTE, EXTRA]
+UREA = "UREA (ARLA 32) – LITROS"  # aditivo de los motores diésel: se compra por litro, no es combustible
+COMBUSTIBLES = [ACPM, CORRIENTE, EXTRA, UREA]
 TOLERANCIA_PRECIO = 0.10  # diferencia frente al precio de referencia que se marca en el formato
 
 # clave, encabezado, ancho, tipo de celda, obligatorio, ayuda
@@ -51,10 +64,12 @@ COLUMNAS = [
     ("tipo_equipo", "TIPO DE EQUIPO", 20, "lista", True, "Ambulancia, vehículo, moto, planta eléctrica, guadaña, bomba u otro."),
     ("equipo", "PLACA O IDENTIFICACIÓN DEL EQUIPO", 20, "lista_libre", True,
      "Placa del vehículo o ambulancia; para equipos, el nombre o número de inventario (p. ej. PLANTA ELÉCTRICA URGENCIAS)."),
-    ("combustible", "COMBUSTIBLE", 18, "lista", True, "ACPM (diésel), gasolina corriente o gasolina extra."),
-    ("galones", "GALONES", 10, "galones", True, "Galones de la factura, con decimales si los tiene (p. ej. 12,5)."),
+    ("combustible", "COMBUSTIBLE", 18, "lista", True,
+     "ACPM (diésel), gasolina corriente, gasolina extra o urea (ARLA 32). La urea va en fila aparte, en litros."),
+    ("galones", "GALONES (UREA: LITROS)", 11, "galones", True,
+     "Galones de la factura, con decimales (p. ej. 12,5). Si el combustible es urea, escriba los LITROS."),
     ("valor", "VALOR TOTAL ($)", 14, "pesos", True, "Valor total pagado, sin puntos ni signo $."),
-    ("valor_galon", "VALOR POR GALÓN ($)", 13, "calculo", False, "Se calcula solo: valor total ÷ galones."),
+    ("valor_galon", "VALOR POR GALÓN ($) (UREA: POR LITRO)", 13, "calculo", False, "Se calcula solo: valor total ÷ galones (urea: ÷ litros)."),
     ("odometro", "ODÓMETRO (KM)", 12, "km", False, "Obligatorio para ambulancias y vehículos: lectura del tablero al tanquear."),
     ("horometro", "HORÓMETRO (HORAS)", 12, "horas", False, "Para plantas eléctricas y equipos con horómetro."),
     ("soporte", "N° FACTURA O COMPROBANTE", 16, "texto", True, "Número de la factura electrónica o del vale."),
@@ -75,6 +90,7 @@ SINONIMOS = [
     ("TIPO DE EQUIPO", "tipo_equipo"),
     ("ESTACION", "estacion"),
     ("GALONES", "galones"),
+    ("CANTIDAD", "galones"),
     ("ODOMETRO", "odometro"),
     ("KILOMETRAJE", "odometro"),
     ("HOROMETRO", "horometro"),
@@ -119,19 +135,28 @@ def tipo_equipo(texto: str, tipo_declarado: str = "") -> str:
         return "MOTOCICLETA"
     if "BOMBA" in t or "MOTOBOMBA" in t:
         return "BOMBA DE AGUA"
+    if "ODONTO" in t or "UNIDAD MOVIL" in t:
+        return ODONTOLOGICA
+    if "CAMION " in f"{t} " or "FURGON" in t or "CARGA" in t or "BODEGA" in t:
+        return CARGA
     if "VEHICULO" in t or "CAMIONETA" in t or "CARRO" in t:
-        return "VEHÍCULO ADMINISTRATIVO"
+        return ADMINISTRATIVO
     for tipo in TIPOS_EQUIPO:
         if normalizar(tipo) == normalizar(tipo_declarado):
             return tipo
+    if placa_de(texto) in OTROS_VEHICULOS:
+        return OTROS_VEHICULOS[placa_de(texto)]
     if RE_PLACA.search(normalizar(texto)):
-        return "VEHÍCULO ADMINISTRATIVO"  # placa que no se reconoce como ambulancia (la herramienta lo revisa)
+        return ADMINISTRATIVO  # placa que no se reconoce como ambulancia (la herramienta lo revisa)
     return "OTRO"
 
 
 def tipo_combustible(texto: str) -> str | None:
     t = normalizar(texto)
-    if any(k in t for k in ("ACPM", "DIESEL", "DESEL", "DISEL", "BIODIESEL")):
+    diesel = any(k in t for k in ("ACPM", "DIESEL", "DESEL", "DISEL", "BIODIESEL"))
+    if any(k in t for k in ("UREA", "ARLA", "ADBLUE")) and not diesel:
+        return UREA
+    if diesel:
         return ACPM
     if "EXTRA" in t:
         return EXTRA
@@ -328,7 +353,7 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
     lis = wb.create_sheet("LISTAS")
     cab = {"codigo": CODIGO, "version": VERSION, "fecha": "diciembre de 2026"}
 
-    listas = {"sede": sedes, "tipo_equipo": TIPOS_EQUIPO, "equipo": list(placas), "combustible": COMBUSTIBLES}
+    listas = {"sede": sedes, "tipo_equipo": TIPOS_EQUIPO, "equipo": list(placas) + sorted(OTROS_VEHICULOS), "combustible": COMBUSTIBLES}
     rangos = {}
     for j, (clave, valores) in enumerate(listas.items(), start=1):
         lis.cell(1, j, clave).font = Font(bold=True)
@@ -340,8 +365,8 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
 
     # --- PRECIOS DE REFERENCIA ---
     _encabezado(pre, "PRECIOS DE REFERENCIA DEL COMBUSTIBLE", 4, logo, **cab)
-    _titulo_tabla(pre, 6, "PRECIO POR GALÓN CONTRA EL QUE SE REVISA CADA TANQUEO", 4)
-    _encabezados_tabla(pre, 7, ["Combustible", "Precio por galón ($)", "Tolerancia", "Fuente"])
+    _titulo_tabla(pre, 6, "PRECIO POR GALÓN (UREA: POR LITRO) CONTRA EL QUE SE REVISA CADA TANQUEO", 4)
+    _encabezados_tabla(pre, 7, ["Combustible", "Precio por galón o litro ($)", "Tolerancia", "Fuente"])
     pre.row_dimensions[7].height = 30
     for k, comb in enumerate(COMBUSTIBLES, start=8):
         pre.cell(k, 1, comb)
@@ -354,9 +379,9 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
             pre.cell(k, j).border = BORDE
     for letra, ancho in zip("ABCD", (22, 18, 12, 70)):
         pre.column_dimensions[letra].width = ancho
-    _nota(pre, 12, ["Las celdas amarillas se pueden cambiar. Si una sede tiene un precio distinto por contrato, escríbalo aquí "
+    _nota(pre, 9 + len(COMBUSTIBLES), ["Las celdas amarillas se pueden cambiar. Si una sede tiene un precio distinto por contrato, escríbalo aquí "
                     "antes de diligenciar el mes: la columna CONTROL del registro compara cada tanqueo contra este precio."])
-    precio_ref = "'PRECIOS DE REFERENCIA'!$A$8:$B$10"
+    precio_ref = f"'PRECIOS DE REFERENCIA'!$A$8:$B${7 + len(COMBUSTIBLES)}"
 
     # --- REGISTRO ---
     n = len(COLUMNAS)
@@ -427,7 +452,7 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
             f'=IF(COUNTA({c("fecha")},{c("equipo")},{c("galones")},{c("valor")})=0,"",TRIM('
             f'IF(OR({c("fecha")}="",{c("sede")}="",{c("tipo_equipo")}="",{c("equipo")}="",{c("combustible")}="",'
             f'{c("galones")}="",{c("valor")}="",{c("soporte")}=""),"FALTAN DATOS OBLIGATORIOS. ","")&'
-            f'IF(AND(OR({vehiculos.format(i=i)}),{c("odometro")}=""),"FALTA ODÓMETRO. ","")&'
+            f'IF(AND(OR({vehiculos.format(i=i)}),{c("combustible")}<>"{UREA}",{c("odometro")}=""),"FALTA ODÓMETRO. ","")&'
             f'IF(AND(N({c("valor_galon")})>0,{ref}>0),IF(ABS({c("valor_galon")}/{ref}-1)>{TOLERANCIA_PRECIO},'
             f'"PRECIO "&TEXT({c("valor_galon")}/{ref}-1,"+0%;-0%")&" FRENTE A LA REFERENCIA. ",""),"")))')
     reg.conditional_formatting.add(f"{L['control']}{FILA_ENC + 1}:{L['control']}{ultima}",
@@ -458,6 +483,7 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
             ws[celda].font = Font(color="808080", size=8)
 
     mes = f',{rg("fecha")},">="&$E$7,{rg("fecha")},"<="&$F$7'
+    sin_urea = f',{rg("combustible")},"<>{UREA}"'
 
     # --- RESUMEN DEL MES ---
     _encabezado(res, "RESUMEN DEL CONSUMO DE COMBUSTIBLE DEL MES", 7, logo, **cab)
@@ -466,7 +492,7 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
     f0 = 10
     for k, tipo in enumerate(TIPOS_EQUIPO):
         r = f0 + k
-        cond = f'{mes},{rg("tipo_equipo")},$A{r}'
+        cond = f'{mes},{rg("tipo_equipo")},$A{r}{sin_urea}'
         res.cell(r, 1, tipo)
         res.cell(r, 2, f"=COUNTIFS({cond[1:]})")
         res.cell(r, 3, f"=SUMIFS({rg('galones')}{cond})")
@@ -486,7 +512,14 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
     res.cell(otros, 3, f"=C{tot}-C{f0}")
     res.cell(otros, 4, f"=D{tot}-D{f0}")
     res.cell(otros, 6, f'=IF(D{tot}>0,D{otros}/D{tot},"")')
-    for r in range(f0, otros + 1):
+    urea = otros + 1
+    cu = f'{mes},{rg("combustible")},"{UREA}"'
+    res.cell(urea, 1, "Urea (ARLA 32) – litros, aparte del combustible")
+    res.cell(urea, 2, f"=COUNTIFS({cu[1:]})")
+    res.cell(urea, 3, f"=SUMIFS({rg('galones')}{cu})")
+    res.cell(urea, 4, f"=SUMIFS({rg('valor')}{cu})")
+    res.cell(urea, 5, f'=IF(C{urea}>0,D{urea}/C{urea},"")')
+    for r in range(f0, urea + 1):
         for j in range(1, 8):
             c = res.cell(r, j)
             c.border = BORDE
@@ -494,7 +527,7 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
             if r >= tot:
                 c.font = Font(bold=True)
     # por hospital
-    fh = otros + 3
+    fh = urea + 3
     _titulo_tabla(res, fh - 1, "POR HOSPITAL", 7)
     _encabezados_tabla(res, fh, ["Hospital o centro", "Tanqueos", "Galones ambulancias", "Valor ambulancias ($)",
                                  "Galones otros equipos", "Valor otros equipos ($)", "Valor total ($)"])
@@ -504,9 +537,9 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
         amb = f'{cs},{rg("tipo_equipo")},"{AMBULANCIA}"'
         res.cell(r, 1, sede)
         res.cell(r, 2, f"=COUNTIFS({cs[1:]})")
-        res.cell(r, 3, f"=SUMIFS({rg('galones')}{amb})")
+        res.cell(r, 3, f"=SUMIFS({rg('galones')}{amb}{sin_urea})")
         res.cell(r, 4, f"=SUMIFS({rg('valor')}{amb})")
-        res.cell(r, 5, f"=SUMIFS({rg('galones')}{cs})-C{r}")
+        res.cell(r, 5, f"=SUMIFS({rg('galones')}{cs}{sin_urea})-C{r}")
         res.cell(r, 6, f"=SUMIFS({rg('valor')}{cs})-D{r}")
         res.cell(r, 7, f"=D{r}+F{r}")
         for j in range(1, 8):
@@ -517,6 +550,8 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
         "Lo de ambulancias entra al costo ABC de cada ambulancia. Plantas eléctricas, guadañas, bombas y vehículos "
         "administrativos son gasto de la sede, no de la flota: la herramienta los muestra aparte y no los carga a los traslados.",
         "Valor por galón muy distinto al del contrato, o galones por tanqueo fuera de lo normal, son puntos a revisar con el soporte.",
+        "La urea (ARLA 32) se registra en litros y no suma galones; su valor sí entra en el valor por hospital. La de "
+        "ambulancias va al costo de cada ambulancia como lubricantes y fluidos.",
     ])
     res.column_dimensions["A"].width = 36
     for letra in "BCDEFG":
@@ -530,14 +565,14 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
     bajo, alto = RENDIMIENTO_RAZONABLE
     for k, placa in enumerate(placas):
         r = 10 + k
-        cp = f'{mes},{rg("equipo")},$A{r}'
+        cp = f'{mes},{rg("equipo")},$A{r}{sin_urea}'
         ren.cell(r, 1, placa)
         ren.cell(r, 2, f"=COUNTIFS({cp[1:]})")
         ren.cell(r, 3, f"=SUMIFS({rg('galones')}{cp})")
         ren.cell(r, 4, f"=SUMIFS({rg('valor')}{cp})")
         # AGGREGATE (Excel 2010+) en lugar de MINIFS/MAXIFS, que no existen en Excel 2016
         filtro = (f'{rg("odometro")}/(({rg("equipo")}=$A{r})*({rg("fecha")}>=$E$7)*({rg("fecha")}<=$F$7)'
-                  f'*({rg("odometro")}>0))')
+                  f'*({rg("odometro")}>0)*({rg("combustible")}<>"{UREA}"))')
         ren.cell(r, 5, f'=IF(B{r}>1,IFERROR(_xlfn.AGGREGATE(15,6,{filtro},1),""),"")')
         ren.cell(r, 6, f'=IF(B{r}>1,IFERROR(_xlfn.AGGREGATE(14,6,{filtro},1),""),"")')
         # el último tanqueo llena lo recorrido desde el anterior: se excluyen los galones del primero
@@ -570,6 +605,9 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
         "eléctricas, guadañas, bombas y otros equipos. Una fila por tanqueo. Las columnas con * son obligatorias.",
         "Fechas: 15/11/2026 (año de 4 cifras). Galones con decimales si los tiene. Valor total en pesos, sin puntos ni $. "
         "Para ambulancias y vehículos escriba el odómetro; para plantas eléctricas, el horómetro si lo tienen.",
+        "Urea (ARLA 32): fila aparte, combustible «UREA (ARLA 32) – LITROS», con los LITROS en la columna de galones y su "
+        "valor. Si la factura trae ACPM y urea juntos, haga dos filas. Vehículos que no son ambulancias: elija su tipo "
+        "(administrativo, unidad móvil odontológica, vehículo de carga de bodega).",
         "Las columnas grises se calculan solas. CONTROL en rojo avisa datos obligatorios faltantes, odómetro faltante o un "
         "valor por galón más de 10 % distinto del precio de referencia (hoja PRECIOS DE REFERENCIA).",
         "Revise la hoja RESUMEN DEL MES (en qué se gasta el combustible) y RENDIMIENTO AMBULANCIAS (km por galón): escriba "
@@ -604,7 +642,8 @@ def generar_formato(sedes: list[str], placas: list[str], precios: dict[str, floa
     ctrl.cell(7, 3, "Creación del formato. Reemplaza el formulario de combustible de «otros equipos» y lo amplía a "
                     "ambulancias y vehículos: tipo de equipo y de combustible, odómetro y horómetro, número de factura, "
                     "validación de fechas (evita años como 0026), valor por galón y alertas frente al precio de "
-                    "referencia, resumen del mes y rendimiento por ambulancia. Se carga en la herramienta de Costeo ABC.")
+                    "referencia, resumen del mes y rendimiento por ambulancia. Incluye la urea (ARLA 32) en litros y los "
+                    "tipos unidad móvil odontológica y vehículo de carga. Se carga en la herramienta de Costeo ABC.")
     ctrl.cell(7, 4, "Pendiente: Calidad / Subgerencia Administrativa")
     ctrl.row_dimensions[7].height = 90
     for j, ancho in zip("ABCD", (10, 18, 90, 30)):

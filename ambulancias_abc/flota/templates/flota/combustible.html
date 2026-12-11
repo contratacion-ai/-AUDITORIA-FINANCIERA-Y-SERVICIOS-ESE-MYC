@@ -22,6 +22,7 @@
 <div class="kpis">
   <div class="kpi"><div class="t">Valor del combustible</div><div class="v">{{ t.valor|millones }}</div><div class="s">{{ t.n|num }} tanqueos · {{ t.galones|num:1 }} galones</div></div>
   <div class="kpi"><div class="t">De otros equipos (no ambulancias)</div><div class="v">{{ datos.otros_valor|millones }}</div><div class="s">{{ datos.pct_otros|pct }} del valor · gasto de la sede, fuera del costo de la flota</div></div>
+  {% if datos.urea.n %}<div class="kpi"><div class="t">Urea (ARLA 32)</div><div class="v">{{ datos.urea.valor|millones }}</div><div class="s">{{ datos.urea.n|num }} compras · {{ datos.urea.litros|num:1 }} litros · aparte del combustible; la de ambulancias va a lubricantes y fluidos</div></div>{% endif %}
 </div>
 {% endwith %}
 
@@ -38,7 +39,7 @@
   {% for m in datos.por_mes %}<tr><td>{{ m.mes|date:"M Y" }}</td><td class="n">{{ m.amb_valor|pesos }}</td><td class="n">{{ m.otros_valor|pesos }}</td><td class="n">{{ m.valor|pesos }}</td><td class="n">{{ m.galones|num:1 }}</td></tr>{% endfor %}
   </table></div>
 
-<div class="panel"><h2>Precio pagado por galón frente al de la herramienta</h2>
+<div class="panel"><h2>Precio pagado por galón (urea: por litro) frente al de la herramienta</h2>
   <p class="suave">Mediana de lo pagado por sede y combustible. La herramienta convierte pesos en galones y estima costos con el precio de los parámetros; una diferencia grande indica que hay que actualizar el precio del contrato.</p>
   <table><tr><th>Sede</th><th>Combustible</th><th class="n">Tanqueos</th><th class="n">Pagado</th><th class="n">Mínimo</th><th class="n">Máximo</th><th class="n">Herramienta</th><th class="n">Diferencia</th></tr>
   {% for p in datos.precios %}<tr><td>{{ p.sede }}</td><td>{{ p.combustible }}</td><td class="n">{{ p.n }}</td><td class="n">{{ p.pagado|pesos }}</td><td class="n suave">{{ p.minimo|pesos }}</td><td class="n suave">{{ p.maximo|pesos }}</td><td class="n">{{ p.referencia|pesos }}</td>

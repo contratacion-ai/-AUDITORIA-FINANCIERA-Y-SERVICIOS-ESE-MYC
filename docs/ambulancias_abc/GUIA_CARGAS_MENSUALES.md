@@ -168,6 +168,9 @@ Entrega: un archivo por sede y mes (o consolidado de la ESE) a la Subgerencia Ad
 
 * **Ambulancias**: cada tanqueo pasa como consumo de combustible de la ambulancia, con su odómetro. En ese mes **reemplaza al combustible repartido del informe mensual de costos** (2c), porque es el dato real con factura; no se suman los dos.
 * **Otros equipos** (plantas, guadañas, vehículos administrativos, bombas): quedan como gasto de la sede y **no entran al costo de la flota** ni a los traslados.
+* **Vehículos que no son ambulancias**: OKZ363 (administrativo), OZC866 y OFT036 (carga de bodega), OKZ369, OLM784 y OLM789 (unidades móviles de odontología de Tame, Arauquita y Fortul) se reconocen por la placa y se clasifican solos.
+* **Urea (ARLA 32)**: fila aparte con el combustible «UREA (ARLA 32) – LITROS» y los **litros** en la columna de galones. No suma galones ni entra al km por galón; la de ambulancias pasa al costo de la ambulancia como *lubricantes y fluidos*. Su precio de referencia es el parámetro `precio_urea_litro` ($8.400 por litro).
+* **Odómetros**: los que no siguen la secuencia del mes (un dígito de más o de menos) se descartan para el km por galón y quedan como hallazgo.
 * Revisa: fechas con el año mal escrito (p. ej. `8/11/0026` del formulario, se leen como 2026), registros hechos más de 15 días después de la factura, tanqueos repetidos, combustible no indicado (se toma el de precio parecido en la sede), un equipo de gasolina pagado a precio de ACPM (o al revés) y el precio pagado frente al de la herramienta.
 * Volver a cargar un mes de una sede lo reemplaza (no duplica).
 

@@ -1230,6 +1230,49 @@ class CombustibleTests(BaseDatos):
         self.assertAlmostEqual(consumos_del_mes(mes, amb.placa)[amb.placa]["combustible"], 370000 + 462500)
         self.assertEqual(Consumo.objects.filter(ambulancia=amb, documento_soporte__startswith="Registro combustible").count(), 2)
 
+    def test_urea_en_litros_y_vehiculos_que_no_son_ambulancias(self):
+        from flota.importacion.combustible import COL, FILA_ENC, UREA, tipo_combustible
+        from flota.servicios.combustible import formato_xlsx, importar_combustible, tablero_combustible
+        from flota.models import HallazgoCalidad, TanqueoCombustible
+
+        self.assertEqual(tipo_combustible("UREA"), UREA)
+        self.assertEqual(tipo_combustible("Acpm 100.001 Urea 30.024"), "ACPM (DIÉSEL)")
+        amb = Ambulancia.objects.filter(sede__codigo="tame").first()
+        wb = load_workbook(io.BytesIO(formato_xlsx()))
+        ws = wb["REGISTRO"]
+        filas = [(dt.date(2026, 11, 3), "ACPM (DIÉSEL)", amb.placa, "AMBULANCIA", 20, 223000, 1000),
+                 (dt.date(2026, 11, 9), "ACPM (DIÉSEL)", amb.placa, "AMBULANCIA", 20, 223000, 1400),
+                 (dt.date(2026, 11, 9), UREA, amb.placa, "AMBULANCIA", 14.5, 75400, None),  # litros
+                 (dt.date(2026, 11, 4), "ACPM (DIÉSEL)", "OLM789", "AMBULANCIA", 15, 167250, 5000)]
+        for i, f in enumerate(filas, start=FILA_ENC + 1):
+            for clave, v in zip(("fecha", "combustible", "equipo", "tipo_equipo", "galones", "valor", "odometro"), f):
+                ws.cell(i, COL[clave], v)
+            ws.cell(i, COL["sede"], amb.sede.nombre)
+            ws.cell(i, COL["soporte"], f"FE-{i}")
+        buf = io.BytesIO()
+        wb.save(buf)
+        lote = importar_combustible(io.BytesIO(buf.getvalue()), None, "COMBUSTIBLE_TAME_2026-11.xlsx")
+        self.assertEqual((lote.detalle["ambulancias"], lote.detalle["otros_equipos"], lote.detalle["urea"]), (2, 1, 1))
+        self.assertIn("Urea (ARLA 32): 1 compras, 14.5 litros", lote.resumen)
+        # placa del catálogo: unidad móvil odontológica, sin hallazgo de «placa que no está en la flota»
+        self.assertEqual(TanqueoCombustible.objects.get(equipo="OLM789").tipo_equipo, "UNIDAD MÓVIL ODONTOLÓGICA")
+        desc = " ".join(HallazgoCalidad.objects.filter(lote=lote).values_list("descripcion", flat=True))
+        self.assertNotIn("no está en la flota", desc)
+        self.assertIn("UREA (ARLA 32) – LITROS a $5,200 por litro", desc)  # frente a $8.400 de referencia
+        self.assertNotIn("sin odómetro", desc)
+        # la urea va a lubricantes (litros) y no cambia el combustible ni los km por galón
+        urea = Consumo.objects.get(ambulancia=amb, tipo=Consumo.LUBRICANTE)
+        self.assertEqual((urea.unidad, urea.valor, urea.odometro), ("L", Decimal("75400.00"), None))
+        self.assertEqual(Consumo.objects.filter(ambulancia=amb, tipo=Consumo.COMBUSTIBLE).count(), 2)
+        d = tablero_combustible(dt.date(2026, 11, 1), dt.date(2026, 11, 1))
+        self.assertAlmostEqual(d["total"]["galones"], 55)
+        self.assertAlmostEqual(d["urea"]["litros"], 14.5)
+        e = next(e for e in d["equipos"] if e["equipo"] == amb.placa)
+        self.assertAlmostEqual(e["rendimiento"], 400 / 20)
+        # recargar no duplica la urea
+        importar_combustible(io.BytesIO(buf.getvalue()), None, "COMBUSTIBLE_TAME_2026-11.xlsx")
+        self.assertEqual(Consumo.objects.filter(ambulancia=amb, tipo=Consumo.LUBRICANTE).count(), 1)
+
     def test_odometros_mal_digitados_se_descartan(self):
         from flota.importacion.combustible import odometros_validos
         from flota.servicios.combustible import rendimiento
