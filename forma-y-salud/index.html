@@ -107,7 +107,7 @@ const OBJ={salud:'Salud general',bajar:'Bajar de peso',masa:'Ganar masa muscular
 const DIAS={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
 
 /* ---------- base de datos (IndexedDB, admite fotos y videos) ---------- */
-let db, S={clientes:[],ejercicios:[],pin:'1234',ver:2,redes:{whatsapp:'573507818806',instagram:'https://www.instagram.com/gimnasio_forma_y_salud'},url:''};
+let db, S={clientes:[],ejercicios:[],pin:'1234',ver:2,redes:{whatsapp:'573507818806',whatsapp2:'573142921370',instagram:'https://www.instagram.com/gimnasio_forma_y_salud'},url:''};
 const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('formesalud',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('media')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(st,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
 let save=()=>tx('kv','readwrite',s=>s.put(S,'state'));
@@ -336,11 +336,11 @@ function vProgress(){
 }
 
 /* ---------- redes sociales ---------- */
-const REDES={whatsapp:'WhatsApp (número con 57)',instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',maps:'Google Maps'};
+const REDES={whatsapp:'WhatsApp (número con 57)',whatsapp2:'WhatsApp 2 (número con 57)',instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',maps:'Google Maps'};
 const safeURL=u=>/^https:\/\//i.test(u||'')?u:'';
 function socials(){
   const r=S.redes||{},l=Object.keys(REDES).map(k=>{
-    const u=k==='whatsapp'?(r[k]?'https://wa.me/'+String(r[k]).replace(/\D/g,''):''):safeURL(r[k]);
+    const u=k.startsWith('whatsapp')?(r[k]?'https://wa.me/'+String(r[k]).replace(/\D/g,''):''):safeURL(r[k]);
     return u?`<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">${REDES[k].split(' (')[0]}</a>`:''}).join('');
   return l?`<div class="row" style="justify-content:center;margin:10px 0">${l}</div>`:'';
 }
@@ -440,7 +440,7 @@ function aSocial(v){
   v.innerHTML=`<form class="card" id="rs"><h3>Redes sociales del gimnasio</h3><p class="mut">Copia el enlace completo de cada perfil (empieza por https://). Aparecerán como botones para los clientes.</p>
   <div class="grid">${Object.entries(REDES).map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(S.redes[k]||'')}"></label>`).join('')}</div><p><button class="p">Guardar</button></p></form>
   <div class="card"><h3>Mensaje para publicar</h3><textarea id="post" style="width:100%;min-height:90px">💪 En el Gimnasio Forma y Salud ahora tienes tu rutina personalizada en el celular, con voz y fotos de cada máquina. Pregunta en recepción. #FormaYSalud</textarea><p><button id="pub">Compartir</button></p></div>`;
-  $('#rs').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const k in REDES){const x=f.get(k).trim();if(x&&k!=='whatsapp'&&!safeURL(x))return alert(REDES[k]+': el enlace debe empezar por https://');S.redes[k]=x}await save();alert('Guardado')};
+  $('#rs').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const k in REDES){const x=f.get(k).trim();if(x&&!k.startsWith('whatsapp')&&!safeURL(x))return alert(REDES[k]+': el enlace debe empezar por https://');S.redes[k]=x}await save();alert('Guardado')};
   $('#pub').onclick=()=>shareText($('#post').value);
 }
 function aSettings(v){
@@ -556,7 +556,7 @@ async function loadPhone(){
 /* ---------- arranque ---------- */
 /* Actualiza los datos de la primera versión sin borrar clientes ni archivos subidos */
 function migrate(){
-  S.redes??={};S.redes.whatsapp||='573507818806';S.redes.instagram??='https://www.instagram.com/gimnasio_forma_y_salud';S.url??='';
+  S.redes??={};S.redes.whatsapp||='573507818806';S.redes.whatsapp2??='573142921370';S.redes.instagram??='https://www.instagram.com/gimnasio_forma_y_salud';S.url??='';
   if(S.ver===2)return;
   for(const b of BASE){const e=S.ejercicios.find(x=>x.id===b.id);if(!e)S.ejercicios.push(structuredClone(b));else{e.foto??=b.foto;if(e.id==='cinta'&&!e.video)e.activo=false}}
   S.ver=2;
