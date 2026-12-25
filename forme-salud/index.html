@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forme Salud · Asistente</title>
+<style>
+:root{--bg:#07121a;--card:#0f2230;--line:#1e3a4d;--txt:#e8f4f8;--mut:#8fb0c0;--acc:#19e0c4;--warn:#ffb020;--bad:#ff5d6c}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% -10%,#12374a,var(--bg) 60%) fixed;color:var(--txt);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+header b{letter-spacing:2px;color:var(--acc)}
+main{max-width:1000px;margin:auto;padding:18px}
+button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);background:#0a1a25;color:var(--txt);padding:10px 12px}
+button{cursor:pointer;background:var(--card)}
+button.p{background:var(--acc);color:#032019;border-color:var(--acc);font-weight:700}
+button.on{border-color:var(--acc);color:var(--acc)}
+button.d{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+label.chk{flex-direction:row;align-items:center;color:var(--txt)}
+.mut{color:var(--mut)}.warn{color:var(--warn)}.bad{color:var(--bad)}.ok{color:var(--acc)}
+h2,h3{margin:4px 0 12px}
+.orb{width:130px;height:130px;border-radius:50%;margin:6px auto 18px;background:radial-gradient(circle,#19e0c4 0,#0b6f73 35%,#07121a 70%);box-shadow:0 0 50px #19e0c488;animation:p 2.6s infinite ease-in-out}
+.orb.talk{animation-duration:.5s}
+@keyframes p{50%{transform:scale(1.09);box-shadow:0 0 80px #19e0c4bb}}
+.pad{display:grid;grid-template-columns:repeat(3,90px);gap:10px;justify-content:center}
+.pad button{height:70px;font-size:26px}
+#code{font-size:34px;text-align:center;letter-spacing:12px;width:290px}
+.media{width:100%;height:170px;object-fit:contain;background:#06101a;border-radius:10px}
+.done{outline:2px solid var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left}
+.scroll{overflow-x:auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px}
+.cal div{border:1px solid var(--line);border-radius:8px;padding:6px;min-height:58px;overflow:hidden}
+.cal .hoy{border-color:var(--acc)}.cal .hecho{background:#11483f}
+.kpi{font-size:28px;font-weight:800;color:var(--acc)}
+dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(720px,94vw)}
+dialog::backdrop{background:#000a}
+</style>
+</head>
+<body>
+<header>
+  <b>FORME SALUD</b>
+  <div class="row"><button id="bHome">Inicio</button><button id="bAdmin">Administrador</button></div>
+</header>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const money=n=>'$'+Number(n||0).toLocaleString('es-CO');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+/* Si el mes destino es más corto, usa su último día */
+const addMonths=(s,n)=>{const d=day(s),x=new Date(d.getFullYear(),d.getMonth()+n,1);x.setDate(Math.min(d.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return iso(x)};
+
+/* ---------- catálogo ----------
+ [id, nombre, grupo, animación, equipo, zonas de riesgo, indicación] */
+const BASE=[
+ ['cinta','Caminadora','cardio','run','Caminadora','cardio','Camina o trota a un ritmo en que puedas hablar.'],
+ ['bici','Bicicleta estática','cardio','bike','Bicicleta','','Sillín a la altura de la cadera.'],
+ ['eliptica','Elíptica','cardio','run','Elíptica','','Movimiento continuo, espalda recta.'],
+ ['prensa','Prensa de piernas','pierna','legpress','Prensa','rodilla','No bloquees las rodillas al subir.'],
+ ['sentadilla','Sentadilla','pierna','squat','Libre / Smith','rodilla,espalda,hombro,presion','Cadera atrás, rodillas en línea con los pies.'],
+ ['extension','Extensión de cuádriceps','pierna','legext','Máquina de extensión','rodilla','Sube controlado, sin balanceo.'],
+ ['femoral','Curl femoral','pierna','legcurl','Máquina femoral','','Baja lento.'],
+ ['puente','Puente de glúteo','pierna','bridge','Colchoneta','embarazo','Aprieta glúteos arriba.'],
+ ['pmuerto','Peso muerto rumano','pierna','hinge','Barra o mancuernas','espalda,presion,embarazo','Espalda neutra, barra cerca del cuerpo.'],
+ ['press','Press de pecho en máquina','pecho','push','Press de pecho','hombro','Codos un poco bajo los hombros.'],
+ ['aperturas','Aperturas (Pec deck)','pecho','fly','Pec deck','hombro','Recorrido cómodo, sin forzar.'],
+ ['jalon','Jalón al pecho','espalda','pulldown','Polea alta','','Lleva la barra al pecho, no a la nuca.'],
+ ['remo','Remo sentado','espalda','row','Polea baja','','Junta las escápulas.'],
+ ['hombro','Press de hombro','hombro','ohp','Máquina o mancuernas','hombro,presion','No arquees la espalda.'],
+ ['laterales','Elevaciones laterales','hombro','raise','Mancuernas','hombro','Peso ligero hasta la altura del hombro.'],
+ ['biceps','Curl de bíceps','brazo','curl','Mancuernas','','Codos pegados al cuerpo.'],
+ ['triceps','Tríceps en polea','brazo','pushdown','Polea alta','','Solo se mueve el antebrazo.'],
+ ['plancha','Plancha','core','plank','Colchoneta','presion,embarazo','Cuerpo en línea, respira.'],
+ ['abd','Abdominal corto','core','crunch','Colchoneta','espalda,embarazo','Sube con el abdomen, no con el cuello.'],
+ ['birddog','Perro-pájaro','core','birddog','Colchoneta','','Extiende brazo y pierna contrarios.'],
+].map(([id,nombre,grupo,anim,equipo,riesgo,tip])=>({id,nombre,grupo,anim,equipo,riesgo:riesgo?riesgo.split(','):[],tip,activo:true}));
+
+const COND={presion:'Hipertensión',cardio:'Enfermedad cardíaca',diabetes:'Diabetes',asma:'Asma',rodilla:'Lesión de rodilla',espalda:'Dolor lumbar / columna',hombro:'Lesión de hombro',embarazo:'Embarazo'};
+const OBJ={salud:'Salud general',bajar:'Bajar de peso',masa:'Ganar masa muscular',fuerza:'Fuerza'};
+const DIAS={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
+
+/* ---------- base de datos (IndexedDB, admite fotos y videos) ---------- */
+let db, S={clientes:[],ejercicios:[],pin:'1234'};
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('formesalud',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('media')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(st,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
+const save=()=>tx('kv','readwrite',s=>s.put(S,'state'));
+const putMedia=(k,b)=>tx('media','readwrite',s=>s.put(b,k));
+const getMedia=k=>tx('media','readonly',s=>s.get(k));
+
+/* ---------- reglas de entrenamiento ---------- */
+const imc=c=>c.medidas?.length&&c.talla?(c.medidas.at(-1).peso/((c.talla/100)**2)):0;
+const needsMed=c=>c.cond.some(x=>x==='cardio'||x==='embarazo'||x==='presion')&&!c.aval;
+function allowed(c){return S.ejercicios.filter(e=>e.activo&&!e.riesgo.some(r=>c.cond.includes(r)))}
+function buildPlan(c){
+  const ok=allowed(c), by=g=>ok.filter(e=>e.grupo===g);
+  const tpl={full:['pierna','pecho','espalda','pierna','hombro','core'],sup:['pecho','espalda','hombro','pecho','espalda','brazo','brazo'],inf:['pierna','pierna','pierna','pierna','core','core']};
+  const split=c.dias<=3?Array(c.dias).fill('full'):Array.from({length:c.dias},(_,i)=>i%2?'inf':'sup');
+  const rx={salud:[3,'12',60],bajar:[3,'15',45],masa:[4,'10',75],fuerza:[4,'6',120]}[c.obj];
+  if(c.nivel==='principiante'){rx[0]=Math.min(rx[0],3);if(c.obj==='fuerza')rx[1]='10'}
+  if(c.edad>=60||c.cond.includes('presion')||c.cond.includes('cardio')){rx[0]=2;rx[1]='12';rx[2]=90}
+  const cardioMin=c.obj==='bajar'||imc(c)>=30?25:12;
+  const seen={};
+  return split.map((tipo,i)=>{
+    const used=new Set(), items=[];
+    const cardio=by('cardio'); const k=cardio.length?cardio[i%cardio.length]:null;
+    if(k)items.push({ex:k.id,series:1,reps:cardioMin+' min',desc:0});
+    for(const g of tpl[tipo]){
+      const l=by(g).filter(e=>!used.has(e.id)); if(!l.length)continue;
+      seen[g]=(seen[g]??-1)+1; const e=l[seen[g]%l.length]; used.add(e.id);
+      items.push({ex:e.id,series:rx[0],reps:e.id==='plancha'?'30 s':rx[1],desc:rx[2]});
+    }
+    return {nombre:tipo==='full'?'Cuerpo completo '+'ABC'[i]:(tipo==='sup'?'Tren superior':'Tren inferior y core'),items};
+  });
+}
+/* Sesión que toca en una fecha (null = descanso o antes de iniciar) */
+function sessionOn(c,d){
+  if(!c.plan.length||iso(d)<c.inicio)return null;
+  const wds=DIAS[c.dias], i=wds.indexOf(d.getDay()); if(i<0)return null;
+  const week=Math.floor(Math.round((d-day(c.inicio))/864e5)/7);
+  return {s:c.plan[i%c.plan.length],fase:['Adaptación técnica','Base: sube peso si completas todo','Carga: una serie más','Descarga suave'][week%4],extra:week%4===2?1:week%4===3?-1:0};
+}
+const paidUntil=c=>c.pagos.map(p=>p.hasta).sort().at(-1)||'';
+
+/* ---------- animaciones (figura que se mueve entre dos posturas) ----------
+ puntos: cabeza, hombro, cadera, codo, mano, rodilla, pie, codo2, mano2, rodilla2, pie2 */
+const P=(h,s,p,e,m,k,f,e2=e,m2=m,k2=k,f2=f)=>[h,s,p,e,m,k,f,e2,m2,k2,f2];
+const stand=P([100,30],[100,55],[100,105],[104,82],[106,108],[102,142],[102,180]);
+const sitB=(e,m)=>P([80,48],[82,72],[85,125],e,m,[128,125],[130,175]);
+const POSE={
+ run:[P([108,30],[104,55],[98,105],[126,70],[142,54],[128,135],[125,178],[80,78],[68,98],[84,142],[55,165]),P([108,30],[104,55],[98,105],[80,78],[68,98],[84,142],[55,165],[126,70],[142,54],[128,135],[125,178])],
+ bike:[P([120,45],[108,66],[78,112],[132,90],[150,100],[118,115],[108,160],[132,90],[150,100],[102,140],[126,142]),P([120,45],[108,66],[78,112],[132,90],[150,100],[102,140],[126,142],[132,90],[150,100],[118,115],[108,160])],
+ squat:[stand,P([112,72],[104,92],[75,138],[125,105],[140,88],[125,142],[102,180])],
+ legpress:[P([45,75],[55,98],[85,140],[70,125],[90,138],[100,100],[130,115]),P([45,75],[55,98],[85,140],[70,125],[90,138],[122,115],[160,90])],
+ legext:[sitB([95,105],[100,128]),P([80,48],[82,72],[85,125],[95,105],[100,128],[128,125],[174,118])],
+ legcurl:[P([80,48],[82,72],[85,125],[95,105],[100,128],[128,125],[172,135]),sitB([95,105],[100,128])],
+ bridge:[P([35,170],[55,172],[105,172],[75,178],[95,178],[130,138],[145,178]),P([35,170],[55,172],[105,135],[75,178],[95,178],[140,132],[145,178])],
+ hinge:[stand,P([150,78],[132,90],[85,105],[132,118],[132,145],[104,142],[102,180])],
+ push:[sitB([65,105],[100,92]),sitB([112,80],[142,76])],
+ fly:[sitB([55,80],[60,58]),sitB([110,82],[125,62])],
+ pulldown:[sitB([102,45],[108,15]),sitB([65,110],[98,85])],
+ row:[sitB([115,90],[145,92]),sitB([55,100],[95,105])],
+ ohp:[sitB([108,90],[105,60]),sitB([95,42],[92,10])],
+ raise:[stand,P([100,30],[100,55],[100,105],[125,60],[150,55],[102,142],[102,180])],
+ curl:[stand,P([100,30],[100,55],[100,105],[102,85],[122,65],[102,142],[102,180])],
+ pushdown:[P([100,30],[100,55],[100,105],[105,85],[125,68],[102,142],[102,180]),P([100,30],[100,55],[100,105],[105,85],[108,115],[102,142],[102,180])],
+ plank:[P([35,128],[55,136],[108,146],[55,170],[80,170],[138,156],[170,170]),P([35,132],[55,140],[108,149],[55,170],[80,170],[138,158],[170,170])],
+ crunch:[P([35,170],[55,172],[105,172],[50,150],[35,160],[130,135],[150,175]),P([60,128],[74,142],[105,172],[65,120],[58,125],[130,135],[150,175])],
+ birddog:[P([50,95],[70,105],[125,105],[70,138],[70,170],[125,170],[160,170]),P([45,95],[70,105],[125,105],[45,105],[15,100],[155,105],[188,100],[70,138],[70,170],[125,170],[160,170])],
+};
+const LINES=[[1,2],[1,3],[3,4],[2,5],[5,6],[1,7],[7,8],[2,9],[9,10]];
+const figure=a=>`<svg class="media" viewBox="0 0 200 200" data-anim="${esc(a)}" role="img" aria-label="Animación del ejercicio"><path d="M10 188H190" stroke="#1e3a4d" stroke-width="3"/><path class="b" fill="none" stroke="#19e0c4" stroke-width="7" stroke-linecap="round"/><circle r="12" fill="#19e0c4"/></svg>`;
+function tick(t){
+  const f=(1-Math.cos(t/600))/2;
+  for(const el of $$('svg[data-anim]')){
+    const [A,B]=POSE[el.dataset.anim]||POSE.curl;
+    const p=A.map((q,i)=>[q[0]+(B[i][0]-q[0])*f,q[1]+(B[i][1]-q[1])*f]);
+    $('.b',el).setAttribute('d',LINES.map(([a,b])=>`M${p[a]}L${p[b]}`).join(''));
+    const c=$('circle',el);c.setAttribute('cx',p[0][0]);c.setAttribute('cy',p[0][1]);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- voz ---------- */
+function say(t){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang='es-CO';u.rate=1.02;
+  u.onstart=()=>$('.orb')?.classList.add('talk');u.onend=u.onerror=()=>$('.orb')?.classList.remove('talk');
+  speechSynthesis.speak(u);
+}
+
+/* ---------- pantalla del cliente ---------- */
+let current=null, tab='hoy', idle;
+const app=()=>$('#app');
+function home(){
+  current=null;clearTimeout(idle);window.speechSynthesis?.cancel();if($('#dlg').open)$('#dlg').close();
+  app().innerHTML=`<div style="text-align:center">
+  <div class="orb"></div><h2>Hola, soy tu asistente Forme Salud</h2><p class="mut">Digita tu código para ver tu rutina</p>
+  <p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Código"></p>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'➜'].map(k=>`<button data-k="${k}" class="${k==='➜'?'p':''}">${k}</button>`).join('')}</div>
+  <p id="msg" class="bad"></p>
+  ${S.clientes.length?'':'<p><button id="demo">Cargar un cliente de ejemplo (código 1001)</button></p>'}</div>`;
+  const i=$('#code');
+  const go=()=>{const c=S.clientes.find(c=>c.codigo===i.value.trim());if(!c){$('#msg').textContent='Código no encontrado. Pide ayuda en recepción.';i.value='';return}enter(c)};
+  $$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='➜')go();else if(k==='⌫')i.value=i.value.slice(0,-1);else if(i.value.length<6)i.value+=k});
+  i.onkeydown=e=>{if(e.key==='Enter')go()};
+  if($('#demo'))$('#demo').onclick=async()=>{
+    const c={id:uid(),codigo:'1001',nombre:'Cliente Ejemplo',edad:34,sexo:'F',talla:164,obj:'bajar',nivel:'principiante',dias:5,cond:['rodilla'],notas:'',inicio:iso(add(new Date(),-21)),aval:false,consent:true,
+      medidas:[{fecha:iso(add(new Date(),-21)),peso:74,cintura:88,cadera:104,pecho:95,brazo:30,muslo:59},{fecha:iso(),peso:72.2,cintura:85,cadera:102,pecho:94,brazo:30,muslo:58}],
+      pagos:[{fecha:iso(add(new Date(),-21)),valor:70000,hasta:addMonths(iso(add(new Date(),-21)),1)}],logs:{},plan:[]};
+    c.plan=buildPlan(c);S.clientes.push(c);await save();home()};
+  i.focus();
+}
+function enter(c){
+  current=c;tab='hoy';render();
+  const s=sessionOn(c,new Date()),n=c.nombre.split(' ')[0];
+  say(needsMed(c)?`Hola ${n}. Antes de entrenar, habla con tu entrenador.`:s?`Hola ${n}. Hoy te toca ${s.s.nombre}. Son ${s.s.items.length} ejercicios.`:`Hola ${n}. Hoy es tu día de descanso.`);
+}
+/* Cierra la sesión sola para que nadie vea datos de otra persona */
+function resetIdle(){clearTimeout(idle);if(current)idle=setTimeout(home,180000)}
+['pointerdown','keydown','scroll'].forEach(e=>addEventListener(e,resetIdle,true));
+
+function render(){
+  const c=current,until=paidUntil(c),today=iso();
+  const pay=!until?`<span class="warn">Sin pagos registrados</span>`:until<today?`<span class="bad">Mensualidad vencida el ${until}</span>`:`<span class="${until<=iso(add(new Date(),5))?'warn':'ok'}">Mensualidad al día hasta ${until}</span>`;
+  app().innerHTML=`<div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(c.nombre)}</h2>${pay}</div><div class="row"><button id="speak">🔊 Escuchar</button><button id="out" class="p">Salir</button></div></div>
+  <div class="row" style="margin-bottom:12px">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes'],['avance','Mi avance']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="view"></div>`;
+  $('#out').onclick=home;
+  $('#speak').onclick=()=>{const s=sessionOn(c,new Date());say(needsMed(c)?'Antes de entrenar, habla con tu entrenador.':s?s.s.items.map(i=>{const e=ex(i.ex);return `${e.nombre}, ${i.series>1?i.series+' series de ':''}${i.reps.replace('min','minutos')}`}).join('. '):'Hoy es tu día de descanso.')};
+  $$('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  ({hoy:vToday,semana:vWeek,mes:vMonth,avance:vProgress})[tab]();
+}
+const ex=id=>S.ejercicios.find(e=>e.id===id)||{id,nombre:'Ejercicio retirado',anim:'curl',equipo:'',tip:'',riesgo:[]};
+let otherDay=null;
+function vToday(){
+  const c=current,v=$('#view'),today=iso();
+  if(needsMed(c)){v.innerHTML='<div class="card warn"><h3>Antes de entrenar</h3>Tu entrenador debe confirmar tu autorización médica. Acércate a recepción.</div>';return}
+  let s=sessionOn(c,new Date());
+  if(!s&&otherDay===c.id){for(let i=1;i<8&&!s;i++)s=sessionOn(c,add(new Date(),i))}
+  if(!s){v.innerHTML='<div class="card"><h3>Hoy toca descansar 💤</h3><p class="mut">Hidrátate, camina suave y duerme bien.</p><button id="anyway">Igual vine: mostrar mi próxima rutina</button></div>';$('#anyway').onclick=()=>{otherDay=c.id;render()};return}
+  const log=c.logs[today]??={hechos:{},pesos:{}};
+  const done=s.s.items.filter(i=>log.hechos[i.ex]).length;
+  const last=id=>Object.keys(c.logs).sort().reverse().filter(d=>d<today).map(d=>c.logs[d].pesos[id]).find(Boolean);
+  v.innerHTML=`<div class="card"><h3>${esc(s.s.nombre)}</h3><div class="mut">${esc(s.fase)} · ${done} de ${s.s.items.length} completados</div><progress max="${s.s.items.length}" value="${done}" style="width:100%"></progress>
+  <p class="mut">Calienta 5 minutos. Detente si sientes dolor, mareo o falta de aire.</p></div>
+  <div class="grid">${s.s.items.map(i=>{const e=ex(i.ex),sets=i.series>1?Math.max(2,i.series+s.extra):1;return `<div class="card ${log.hechos[i.ex]?'done':''}">
+   <div data-media="${esc(e.id)}">${figure(e.anim)}</div><h3>${esc(e.nombre)}</h3><div class="mut">${esc(e.equipo)}</div>
+   <p><b>${sets>1?sets+' × ':''}${esc(i.reps)}</b>${i.desc?` · descanso ${i.desc}s`:''}</p><p class="mut">${esc(e.tip)}</p>
+   <div class="row">${e.grupo!=='cardio'?`<input type="number" min="0" step="0.5" style="width:105px" data-w="${esc(i.ex)}" value="${esc(log.pesos[i.ex]||'')}" placeholder="${last(i.ex)?'antes '+esc(last(i.ex)):'kg'}" aria-label="Peso usado en kg">`:''}
+   <button class="${log.hechos[i.ex]?'on':'p'}" data-ok="${esc(i.ex)}">${log.hechos[i.ex]?'✓ Hecho':'Marcar hecho'}</button>
+   ${e.video||e.foto?`<button data-see="${esc(e.id)}">Ver ${e.video?'video':'foto'}</button>`:''}</div></div>`}).join('')}</div>`;
+  $$('[data-ok]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ok;log.hechos[id]=!log.hechos[id];await save();render();
+    if(s.s.items.every(i=>log.hechos[i.ex]))say('Excelente. Terminaste tu rutina de hoy.')});
+  $$('[data-w]').forEach(i=>i.onchange=async()=>{log.pesos[i.dataset.w]=i.value;await save()});
+  $$('[data-see]').forEach(b=>b.onclick=()=>seeMedia(ex(b.dataset.see)));
+  paintPhotos();
+}
+/* Reemplaza la figura por la foto real de la máquina cuando existe */
+async function paintPhotos(){
+  for(const box of $$('[data-media]')){
+    const e=ex(box.dataset.media);if(!e.foto)continue;
+    const b=await getMedia(e.foto);if(!b||!box.isConnected)continue;
+    const img=new Image();img.className='media';img.alt=e.nombre;img.src=URL.createObjectURL(b);img.onload=()=>URL.revokeObjectURL(img.src);
+    box.prepend(img);
+  }
+}
+async function seeMedia(e){
+  const d=$('#dlg'),b=await getMedia(e.video||e.foto);if(!b)return;
+  const url=URL.createObjectURL(b);
+  d.innerHTML=`<h3>${esc(e.nombre)}</h3>${e.video?`<video src="${url}" controls autoplay muted loop playsinline style="width:100%;max-height:70vh"></video>`:`<img src="${url}" alt="" style="width:100%;max-height:70vh;object-fit:contain">`}<p><button class="p">Cerrar</button></p>`;
+  $('button',d).onclick=()=>d.close();d.onclose=()=>{URL.revokeObjectURL(url);d.innerHTML=''};d.showModal();
+}
+function vWeek(){
+  const c=current,now=new Date(),mon=add(now,-((now.getDay()+6)%7));
+  $('#view').innerHTML=needsMed(c)?'<div class="card warn">Pendiente de autorización médica.</div>':`<div class="grid">${[...Array(7)].map((_,i)=>{const d=add(mon,i),s=sessionOn(c,d);return `<div class="card ${iso(d)===iso()?'done':''}"><h3>${WD[d.getDay()]} ${d.getDate()}</h3>${s?`<b>${esc(s.s.nombre)}</b><ul>${s.s.items.map(x=>`<li>${esc(ex(x.ex).nombre)}</li>`).join('')}</ul>`:'<span class="mut">Descanso</span>'}</div>`}).join('')}</div>`;
+}
+const attended=(c,d)=>Object.values(c.logs[d]?.hechos||{}).some(Boolean);
+function vMonth(){
+  const c=current,now=new Date(),y=now.getFullYear(),m=now.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7;
+  $('#view').innerHTML=`<div class="card"><h3>${now.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</h3><div class="cal">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<b>${x}</b>`).join('')}${'<span></span>'.repeat(off)}${[...Array(n)].map((_,i)=>{const d=new Date(y,m,i+1),s=sessionOn(c,d),k=iso(d);return `<div class="${k===iso()?'hoy ':''}${attended(c,k)?'hecho':''}">${i+1}<br><span class="mut">${s&&!needsMed(c)?esc(s.s.nombre):''}</span></div>`}).join('')}</div><p class="mut">En verde: días entrenados.</p></div>`;
+}
+function chart(vals,label){
+  if(vals.length<2)return `<p class="mut">${label}: se necesita una segunda medición para graficar.</p>`;
+  const min=Math.min(...vals),max=Math.max(...vals),r=max-min||1;
+  const pts=vals.map((v,i)=>`${20+i*(360/(vals.length-1))},${100-(v-min)/r*75}`).join(' ');
+  return `<p>${label}: <b>${vals[0]} → ${vals.at(-1)}</b></p><svg viewBox="0 0 400 120" width="100%" role="img" aria-label="${label}"><polyline points="${pts}" fill="none" stroke="#19e0c4" stroke-width="3"/></svg>`;
+}
+function vProgress(){
+  const c=current,days=Object.keys(c.logs).filter(d=>attended(c,d)),mes=iso().slice(0,7);
+  const w=c.medidas.map(m=>m.peso).filter(Boolean),ci=c.medidas.map(m=>m.cintura).filter(Boolean);
+  $('#view').innerHTML=`<div class="grid"><div class="card">Entrenos este mes<div class="kpi">${days.filter(d=>d.startsWith(mes)).length}</div></div><div class="card">Entrenos totales<div class="kpi">${days.length}</div></div><div class="card">Inicio<div class="kpi">${esc(c.inicio)}</div></div></div>
+  <div class="card">${chart(w,'Peso (kg)')}${chart(ci,'Cintura (cm)')}</div>`;
+}
+
+/* ---------- administrador ---------- */
+let unlocked=false;
+function admin(){
+  clearTimeout(idle);current=null;
+  if(!unlocked){app().innerHTML=`<div class="card" style="max-width:340px;margin:auto"><h3>Acceso administrador</h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN (inicial 1234)"> <button class="p" id="in">Entrar</button><p id="msg" class="bad"></p></div>`;
+    const go=()=>{if($('#pin').value===S.pin){unlocked=true;admin()}else $('#msg').textContent='PIN incorrecto'};$('#in').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go()};$('#pin').focus();return}
+  const t=iso(),mes=t.slice(0,7),cl=S.clientes;
+  const activos=cl.filter(c=>paidUntil(c)>=t),vencidos=cl.filter(c=>paidUntil(c)<t),ingresos=cl.flatMap(c=>c.pagos).filter(p=>p.fecha.startsWith(mes)).reduce((a,p)=>a+p.valor,0);
+  const lastVisit=c=>Object.keys(c.logs).filter(d=>attended(c,d)).sort().at(-1)||'';
+  const ausentes=activos.filter(c=>(lastVisit(c)||c.inicio)<iso(add(new Date(),-7)));
+  const acc=[vencidos.length&&`Cobrar o recuperar ${vencidos.length} cliente(s) con mensualidad vencida: ${vencidos.map(c=>c.nombre).join(', ')}.`,
+    ausentes.length&&`Llamar a ${ausentes.length} cliente(s) sin entrenar hace más de 7 días: ${ausentes.map(c=>c.nombre).join(', ')}.`,
+    cl.some(needsMed)&&`Pedir autorización médica a: ${cl.filter(needsMed).map(c=>c.nombre).join(', ')}.`].filter(Boolean);
+  app().innerHTML=`<div class="grid"><div class="card">Clientes activos<div class="kpi">${activos.length}</div></div><div class="card">Vencidos<div class="kpi">${vencidos.length}</div></div><div class="card">Ingresos del mes<div class="kpi">${money(ingresos)}</div></div><div class="card">Asistieron hoy<div class="kpi">${cl.filter(c=>attended(c,t)).length}</div></div></div>
+  ${acc.length?`<div class="card"><h3>Acciones recomendadas</h3><ul>${acc.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>Clientes</h3><button class="p" id="new">+ Nuevo cliente</button></div>
+  <div class="scroll"><table><tr><th>Código</th><th>Nombre</th><th>Pagado hasta</th><th>Última visita</th><th></th></tr>${cl.map(c=>`<tr><td>${esc(c.codigo)}</td><td>${esc(c.nombre)}</td><td class="${paidUntil(c)<t?'bad':''}">${paidUntil(c)||'—'}</td><td>${lastVisit(c)||'—'}</td><td><button data-c="${c.id}">Abrir</button></td></tr>`).join('')}</table></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>Máquinas y ejercicios</h3><button id="newex">+ Nuevo ejercicio o máquina</button></div>
+  <p class="mut">Sube la foto o el video de cada máquina de Forme Salud. Desactiva lo que no tengas.</p>
+  <div class="scroll"><table><tr><th>Ejercicio</th><th>Grupo</th><th>Equipo</th><th>Foto / video</th><th></th></tr>${S.ejercicios.map(e=>`<tr class="${e.activo?'':'mut'}"><td>${esc(e.nombre)}${e.activo?'':' (inactivo)'}</td><td>${e.grupo}</td><td>${esc(e.equipo)}</td><td>${e.foto?'📷':''} ${e.video?'🎬':''}</td><td><button data-e="${e.id}">Editar</button></td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>Seguridad y copias</h3><div class="row"><button id="exp">Descargar copia de seguridad</button><label class="chk">Restaurar: <input type="file" id="imp" accept=".json"></label><button id="pinb">Cambiar PIN</button><button id="lock">Cerrar administrador</button></div></div>`;
+  $('#new').onclick=()=>editClient();$$('[data-c]').forEach(b=>b.onclick=()=>editClient(S.clientes.find(c=>c.id===b.dataset.c)));
+  $('#newex').onclick=()=>editEx();$$('[data-e]').forEach(b=>b.onclick=()=>editEx(ex(b.dataset.e)));
+  $('#lock').onclick=()=>{unlocked=false;home()};
+  $('#pinb').onclick=async()=>{const p=prompt('Nuevo PIN (mínimo 4 números)');if(p&&/^\d{4,}$/.test(p)){S.pin=p;await save();alert('PIN cambiado')}else if(p!==null)alert('PIN no válido')};
+  $('#exp').onclick=backup;$('#imp').onchange=e=>restore(e.target.files[0]);
+}
+
+function nextCode(){let c;do c=String(1000+Math.floor(Math.random()*9000));while(S.clientes.some(x=>x.codigo===c));return c}
+function editClient(c){
+  const nuevo=!c;
+  c??={id:uid(),codigo:nextCode(),nombre:'',documento:'',telefono:'',edad:'',sexo:'F',talla:'',obj:'salud',nivel:'principiante',dias:3,cond:[],notas:'',inicio:iso(),aval:false,consent:false,medidas:[],pagos:[],logs:{},plan:[]};
+  const f=(n,l,type='text',extra='')=>`<label>${l}<input name="${n}" type="${type}" value="${esc(c[n])}" ${extra}></label>`;
+  const sel=(n,l,o)=>`<label>${l}<select name="${n}">${Object.entries(o).map(([k,v])=>`<option value="${k}" ${String(c[n])===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
+  const m=c.medidas.at(-1)||{};
+  app().innerHTML=`<p><button id="back">← Volver</button></p><form id="f">
+  <div class="card"><h3>Datos personales</h3><div class="grid">${f('nombre','Nombre completo','text','required')}${f('codigo','Código de ingreso (4 a 6 números)','text','required pattern="[0-9]{4,6}"')}${f('documento','Documento')}${f('telefono','Teléfono','tel')}${f('edad','Edad','number','required min="10" max="100"')}${sel('sexo','Sexo',{F:'Femenino',M:'Masculino',O:'Otro'})}${f('inicio','Fecha de inicio','date','required')}</div></div>
+  <div class="card"><h3>Salud y objetivo</h3><div class="grid">${f('talla','Estatura (cm)','number','min="100" max="230"')}${sel('obj','Objetivo',OBJ)}${sel('nivel','Nivel',{principiante:'Principiante',intermedio:'Intermedio',avanzado:'Avanzado'})}${sel('dias','Días por semana',{2:2,3:3,4:4,5:5,6:6})}</div>
+  <p class="row">${Object.entries(COND).map(([k,v])=>`<label class="chk"><input type="checkbox" name="cond" value="${k}" ${c.cond.includes(k)?'checked':''}> ${v}</label>`).join('')}</p>
+  <label>Notas (medicamentos, cirugías, alergias)<textarea name="notas">${esc(c.notas)}</textarea></label>
+  <p><label class="chk"><input type="checkbox" name="aval" ${c.aval?'checked':''}> Tiene autorización médica (obligatoria con hipertensión, cardiopatía o embarazo)</label></p>
+  <label class="chk"><input type="checkbox" name="consent" required ${c.consent?'checked':''}> La persona autoriza por escrito el tratamiento de sus datos, incluidos los de salud (Ley 1581 de 2012)</label></div>
+  <div class="card"><h3>Nueva medición ${m.fecha?`<span class="mut">(última: ${m.fecha})</span>`:''}</h3><div class="grid">${[['peso','Peso (kg)'],['cintura','Cintura'],['cadera','Cadera'],['pecho','Pecho'],['brazo','Brazo'],['muslo','Muslo']].map(([k,l])=>`<label>${l}<input name="m_${k}" type="number" step="0.1" min="0" placeholder="${esc(m[k]||'')}"></label>`).join('')}</div>${imc(c)?`<p class="mut">IMC actual: ${imc(c).toFixed(1)}</p>`:''}</div>
+  <div class="card"><h3>Registrar pago</h3><div class="grid"><label>Valor<input name="pvalor" type="number" min="0"></label><label>Meses<input name="pmeses" type="number" min="1" max="12" value="1"></label></div>
+  ${c.pagos.length?`<table><tr><th>Fecha</th><th>Valor</th><th>Cubre hasta</th></tr>${c.pagos.map(p=>`<tr><td>${p.fecha}</td><td>${money(p.valor)}</td><td>${p.hasta}</td></tr>`).join('')}</table>`:''}</div>
+  <div class="card"><h3>Rutina</h3>${c.plan.map((d,i)=>`<h4>Sesión ${i+1}: ${esc(d.nombre)}</h4><div class="scroll"><table>${d.items.map((it,j)=>`<tr><td><select data-p="${i},${j},ex">${allowed(c).concat(allowed(c).some(e=>e.id===it.ex)?[]:[ex(it.ex)]).map(e=>`<option value="${e.id}" ${e.id===it.ex?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></td><td><input data-p="${i},${j},series" type="number" min="1" style="width:70px" value="${it.series}" aria-label="Series"></td><td><input data-p="${i},${j},reps" style="width:90px" value="${esc(it.reps)}" aria-label="Repeticiones"></td></tr>`).join('')}</table></div>`).join('')||'<p class="mut">Se genera automáticamente al guardar.</p>'}
+  <label class="chk"><input type="checkbox" name="regen"> Generar de nuevo la rutina al guardar</label></div>
+  <div class="row"><button class="p">Guardar</button>${nuevo?'':'<button type="button" class="d" id="del">Eliminar cliente</button>'}</div></form>`;
+  $('#back').onclick=admin;
+  if($('#del'))$('#del').onclick=async()=>{if(confirm('¿Eliminar este cliente y todo su historial?')){S.clientes=S.clientes.filter(x=>x.id!==c.id);await save();admin()}};
+  $('#f').onsubmit=async ev=>{
+    ev.preventDefault();const d=new FormData(ev.target),n=structuredClone(c);
+    for(const k of ['nombre','codigo','documento','telefono','sexo','obj','nivel','inicio','notas','edad','talla','dias'])n[k]=d.get(k);
+    n.edad=+n.edad;n.talla=+n.talla;n.dias=+n.dias;n.cond=d.getAll('cond');n.aval=d.has('aval');n.consent=d.has('consent');
+    if(S.clientes.some(x=>x.id!==n.id&&x.codigo===n.codigo))return alert('Ese código ya lo usa otro cliente.');
+    const med={fecha:iso()};for(const k of ['peso','cintura','cadera','pecho','brazo','muslo'])if(d.get('m_'+k))med[k]=+d.get('m_'+k);
+    if(Object.keys(med).length>1){const i=n.medidas.findIndex(x=>x.fecha===med.fecha);if(i<0)n.medidas.push(med);else Object.assign(n.medidas[i],med)}
+    if(+d.get('pvalor')>0){const prev=paidUntil(n),from=prev>iso()?prev:iso();n.pagos.push({fecha:iso(),valor:+d.get('pvalor'),hasta:addMonths(from,+d.get('pmeses')||1)})}
+    $$('[data-p]').forEach(el=>{const[i,j,k]=el.dataset.p.split(',');n.plan[i].items[j][k]=k==='series'?+el.value:el.value});
+    /* Si cambian salud, objetivo, nivel o días, la rutina anterior deja de servir */
+    const changed=['obj','nivel','dias','edad'].some(k=>n[k]!==c[k])||n.cond.join()!==c.cond.join();
+    if(d.has('regen')||!n.plan.length||changed)n.plan=buildPlan(n);
+    const i=S.clientes.findIndex(x=>x.id===n.id);if(i<0)S.clientes.push(n);else S.clientes[i]=n;
+    await save();alert(`Guardado. Código de ingreso: ${n.codigo}`);editClient(n);
+  };
+}
+
+function editEx(e){
+  const d=$('#dlg'),nuevo=!e;
+  e??={id:uid(),nombre:'',grupo:'pierna',anim:'squat',equipo:'',riesgo:[],tip:'',activo:true};
+  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+  d.innerHTML=`<form><h3>${nuevo?'Nuevo':'Editar'} ejercicio</h3><div class="grid">
+  <label>Nombre<input name="nombre" required value="${esc(e.nombre)}"></label><label>Máquina / equipo<input name="equipo" value="${esc(e.equipo)}"></label>
+  <label>Grupo<select name="grupo">${opt(['cardio','pierna','pecho','espalda','hombro','brazo','core'],e.grupo)}</select></label>
+  <label>Animación<select name="anim">${opt(Object.keys(POSE),e.anim)}</select></label>
+  <label>Foto<input type="file" name="foto" accept="image/*"></label><label>Video<input type="file" name="video" accept="video/*"></label></div>
+  <label>Indicación<textarea name="tip">${esc(e.tip)}</textarea></label>
+  <p>No recomendado con:</p><p class="row">${Object.entries(COND).map(([k,v])=>`<label class="chk"><input type="checkbox" name="riesgo" value="${k}" ${e.riesgo.includes(k)?'checked':''}> ${v}</label>`).join('')}</p>
+  <p><label class="chk"><input type="checkbox" name="activo" ${e.activo?'checked':''}> Disponible en el gimnasio</label></p>
+  <div class="row"><button class="p">Guardar</button><button type="button" id="x">Cancelar</button></div></form>`;
+  d.onclose=null;d.showModal();$('#x').onclick=()=>d.close();
+  $('form',d).onsubmit=async ev=>{
+    ev.preventDefault();const f=new FormData(ev.target);
+    const n={...e,nombre:f.get('nombre'),equipo:f.get('equipo'),grupo:f.get('grupo'),anim:f.get('anim'),tip:f.get('tip'),riesgo:f.getAll('riesgo'),activo:f.has('activo')};
+    try{for(const k of ['foto','video']){const file=f.get(k);if(file?.size){const key=k+'_'+n.id;await putMedia(key,file);n[k]=key}}}
+    catch{return alert('No se pudo guardar el archivo. Revisa el espacio libre del equipo.')}
+    const i=S.ejercicios.findIndex(x=>x.id===n.id);if(i<0)S.ejercicios.push(n);else S.ejercicios[i]=n;
+    /* Quita de las rutinas lo que ahora está inactivo o contraindicado */
+    for(const c of S.clientes)if(c.plan.some(s=>s.items.some(x=>x.ex===n.id&&(!n.activo||n.riesgo.some(r=>c.cond.includes(r))))))c.plan=buildPlan(c);
+    await save();d.close();admin();
+  };
+}
+
+/* ---------- copia de seguridad (incluye fotos y videos) ---------- */
+const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+async function backup(){
+  const media={};
+  for(const e of S.ejercicios)for(const k of [e.foto,e.video])if(k){const b=await getMedia(k);if(b)media[k]=await toData(b)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({state:S,media})],{type:'application/json'}));
+  a.download=`formesalud-copia-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+async function restore(file){
+  if(!file||!confirm('Esto reemplaza todos los datos actuales. ¿Continuar?'))return;
+  try{const j=JSON.parse(await file.text());if(!Array.isArray(j.state?.clientes)||!Array.isArray(j.state?.ejercicios))throw 0;
+    for(const[k,v]of Object.entries(j.media||{}))if(v.startsWith('data:'))await putMedia(k,await(await fetch(v)).blob());
+    S=j.state;await save();alert('Copia restaurada');admin()}
+  catch{alert('El archivo no es una copia válida.')}
+}
+
+/* ---------- arranque ---------- */
+$('#bHome').onclick=()=>{unlocked=false;home()};
+$('#bAdmin').onclick=admin;
+(async()=>{
+  try{db=await openDB();const s=await tx('kv','readonly',x=>x.get('state'));if(s)S=s;else{S.ejercicios=structuredClone(BASE);await save()}home();requestAnimationFrame(tick)}
+  catch{$('#app').innerHTML='<div class="card bad">No se pudo abrir la base de datos. Usa Chrome o Edge, sin modo incógnito.</div>'}
+})();
+</script>
+</body>
+</html>
