@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Forme Salud · Asistente</title>
+<title>Gimnasio Forma y Salud</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png"><meta name="theme-color" content="#0d0d0f">
 <style>
-:root{--bg:#07121a;--card:#0f2230;--line:#1e3a4d;--txt:#e8f4f8;--mut:#8fb0c0;--acc:#19e0c4;--warn:#ffb020;--bad:#ff5d6c}
+:root{--bg:#0d0d0f;--card:#1b1c20;--line:#34363d;--txt:#f4f4f2;--mut:#a9abb3;--acc:#ffd21f;--warn:#ffb020;--bad:#ff5d6c}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% -10%,#12374a,var(--bg) 60%) fixed;color:var(--txt);min-height:100vh}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% -10%,#3a3208,var(--bg) 60%) fixed;color:var(--txt);min-height:100vh}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
 header b{letter-spacing:2px;color:var(--acc)}
 main{max-width:1000px;margin:auto;padding:18px}
-button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);background:#0a1a25;color:var(--txt);padding:10px 12px}
+button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);background:#121316;color:var(--txt);padding:10px 12px}
 button{cursor:pointer;background:var(--card)}
-button.p{background:var(--acc);color:#032019;border-color:var(--acc);font-weight:700}
+button.p{background:var(--acc);color:#1d1600;border-color:var(--acc);font-weight:700}
 button.on{border-color:var(--acc);color:var(--acc)}
 button.d{color:var(--bad)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -23,33 +24,36 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)
 label.chk{flex-direction:row;align-items:center;color:var(--txt)}
 .mut{color:var(--mut)}.warn{color:var(--warn)}.bad{color:var(--bad)}.ok{color:var(--acc)}
 h2,h3{margin:4px 0 12px}
-.orb{width:130px;height:130px;border-radius:50%;margin:6px auto 18px;background:radial-gradient(circle,#19e0c4 0,#0b6f73 35%,#07121a 70%);box-shadow:0 0 50px #19e0c488;animation:p 2.6s infinite ease-in-out}
+.orb{width:130px;height:130px;border-radius:50%;margin:6px auto 18px;background:radial-gradient(circle,#ffd21f 0,#a3540f 35%,#0d0d0f 70%);box-shadow:0 0 50px #ffd21f88;animation:p 2.6s infinite ease-in-out}
 .orb.talk{animation-duration:.5s}
-@keyframes p{50%{transform:scale(1.09);box-shadow:0 0 80px #19e0c4bb}}
+@keyframes p{50%{transform:scale(1.09);box-shadow:0 0 80px #ffd21fbb}}
 .pad{display:grid;grid-template-columns:repeat(3,90px);gap:10px;justify-content:center}
 .pad button{height:70px;font-size:26px}
 #code{font-size:34px;text-align:center;letter-spacing:12px;width:290px}
-.media{width:100%;height:170px;object-fit:contain;background:#06101a;border-radius:10px}
+.media{width:100%;height:170px;object-fit:contain;background:#101114;border-radius:10px}
 .done{outline:2px solid var(--acc)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left}
 .scroll{overflow-x:auto}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px}
 .cal div{border:1px solid var(--line);border-radius:8px;padding:6px;min-height:58px;overflow:hidden}
-.cal .hoy{border-color:var(--acc)}.cal .hecho{background:#11483f}
+.cal .hoy{border-color:var(--acc)}.cal .hecho{background:#4d4210}
 .kpi{font-size:28px;font-weight:800;color:var(--acc)}
 dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(720px,94vw)}
+.logo{height:34px;border-radius:50%;vertical-align:middle;margin-right:8px}.thumb{width:74px;height:56px;object-fit:cover;border-radius:8px}
+a.btn{display:inline-block;text-decoration:none;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 dialog::backdrop{background:#000a}
 </style>
 </head>
 <body>
 <header>
-  <b>FORME SALUD</b>
+  <b><img class="logo" id="logo" alt="">FORMA Y SALUD</b>
   <div class="row"><button id="bHome">Inicio</button><button id="bAdmin">Administrador</button></div>
 </header>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
 
+<script src="fotos.js"></script>
 <script>
 "use strict";
 /* ---------- utilidades ---------- */
@@ -63,6 +67,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 /* Si el mes destino es más corto, usa su último día */
 const addMonths=(s,n)=>{const d=day(s),x=new Date(d.getFullYear(),d.getMonth()+n,1);x.setDate(Math.min(d.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return iso(x)};
+
+const FOTOS_OK=typeof FOTOS!=='undefined'?FOTOS:{};
+function FOTO_DE(id){const k={laterales:'biceps',biceps:'hombro'}[id]||id;return FOTOS_OK[k]?'img:'+k:undefined}
 
 /* ---------- catálogo ----------
  [id, nombre, grupo, animación, equipo, zonas de riesgo, indicación] */
@@ -86,20 +93,32 @@ const BASE=[
  ['triceps','Tríceps en polea','brazo','pushdown','Polea alta','','Solo se mueve el antebrazo.'],
  ['plancha','Plancha','core','plank','Colchoneta','presion,embarazo','Cuerpo en línea, respira.'],
  ['abd','Abdominal corto','core','crunch','Colchoneta','espalda,embarazo','Sube con el abdomen, no con el cuello.'],
+ ['pressbanca','Press de banca plano','pecho','bench','Banco plano con barra','hombro,presion','Baja la barra al pecho; pide ayuda con peso alto.'],
+ ['pressinc','Press inclinado con barra','pecho','incline','Banco inclinado con barra','hombro,presion','Espalda apoyada, barra a la parte alta del pecho.'],
+ ['hack','Sentadilla hack','pierna','squat','Máquina hack','rodilla,espalda,embarazo','Espalda pegada al respaldo.'],
+ ['hiper','Hiperextensión lumbar','espalda','hinge','Banco romano','espalda,embarazo,presion','Sube hasta alinear el cuerpo, sin pasarte.'],
+ ['rodillas','Elevación de rodillas en torre','core','knees','Torre de fondos','hombro,espalda,embarazo','Sube las rodillas sin balancearte.'],
+ ['saco','Saco de boxeo','cardio','punch','Saco','cardio,presion,hombro,embarazo','Golpes continuos con guantes o vendas.'],
  ['birddog','Perro-pájaro','core','birddog','Colchoneta','','Extiende brazo y pierna contrarios.'],
-].map(([id,nombre,grupo,anim,equipo,riesgo,tip])=>({id,nombre,grupo,anim,equipo,riesgo:riesgo?riesgo.split(','):[],tip,activo:true}));
+].map(([id,nombre,grupo,anim,equipo,riesgo,tip])=>({id,nombre,grupo,anim,equipo,riesgo:riesgo?riesgo.split(','):[],tip,activo:id!=='cinta',foto:FOTO_DE(id)}));
 
 const COND={presion:'Hipertensión',cardio:'Enfermedad cardíaca',diabetes:'Diabetes',asma:'Asma',rodilla:'Lesión de rodilla',espalda:'Dolor lumbar / columna',hombro:'Lesión de hombro',embarazo:'Embarazo'};
 const OBJ={salud:'Salud general',bajar:'Bajar de peso',masa:'Ganar masa muscular',fuerza:'Fuerza'};
 const DIAS={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
 
 /* ---------- base de datos (IndexedDB, admite fotos y videos) ---------- */
-let db, S={clientes:[],ejercicios:[],pin:'1234'};
+let db, S={clientes:[],ejercicios:[],pin:'1234',ver:2,redes:{},url:''};
 const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('formesalud',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('media')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(st,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
-const save=()=>tx('kv','readwrite',s=>s.put(S,'state'));
+let save=()=>tx('kv','readwrite',s=>s.put(S,'state'));
 const putMedia=(k,b)=>tx('media','readwrite',s=>s.put(b,k));
 const getMedia=k=>tx('media','readonly',s=>s.get(k));
+/* Dirección de una foto o video: incluida en la app (img:) o subida en este equipo */
+async function mediaURL(k){
+  if(!k)return '';
+  if(k.startsWith('img:'))return FOTOS_OK[k.slice(4)]||'';
+  const b=await getMedia(k);return b?URL.createObjectURL(b):'';
+}
 
 /* ---------- reglas de entrenamiento ---------- */
 const imc=c=>c.medidas?.length&&c.talla?(c.medidas.at(-1).peso/((c.talla/100)**2)):0;
@@ -154,6 +173,10 @@ const POSE={
  pulldown:[sitB([102,45],[108,15]),sitB([65,110],[98,85])],
  row:[sitB([115,90],[145,92]),sitB([55,100],[95,105])],
  ohp:[sitB([108,90],[105,60]),sitB([95,42],[92,10])],
+ bench:[P([40,120],[62,125],[115,128],[60,150],[68,112],[140,110],[150,175]),P([40,120],[62,125],[115,128],[64,98],[66,68],[140,110],[150,175])],
+ incline:[P([55,70],[70,90],[108,128],[68,118],[82,88],[138,118],[145,175]),P([55,70],[70,90],[108,128],[82,66],[94,40],[138,118],[145,175])],
+ knees:[P([100,35],[100,60],[100,110],[120,85],[138,80],[102,145],[102,178]),P([100,35],[100,60],[100,110],[120,85],[138,80],[135,100],[132,135])],
+ punch:[P([90,35],[92,60],[95,110],[105,85],[118,62],[115,142],[120,180],[80,88],[105,70],[80,142],[70,180]),P([105,35],[105,60],[98,110],[132,62],[165,60],[115,142],[120,180],[85,88],[108,70],[80,142],[70,180])],
  raise:[stand,P([100,30],[100,55],[100,105],[125,60],[150,55],[102,142],[102,180])],
  curl:[stand,P([100,30],[100,55],[100,105],[102,85],[122,65],[102,142],[102,180])],
  pushdown:[P([100,30],[100,55],[100,105],[105,85],[125,68],[102,142],[102,180]),P([100,30],[100,55],[100,105],[105,85],[108,115],[102,142],[102,180])],
@@ -162,7 +185,7 @@ const POSE={
  birddog:[P([50,95],[70,105],[125,105],[70,138],[70,170],[125,170],[160,170]),P([45,95],[70,105],[125,105],[45,105],[15,100],[155,105],[188,100],[70,138],[70,170],[125,170],[160,170])],
 };
 const LINES=[[1,2],[1,3],[3,4],[2,5],[5,6],[1,7],[7,8],[2,9],[9,10]];
-const figure=a=>`<svg class="media" viewBox="0 0 200 200" data-anim="${esc(a)}" role="img" aria-label="Animación del ejercicio"><path d="M10 188H190" stroke="#1e3a4d" stroke-width="3"/><path class="b" fill="none" stroke="#19e0c4" stroke-width="7" stroke-linecap="round"/><circle r="12" fill="#19e0c4"/></svg>`;
+const figure=a=>`<svg class="media" viewBox="0 0 200 200" data-anim="${esc(a)}" role="img" aria-label="Animación del ejercicio"><path d="M10 188H190" stroke="#34363d" stroke-width="3"/><path class="b" fill="none" stroke="#ffd21f" stroke-width="7" stroke-linecap="round"/><circle r="12" fill="#ffd21f"/></svg>`;
 function tick(t){
   const f=(1-Math.cos(t/600))/2;
   for(const el of $$('svg[data-anim]')){
@@ -187,17 +210,20 @@ function say(t){
 let current=null, tab='hoy', idle;
 const app=()=>$('#app');
 function home(){
-  current=null;clearTimeout(idle);window.speechSynthesis?.cancel();if($('#dlg').open)$('#dlg').close();
+  if(phone){enter(phone);return}
+  current=null;clearTimeout(idle);clearInterval(timer);window.speechSynthesis?.cancel();if($('#dlg').open)$('#dlg').close();
   app().innerHTML=`<div style="text-align:center">
   <div class="orb"></div><h2>Hola, soy tu asistente Forme Salud</h2><p class="mut">Digita tu código para ver tu rutina</p>
   <p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Código"></p>
   <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'➜'].map(k=>`<button data-k="${k}" class="${k==='➜'?'p':''}">${k}</button>`).join('')}</div>
   <p id="msg" class="bad"></p>
-  ${S.clientes.length?'':'<p><button id="demo">Cargar un cliente de ejemplo (código 1001)</button></p>'}</div>`;
+  ${S.clientes.length?'':'<p><button id="demo">Cargar un cliente de ejemplo (código 1001)</button></p><p><input id="link" placeholder="¿Tienes tu enlace? Pégalo aquí" style="width:290px"></p>'}
+  ${socials()}</div>`;
   const i=$('#code');
   const go=()=>{const c=S.clientes.find(c=>c.codigo===i.value.trim());if(!c){$('#msg').textContent='Código no encontrado. Pide ayuda en recepción.';i.value='';return}enter(c)};
   $$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='➜')go();else if(k==='⌫')i.value=i.value.slice(0,-1);else if(i.value.length<6)i.value+=k});
   i.onkeydown=e=>{if(e.key==='Enter')go()};
+  if($('#link'))$('#link').onchange=e=>{const h=e.target.value.split('#r=')[1];if(h){location.hash='r='+h.trim();location.reload()}else $('#msg').textContent='Ese enlace no es válido.'};
   if($('#demo'))$('#demo').onclick=async()=>{
     const c={id:uid(),codigo:'1001',nombre:'Cliente Ejemplo',edad:34,sexo:'F',talla:164,obj:'bajar',nivel:'principiante',dias:5,cond:['rodilla'],notas:'',inicio:iso(add(new Date(),-21)),aval:false,consent:true,
       medidas:[{fecha:iso(add(new Date(),-21)),peso:74,cintura:88,cadera:104,pecho:95,brazo:30,muslo:59},{fecha:iso(),peso:72.2,cintura:85,cadera:102,pecho:94,brazo:30,muslo:58}],
@@ -211,15 +237,16 @@ function enter(c){
   say(needsMed(c)?`Hola ${n}. Antes de entrenar, habla con tu entrenador.`:s?`Hola ${n}. Hoy te toca ${s.s.nombre}. Son ${s.s.items.length} ejercicios.`:`Hola ${n}. Hoy es tu día de descanso.`);
 }
 /* Cierra la sesión sola para que nadie vea datos de otra persona */
-function resetIdle(){clearTimeout(idle);if(current)idle=setTimeout(home,180000)}
+function resetIdle(){clearTimeout(idle);if(current&&!phone)idle=setTimeout(home,180000)}
 ['pointerdown','keydown','scroll'].forEach(e=>addEventListener(e,resetIdle,true));
 
 function render(){
   const c=current,until=paidUntil(c),today=iso();
   const pay=!until?`<span class="warn">Sin pagos registrados</span>`:until<today?`<span class="bad">Mensualidad vencida el ${until}</span>`:`<span class="${until<=iso(add(new Date(),5))?'warn':'ok'}">Mensualidad al día hasta ${until}</span>`;
-  app().innerHTML=`<div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(c.nombre)}</h2>${pay}</div><div class="row"><button id="speak">🔊 Escuchar</button><button id="out" class="p">Salir</button></div></div>
+  app().innerHTML=`<div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(c.nombre)}</h2>${pay}</div><div class="row"><button id="speak">🔊 Escuchar</button>${phone?'<button id="send" class="p">Enviar mi avance</button>':'<button id="out" class="p">Salir</button>'}</div></div>${socials()}
   <div class="row" style="margin-bottom:12px">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes'],['avance','Mi avance']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="view"></div>`;
-  $('#out').onclick=home;
+  if($('#out'))$('#out').onclick=home;
+  if($('#send'))$('#send').onclick=()=>shareText('Mi avance Forma y Salud. Código para el gimnasio:\n'+'FYSA:'+b64(new TextEncoder().encode(JSON.stringify({id:c.id,logs:c.logs}))),S.redes.whatsapp);
   $('#speak').onclick=()=>{const s=sessionOn(c,new Date());say(needsMed(c)?'Antes de entrenar, habla con tu entrenador.':s?s.s.items.map(i=>{const e=ex(i.ex);return `${e.nombre}, ${i.series>1?i.series+' series de ':''}${i.reps.replace('min','minutos')}`}).join('. '):'Hoy es tu día de descanso.')};
   $$('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   ({hoy:vToday,semana:vWeek,mes:vMonth,avance:vProgress})[tab]();
@@ -236,13 +263,14 @@ function vToday(){
   const done=s.s.items.filter(i=>log.hechos[i.ex]).length;
   const last=id=>Object.keys(c.logs).sort().reverse().filter(d=>d<today).map(d=>c.logs[d].pesos[id]).find(Boolean);
   v.innerHTML=`<div class="card"><h3>${esc(s.s.nombre)}</h3><div class="mut">${esc(s.fase)} · ${done} de ${s.s.items.length} completados</div><progress max="${s.s.items.length}" value="${done}" style="width:100%"></progress>
-  <p class="mut">Calienta 5 minutos. Detente si sientes dolor, mareo o falta de aire.</p></div>
+  <p class="mut">Calienta 5 minutos. Detente si sientes dolor, mareo o falta de aire.</p><button class="p" id="guide">▶ Guíame con voz</button></div>
   <div class="grid">${s.s.items.map(i=>{const e=ex(i.ex),sets=i.series>1?Math.max(2,i.series+s.extra):1;return `<div class="card ${log.hechos[i.ex]?'done':''}">
    <div data-media="${esc(e.id)}">${figure(e.anim)}</div><h3>${esc(e.nombre)}</h3><div class="mut">${esc(e.equipo)}</div>
    <p><b>${sets>1?sets+' × ':''}${esc(i.reps)}</b>${i.desc?` · descanso ${i.desc}s`:''}</p><p class="mut">${esc(e.tip)}</p>
    <div class="row">${e.grupo!=='cardio'?`<input type="number" min="0" step="0.5" style="width:105px" data-w="${esc(i.ex)}" value="${esc(log.pesos[i.ex]||'')}" placeholder="${last(i.ex)?'antes '+esc(last(i.ex)):'kg'}" aria-label="Peso usado en kg">`:''}
    <button class="${log.hechos[i.ex]?'on':'p'}" data-ok="${esc(i.ex)}">${log.hechos[i.ex]?'✓ Hecho':'Marcar hecho'}</button>
    ${e.video||e.foto?`<button data-see="${esc(e.id)}">Ver ${e.video?'video':'foto'}</button>`:''}</div></div>`}).join('')}</div>`;
+  $('#guide').onclick=()=>{const n=s.s.items.findIndex(i=>!log.hechos[i.ex]);guide(c,s,log,Math.max(0,n))};
   $$('[data-ok]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ok;log.hechos[id]=!log.hechos[id];await save();render();
     if(s.s.items.every(i=>log.hechos[i.ex]))say('Excelente. Terminaste tu rutina de hoy.')});
   $$('[data-w]').forEach(i=>i.onchange=async()=>{log.pesos[i.dataset.w]=i.value;await save()});
@@ -252,18 +280,39 @@ function vToday(){
 /* Reemplaza la figura por la foto real de la máquina cuando existe */
 async function paintPhotos(){
   for(const box of $$('[data-media]')){
-    const e=ex(box.dataset.media);if(!e.foto)continue;
-    const b=await getMedia(e.foto);if(!b||!box.isConnected)continue;
-    const img=new Image();img.className='media';img.alt=e.nombre;img.src=URL.createObjectURL(b);img.onload=()=>URL.revokeObjectURL(img.src);
-    box.prepend(img);
+    const e=ex(box.dataset.media),url=await mediaURL(e.foto);
+    if(!url||!box.isConnected)continue;
+    const img=new Image();img.className='media';img.alt=e.nombre;img.src=url;box.prepend(img);
   }
 }
 async function seeMedia(e){
-  const d=$('#dlg'),b=await getMedia(e.video||e.foto);if(!b)return;
-  const url=URL.createObjectURL(b);
+  const d=$('#dlg'),url=await mediaURL(e.video||e.foto);if(!url)return;
   d.innerHTML=`<h3>${esc(e.nombre)}</h3>${e.video?`<video src="${url}" controls autoplay muted loop playsinline style="width:100%;max-height:70vh"></video>`:`<img src="${url}" alt="" style="width:100%;max-height:70vh;object-fit:contain">`}<p><button class="p">Cerrar</button></p>`;
-  $('button',d).onclick=()=>d.close();d.onclose=()=>{URL.revokeObjectURL(url);d.innerHTML=''};d.showModal();
+  $('button',d).onclick=()=>d.close();d.onclose=()=>{if(url.startsWith('blob:'))URL.revokeObjectURL(url);d.innerHTML=''};d.showModal();
 }
+
+/* ---------- guía por voz, ejercicio por ejercicio ---------- */
+let timer;
+const phrase=(e,sets,i)=>`${e.nombre}. ${sets>1?sets+' series de ':''}${String(i.reps).replace('min','minutos').replace(/ s$/,' segundos')}. ${e.tip}`;
+async function guide(c,s,log,n){
+  clearInterval(timer);const d=$('#dlg');
+  if(n>=s.s.items.length){d.close();say('Excelente trabajo. Terminaste tu rutina de hoy.');return}
+  const i=s.s.items[n],e=ex(i.ex),sets=i.series>1?Math.max(2,i.series+s.extra):1,url=await mediaURL(e.foto);
+  d.innerHTML=`<p class="mut">Ejercicio ${n+1} de ${s.s.items.length}</p><h2>${esc(e.nombre)}</h2><div class="grid">${url?`<img src="${url}" alt="" style="width:100%;height:240px;object-fit:contain">`:''}${figure(e.anim)}</div>
+  <h3>${sets>1?sets+' × ':''}${esc(i.reps)}</h3><p>${esc(e.tip)}</p><p id="clock" class="kpi"></p>
+  <div class="row"><button class="p" id="next">Hecho, siguiente ➜</button>${i.desc?'<button id="rest">Descanso</button>':''}<button id="again">🔊 Repetir</button><button id="stop">Salir</button></div>`;
+  d.onclose=()=>{if(!d.open){clearInterval(timer);window.speechSynthesis?.cancel();d.innerHTML='';if(current===c)render()}};
+  if(!d.open)d.showModal();
+  say(phrase(e,sets,i));
+  $('#again').onclick=()=>say(phrase(e,sets,i));
+  $('#stop').onclick=()=>d.close();
+  $('#next').onclick=async()=>{log.hechos[i.ex]=true;await save();guide(c,s,log,n+1)};
+  if($('#rest'))$('#rest').onclick=()=>{
+    clearInterval(timer);const end=Date.now()+i.desc*1000;say(`Descansa ${i.desc} segundos.`);
+    timer=setInterval(()=>{const left=Math.ceil((end-Date.now())/1000),el=$('#clock');if(!el){clearInterval(timer);return}el.textContent=Math.max(0,left)+' s';if(left<=0){clearInterval(timer);say('Descanso terminado. Siguiente serie.')}resetIdle()},500);
+  };
+}
+
 function vWeek(){
   const c=current,now=new Date(),mon=add(now,-((now.getDay()+6)%7));
   $('#view').innerHTML=needsMed(c)?'<div class="card warn">Pendiente de autorización médica.</div>':`<div class="grid">${[...Array(7)].map((_,i)=>{const d=add(mon,i),s=sessionOn(c,d);return `<div class="card ${iso(d)===iso()?'done':''}"><h3>${WD[d.getDay()]} ${d.getDate()}</h3>${s?`<b>${esc(s.s.nombre)}</b><ul>${s.s.items.map(x=>`<li>${esc(ex(x.ex).nombre)}</li>`).join('')}</ul>`:'<span class="mut">Descanso</span>'}</div>`}).join('')}</div>`;
@@ -277,7 +326,7 @@ function chart(vals,label){
   if(vals.length<2)return `<p class="mut">${label}: se necesita una segunda medición para graficar.</p>`;
   const min=Math.min(...vals),max=Math.max(...vals),r=max-min||1;
   const pts=vals.map((v,i)=>`${20+i*(360/(vals.length-1))},${100-(v-min)/r*75}`).join(' ');
-  return `<p>${label}: <b>${vals[0]} → ${vals.at(-1)}</b></p><svg viewBox="0 0 400 120" width="100%" role="img" aria-label="${label}"><polyline points="${pts}" fill="none" stroke="#19e0c4" stroke-width="3"/></svg>`;
+  return `<p>${label}: <b>${vals[0]} → ${vals.at(-1)}</b></p><svg viewBox="0 0 400 120" width="100%" role="img" aria-label="${label}"><polyline points="${pts}" fill="none" stroke="#ffd21f" stroke-width="3"/></svg>`;
 }
 function vProgress(){
   const c=current,days=Object.keys(c.logs).filter(d=>attended(c,d)),mes=iso().slice(0,7);
@@ -286,29 +335,118 @@ function vProgress(){
   <div class="card">${chart(w,'Peso (kg)')}${chart(ci,'Cintura (cm)')}</div>`;
 }
 
+/* ---------- redes sociales ---------- */
+const REDES={whatsapp:'WhatsApp (número con 57)',instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',maps:'Google Maps'};
+const safeURL=u=>/^https:\/\//i.test(u||'')?u:'';
+function socials(){
+  const r=S.redes||{},l=Object.keys(REDES).map(k=>{
+    const u=k==='whatsapp'?(r[k]?'https://wa.me/'+String(r[k]).replace(/\D/g,''):''):safeURL(r[k]);
+    return u?`<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">${REDES[k].split(' (')[0]}</a>`:''}).join('');
+  return l?`<div class="row" style="justify-content:center;margin:10px 0">${l}</div>`:'';
+}
+
+/* ---------- envío al celular (la rutina viaja dentro del enlace) ---------- */
+const b64=u8=>{let t='';for(const x of u8)t+=String.fromCharCode(x);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+const zip=async(u8,T)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+async function shareText(text,number){
+  const n=String(number||'').replace(/\D/g,'');
+  if(!n&&navigator.share){try{await navigator.share({text})}catch{}return}
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`,'_blank','noopener');
+}
+/* Solo viaja lo necesario para entrenar: nada de salud, documento, medidas ni valores pagados */
+async function phoneLink(c){
+  const base=safeURL(S.url)||(location.protocol==='https:'?location.origin+location.pathname:'');
+  if(!base)return '';
+  const ids=new Set(c.plan.flatMap(d=>d.items.map(i=>i.ex)));
+  const data={id:c.id,nombre:c.nombre.split(' ')[0],dias:c.dias,inicio:c.inicio,hasta:paidUntil(c),plan:c.plan,redes:S.redes,
+    ex:S.ejercicios.filter(e=>ids.has(e.id)).map(e=>({id:e.id,nombre:e.nombre,grupo:e.grupo,anim:e.anim,equipo:e.equipo,tip:e.tip,foto:e.foto?.startsWith('img:')?e.foto:FOTO_DE(e.id)}))};
+  return base.split('#')[0]+'#r='+b64(await zip(new TextEncoder().encode(JSON.stringify(data)),CompressionStream));
+}
+async function sendPhone(c){
+  if(needsMed(c))return alert('Primero falta la autorización médica de esta persona.');
+  if(!c.consent)return alert('Falta la autorización de datos.');
+  const link=await phoneLink(c);
+  if(!link)return alert('Primero publica la aplicación en internet y escribe su dirección en la pestaña Ajustes.');
+  const tel=String(c.telefono||'').replace(/\D/g,'');
+  shareText(`Hola ${c.nombre.split(' ')[0]}, esta es tu rutina del Gimnasio Forma y Salud. Ábrela y agrégala a la pantalla de inicio:\n${link}`,tel.length===10?'57'+tel:tel);
+}
+
 /* ---------- administrador ---------- */
-let unlocked=false;
+let unlocked=false,atab='panel',routineId='';
+const lastVisit=c=>Object.keys(c.logs).filter(d=>attended(c,d)).sort().at(-1)||'';
 function admin(){
+  if(phone)return;
   clearTimeout(idle);current=null;
   if(!unlocked){app().innerHTML=`<div class="card" style="max-width:340px;margin:auto"><h3>Acceso administrador</h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN (inicial 1234)"> <button class="p" id="in">Entrar</button><p id="msg" class="bad"></p></div>`;
     const go=()=>{if($('#pin').value===S.pin){unlocked=true;admin()}else $('#msg').textContent='PIN incorrecto'};$('#in').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go()};$('#pin').focus();return}
+  app().innerHTML=`<div class="row" style="margin-bottom:12px">${[['panel','Panel'],['clientes','Clientes'],['rutinas','Rutinas'],['fotos','Fotos y videos'],['redes','Redes sociales'],['ajustes','Ajustes']].map(([k,l])=>`<button data-a="${k}" class="${atab===k?'on':''}">${l}</button>`).join('')}</div><div id="av"></div>`;
+  $$('[data-a]').forEach(b=>b.onclick=()=>{atab=b.dataset.a;admin()});
+  ({panel:aPanel,clientes:aClients,rutinas:aRoutines,fotos:aPhotos,redes:aSocial,ajustes:aSettings})[atab]($('#av'));
+}
+function aPanel(v){
   const t=iso(),mes=t.slice(0,7),cl=S.clientes;
   const activos=cl.filter(c=>paidUntil(c)>=t),vencidos=cl.filter(c=>paidUntil(c)<t),ingresos=cl.flatMap(c=>c.pagos).filter(p=>p.fecha.startsWith(mes)).reduce((a,p)=>a+p.valor,0);
-  const lastVisit=c=>Object.keys(c.logs).filter(d=>attended(c,d)).sort().at(-1)||'';
   const ausentes=activos.filter(c=>(lastVisit(c)||c.inicio)<iso(add(new Date(),-7)));
   const acc=[vencidos.length&&`Cobrar o recuperar ${vencidos.length} cliente(s) con mensualidad vencida: ${vencidos.map(c=>c.nombre).join(', ')}.`,
     ausentes.length&&`Llamar a ${ausentes.length} cliente(s) sin entrenar hace más de 7 días: ${ausentes.map(c=>c.nombre).join(', ')}.`,
     cl.some(needsMed)&&`Pedir autorización médica a: ${cl.filter(needsMed).map(c=>c.nombre).join(', ')}.`].filter(Boolean);
-  app().innerHTML=`<div class="grid"><div class="card">Clientes activos<div class="kpi">${activos.length}</div></div><div class="card">Vencidos<div class="kpi">${vencidos.length}</div></div><div class="card">Ingresos del mes<div class="kpi">${money(ingresos)}</div></div><div class="card">Asistieron hoy<div class="kpi">${cl.filter(c=>attended(c,t)).length}</div></div></div>
-  ${acc.length?`<div class="card"><h3>Acciones recomendadas</h3><ul>${acc.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
-  <div class="card"><div class="row" style="justify-content:space-between"><h3>Clientes</h3><button class="p" id="new">+ Nuevo cliente</button></div>
-  <div class="scroll"><table><tr><th>Código</th><th>Nombre</th><th>Pagado hasta</th><th>Última visita</th><th></th></tr>${cl.map(c=>`<tr><td>${esc(c.codigo)}</td><td>${esc(c.nombre)}</td><td class="${paidUntil(c)<t?'bad':''}">${paidUntil(c)||'—'}</td><td>${lastVisit(c)||'—'}</td><td><button data-c="${c.id}">Abrir</button></td></tr>`).join('')}</table></div></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h3>Máquinas y ejercicios</h3><button id="newex">+ Nuevo ejercicio o máquina</button></div>
-  <p class="mut">Sube la foto o el video de cada máquina de Forme Salud. Desactiva lo que no tengas.</p>
-  <div class="scroll"><table><tr><th>Ejercicio</th><th>Grupo</th><th>Equipo</th><th>Foto / video</th><th></th></tr>${S.ejercicios.map(e=>`<tr class="${e.activo?'':'mut'}"><td>${esc(e.nombre)}${e.activo?'':' (inactivo)'}</td><td>${e.grupo}</td><td>${esc(e.equipo)}</td><td>${e.foto?'📷':''} ${e.video?'🎬':''}</td><td><button data-e="${e.id}">Editar</button></td></tr>`).join('')}</table></div></div>
-  <div class="card"><h3>Seguridad y copias</h3><div class="row"><button id="exp">Descargar copia de seguridad</button><label class="chk">Restaurar: <input type="file" id="imp" accept=".json"></label><button id="pinb">Cambiar PIN</button><button id="lock">Cerrar administrador</button></div></div>`;
-  $('#new').onclick=()=>editClient();$$('[data-c]').forEach(b=>b.onclick=()=>editClient(S.clientes.find(c=>c.id===b.dataset.c)));
+  v.innerHTML=`<div class="grid"><div class="card">Clientes activos<div class="kpi">${activos.length}</div></div><div class="card">Vencidos<div class="kpi">${vencidos.length}</div></div><div class="card">Ingresos del mes<div class="kpi">${money(ingresos)}</div></div><div class="card">Asistieron hoy<div class="kpi">${cl.filter(c=>attended(c,t)).length}</div></div></div>
+  <div class="card"><h3>Acciones recomendadas</h3>${acc.length?`<ul>${acc.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="mut">Sin pendientes.</p>'}</div>`;
+}
+function aClients(v){
+  const t=iso();
+  v.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Clientes</h3><button class="p" id="new">+ Nuevo cliente</button></div>
+  <div class="scroll"><table><tr><th>Código</th><th>Nombre</th><th>Pagado hasta</th><th>Última visita</th><th></th></tr>${S.clientes.map(c=>`<tr><td>${esc(c.codigo)}</td><td>${esc(c.nombre)}</td><td class="${paidUntil(c)<t?'bad':''}">${esc(paidUntil(c)||'—')}</td><td>${esc(lastVisit(c)||'—')}</td><td><button data-c="${esc(c.id)}">Abrir</button> <button data-s="${esc(c.id)}">📲</button></td></tr>`).join('')}</table></div></div>
+  <div class="card"><h3>Recibir avance desde un celular</h3><textarea id="adv" style="width:100%" placeholder="Pega aquí el mensaje que envió el cliente (empieza por FYSA:)"></textarea><p><button id="imp2">Cargar avance</button></p></div>`;
+  const find=id=>S.clientes.find(c=>c.id===id);
+  $('#new').onclick=()=>editClient();$$('[data-c]').forEach(b=>b.onclick=()=>editClient(find(b.dataset.c)));
+  $$('[data-s]').forEach(b=>b.onclick=()=>sendPhone(find(b.dataset.s)));
+  $('#imp2').onclick=async()=>{
+    try{const j=JSON.parse(new TextDecoder().decode(unb64($('#adv').value.match(/FYSA:([\w-]+)/)[1]))),c=find(j.id);if(!c)throw 0;
+      for(const[d,l]of Object.entries(j.logs))if(/^\d{4}-\d\d-\d\d$/.test(d)){const m=c.logs[d]??={hechos:{},pesos:{}};Object.assign(m.hechos,l.hechos);Object.assign(m.pesos,l.pesos)}
+      await save();alert('Avance de '+c.nombre+' cargado.');admin()}
+    catch{alert('El mensaje no es válido o el cliente no existe en este equipo.')}
+  };
+}
+function aRoutines(v){
+  if(!S.clientes.length){v.innerHTML='<div class="card">Primero registra un cliente.</div>';return}
+  const c=S.clientes.find(x=>x.id===routineId)||S.clientes[0];routineId=c.id;
+  const ok=allowed(c),opts=sel=>ok.concat(sel&&!ok.some(e=>e.id===sel)?[ex(sel)]:[]).map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${esc(e.nombre)}</option>`).join('');
+  const dayName=i=>({1:'Lunes',2:'Martes',3:'Miércoles',4:'Jueves',5:'Viernes',6:'Sábado'})[DIAS[c.dias][i]]||'';
+  v.innerHTML=`<div class="card"><div class="row"><label>Cliente<select id="rc">${S.clientes.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?'selected':''}>${esc(x.codigo+' · '+x.nombre)}</option>`).join('')}</select></label>
+  <label>Copiar la rutina de<select id="copy"><option value="">—</option>${S.clientes.filter(x=>x.id!==c.id).map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select></label>
+  <button id="regen">Generar automática</button><button id="wa2">📲 Enviar al celular</button></div>
+  <p class="mut">Los cambios se guardan solos. Solo aparecen ejercicios compatibles con su estado de salud.</p></div>
+  ${c.plan.map((d,i)=>`<div class="card"><h3>${dayName(i)} · ${esc(d.nombre)}</h3><div class="scroll"><table><tr><th>Ejercicio</th><th>Series</th><th>Repeticiones</th><th></th></tr>${d.items.map((it,j)=>`<tr><td><select data-r="${i},${j},ex">${opts(it.ex)}</select></td><td><input data-r="${i},${j},series" type="number" min="1" max="10" style="width:70px" value="${esc(it.series)}" aria-label="Series"></td><td><input data-r="${i},${j},reps" style="width:100px" value="${esc(it.reps)}" aria-label="Repeticiones"></td><td><button class="d" data-del="${i},${j}" aria-label="Quitar">✕</button></td></tr>`).join('')}</table></div><p><button data-add="${i}">+ Agregar ejercicio</button></p></div>`).join('')}`;
+  const commit=async()=>{await save();admin()};
+  $('#rc').onchange=e=>{routineId=e.target.value;admin()};
+  $('#copy').onchange=e=>{const o=S.clientes.find(x=>x.id===e.target.value);if(!o||!confirm('¿Reemplazar la rutina actual?'))return admin();
+    const good=new Set(ok.map(x=>x.id));c.dias=o.dias;c.plan=structuredClone(o.plan).map(d=>({...d,items:d.items.filter(i=>good.has(i.ex))}));commit()};
+  $('#regen').onclick=()=>{if(confirm('¿Reemplazar la rutina actual?')){c.plan=buildPlan(c);commit()}};
+  $('#wa2').onclick=()=>sendPhone(c);
+  $$('[data-r]').forEach(el=>el.onchange=async()=>{const[i,j,k]=el.dataset.r.split(',');c.plan[i].items[j][k]=k==='series'?+el.value||1:el.value;await save()});
+  $$('[data-del]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.del.split(',');c.plan[i].items.splice(j,1);commit()});
+  $$('[data-add]').forEach(b=>b.onclick=()=>{const used=new Set(c.plan[b.dataset.add].items.map(i=>i.ex)),e=ok.find(x=>!used.has(x.id));if(e){c.plan[b.dataset.add].items.push({ex:e.id,series:3,reps:'12',desc:60});commit()}});
+}
+function aPhotos(v){
+  v.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Máquinas, fotos y videos</h3><button class="p" id="newex">+ Nueva máquina o ejercicio</button></div>
+  <p class="mut">Pulsa Editar para cambiar la foto, subir un video o desactivar lo que no tengas.</p>
+  <div class="scroll"><table><tr><th>Foto</th><th>Ejercicio</th><th>Grupo</th><th>Video</th><th></th></tr>${S.ejercicios.map(e=>`<tr class="${e.activo?'':'mut'}"><td><span data-th="${esc(e.id)}"></span></td><td>${esc(e.nombre)}${e.activo?'':' (inactivo)'}<br><span class="mut">${esc(e.equipo)}</span></td><td>${esc(e.grupo)}</td><td>${e.video?'🎬':''}</td><td><button data-e="${esc(e.id)}">Editar</button></td></tr>`).join('')}</table></div></div>`;
   $('#newex').onclick=()=>editEx();$$('[data-e]').forEach(b=>b.onclick=()=>editEx(ex(b.dataset.e)));
+  $$('[data-th]').forEach(async el=>{const u=await mediaURL(ex(el.dataset.th).foto);if(u)el.innerHTML=`<img class="thumb" src="${u}" alt="">`});
+}
+function aSocial(v){
+  v.innerHTML=`<form class="card" id="rs"><h3>Redes sociales del gimnasio</h3><p class="mut">Copia el enlace completo de cada perfil (empieza por https://). Aparecerán como botones para los clientes.</p>
+  <div class="grid">${Object.entries(REDES).map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(S.redes[k]||'')}"></label>`).join('')}</div><p><button class="p">Guardar</button></p></form>
+  <div class="card"><h3>Mensaje para publicar</h3><textarea id="post" style="width:100%;min-height:90px">💪 En el Gimnasio Forma y Salud ahora tienes tu rutina personalizada en el celular, con voz y fotos de cada máquina. Pregunta en recepción. #FormaYSalud</textarea><p><button id="pub">Compartir</button></p></div>`;
+  $('#rs').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const k in REDES){const x=f.get(k).trim();if(x&&k!=='whatsapp'&&!safeURL(x))return alert(REDES[k]+': el enlace debe empezar por https://');S.redes[k]=x}await save();alert('Guardado')};
+  $('#pub').onclick=()=>shareText($('#post').value);
+}
+function aSettings(v){
+  v.innerHTML=`<div class="card"><h3>Dirección web de la aplicación</h3><p class="mut">Necesaria para enviar rutinas al celular. Es la dirección https donde publiques esta carpeta.</p><input id="url" style="width:100%" placeholder="https://..." value="${esc(S.url)}"><p><button class="p" id="su">Guardar</button></p></div>
+  <div class="card"><h3>Seguridad y copias</h3><div class="row"><button id="exp">Descargar copia de seguridad</button><label class="chk">Restaurar: <input type="file" id="imp" accept=".json"></label><button id="pinb">Cambiar PIN</button><button id="lock">Cerrar administrador</button></div></div>`;
+  $('#su').onclick=async()=>{const u=$('#url').value.trim();if(u&&!safeURL(u))return alert('Debe empezar por https://');S.url=u;await save();alert('Guardado')};
   $('#lock').onclick=()=>{unlocked=false;home()};
   $('#pinb').onclick=async()=>{const p=prompt('Nuevo PIN (mínimo 4 números)');if(p&&/^\d{4,}$/.test(p)){S.pin=p;await save();alert('PIN cambiado')}else if(p!==null)alert('PIN no válido')};
   $('#exp').onclick=backup;$('#imp').onchange=e=>restore(e.target.files[0]);
@@ -317,7 +455,7 @@ function admin(){
 function nextCode(){let c;do c=String(1000+Math.floor(Math.random()*9000));while(S.clientes.some(x=>x.codigo===c));return c}
 function editClient(c){
   const nuevo=!c;
-  c??={id:uid(),codigo:nextCode(),nombre:'',documento:'',telefono:'',edad:'',sexo:'F',talla:'',obj:'salud',nivel:'principiante',dias:3,cond:[],notas:'',inicio:iso(),aval:false,consent:false,medidas:[],pagos:[],logs:{},plan:[]};
+  c??={id:uid(),codigo:nextCode(),nombre:'',documento:'',telefono:'',edad:'',sexo:'F',talla:'',obj:'salud',nivel:'principiante',dias:5,cond:[],notas:'',inicio:iso(),aval:false,consent:false,medidas:[],pagos:[],logs:{},plan:[]};
   const f=(n,l,type='text',extra='')=>`<label>${l}<input name="${n}" type="${type}" value="${esc(c[n])}" ${extra}></label>`;
   const sel=(n,l,o)=>`<label>${l}<select name="${n}">${Object.entries(o).map(([k,v])=>`<option value="${k}" ${String(c[n])===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
   const m=c.medidas.at(-1)||{};
@@ -333,8 +471,9 @@ function editClient(c){
   ${c.pagos.length?`<table><tr><th>Fecha</th><th>Valor</th><th>Cubre hasta</th></tr>${c.pagos.map(p=>`<tr><td>${p.fecha}</td><td>${money(p.valor)}</td><td>${p.hasta}</td></tr>`).join('')}</table>`:''}</div>
   <div class="card"><h3>Rutina</h3>${c.plan.map((d,i)=>`<h4>Sesión ${i+1}: ${esc(d.nombre)}</h4><div class="scroll"><table>${d.items.map((it,j)=>`<tr><td><select data-p="${i},${j},ex">${allowed(c).concat(allowed(c).some(e=>e.id===it.ex)?[]:[ex(it.ex)]).map(e=>`<option value="${e.id}" ${e.id===it.ex?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></td><td><input data-p="${i},${j},series" type="number" min="1" style="width:70px" value="${it.series}" aria-label="Series"></td><td><input data-p="${i},${j},reps" style="width:90px" value="${esc(it.reps)}" aria-label="Repeticiones"></td></tr>`).join('')}</table></div>`).join('')||'<p class="mut">Se genera automáticamente al guardar.</p>'}
   <label class="chk"><input type="checkbox" name="regen"> Generar de nuevo la rutina al guardar</label></div>
-  <div class="row"><button class="p">Guardar</button>${nuevo?'':'<button type="button" class="d" id="del">Eliminar cliente</button>'}</div></form>`;
+  <div class="row"><button class="p">Guardar</button><button type="button" id="wa" ${nuevo?'hidden':''}>📲 Enviar al celular</button>${nuevo?'':'<button type="button" class="d" id="del">Eliminar cliente</button>'}</div></form>`;
   $('#back').onclick=admin;
+  $('#wa').onclick=()=>sendPhone(c);
   if($('#del'))$('#del').onclick=async()=>{if(confirm('¿Eliminar este cliente y todo su historial?')){S.clientes=S.clientes.filter(x=>x.id!==c.id);await save();admin()}};
   $('#f').onsubmit=async ev=>{
     ev.preventDefault();const d=new FormData(ev.target),n=structuredClone(c);
@@ -395,12 +534,43 @@ async function restore(file){
   catch{alert('El archivo no es una copia válida.')}
 }
 
+/* ---------- modo celular ---------- */
+let phone=null;
+async function loadPhone(){
+  const h=location.hash.match(/^#r=([\w-]+)$/);
+  let d=await tx('kv','readonly',x=>x.get('personal'));
+  if(h){
+    const n=JSON.parse(new TextDecoder().decode(await zip(unb64(h[1]),DecompressionStream)));
+    if(!Array.isArray(n.plan)||!Array.isArray(n.ex)||!DIAS[n.dias])throw new Error('enlace');
+    d={...n,logs:d?.id===n.id?d.logs:{}};
+    await tx('kv','readwrite',x=>x.put(d,'personal'));
+  }else if(S.clientes.length)return;
+  if(!d)return;
+  phone={id:d.id,nombre:String(d.nombre),dias:+d.dias,inicio:String(d.inicio),plan:d.plan,cond:[],aval:true,logs:d.logs,medidas:[],pagos:d.hasta?[{hasta:String(d.hasta)}]:[],edad:0};
+  S.ejercicios=d.ex.map(e=>({...e,riesgo:[],activo:true}));S.redes=d.redes||{};
+  const data=d;
+  save=()=>{data.logs=phone.logs;return tx('kv','readwrite',x=>x.put(data,'personal'))};
+  $('#bAdmin').hidden=$('#bHome').hidden=true;
+}
+
 /* ---------- arranque ---------- */
+/* Actualiza los datos de la primera versión sin borrar clientes ni archivos subidos */
+function migrate(){
+  S.redes??={};S.url??='';
+  if(S.ver===2)return;
+  for(const b of BASE){const e=S.ejercicios.find(x=>x.id===b.id);if(!e)S.ejercicios.push(structuredClone(b));else{e.foto??=b.foto;if(e.id==='cinta'&&!e.video)e.activo=false}}
+  S.ver=2;
+  for(const c of S.clientes)if(c.plan.some(d=>d.items.some(i=>i.ex==='cinta')))c.plan=buildPlan(c);
+}
+if(FOTOS_OK.logo)$('#logo').src=FOTOS_OK.logo;else $('#logo').remove();
 $('#bHome').onclick=()=>{unlocked=false;home()};
 $('#bAdmin').onclick=admin;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 (async()=>{
-  try{db=await openDB();const s=await tx('kv','readonly',x=>x.get('state'));if(s)S=s;else{S.ejercicios=structuredClone(BASE);await save()}home();requestAnimationFrame(tick)}
-  catch{$('#app').innerHTML='<div class="card bad">No se pudo abrir la base de datos. Usa Chrome o Edge, sin modo incógnito.</div>'}
+  try{db=await openDB();const s=await tx('kv','readonly',x=>x.get('state'));
+    if(s){S=s;migrate();await save()}else{S.ejercicios=structuredClone(BASE);await save()}
+    await loadPhone();home();requestAnimationFrame(tick)}
+  catch{$('#app').innerHTML='<div class="card bad">No se pudo abrir la aplicación. Usa Chrome, Edge o Safari actualizados, sin modo incógnito, y revisa que el enlace esté completo.</div>'}
 })();
 </script>
 </body>
