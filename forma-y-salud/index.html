@@ -107,7 +107,7 @@ const OBJ={salud:'Salud general',bajar:'Bajar de peso',masa:'Ganar masa muscular
 const DIAS={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
 
 /* ---------- base de datos (IndexedDB, admite fotos y videos) ---------- */
-let db, S={clientes:[],ejercicios:[],pin:'1234',ver:2,redes:{whatsapp:'573507818806',whatsapp2:'573142921370',instagram:'https://www.instagram.com/gimnasio_forma_y_salud'},url:''};
+let db, S={clientes:[],ejercicios:[],pin:'1234',ver:2,precios:{1:80000,2:140000,3:195000},redes:{whatsapp:'573507818806',whatsapp2:'573142921370',instagram:'https://www.instagram.com/gimnasio_forma_y_salud'},url:''};
 const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('formesalud',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('media')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(st,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
 let save=()=>tx('kv','readwrite',s=>s.put(S,'state'));
@@ -218,6 +218,7 @@ function home(){
   <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'➜'].map(k=>`<button data-k="${k}" class="${k==='➜'?'p':''}">${k}</button>`).join('')}</div>
   <p id="msg" class="bad"></p>
   ${S.clientes.length?'':'<p><button id="demo">Cargar un cliente de ejemplo (código 1001)</button></p><p><input id="link" placeholder="¿Tienes tu enlace? Pégalo aquí" style="width:290px"></p>'}
+  ${plans().length?`<div class="row" style="justify-content:center">${plans().map(([m,v])=>`<div class="card" style="margin:0">${planName(m)}<div class="kpi">${money(v)}</div></div>`).join('')}</div>`:''}
   ${socials()}</div>`;
   const i=$('#code');
   const go=()=>{const c=S.clientes.find(c=>c.codigo===i.value.trim());if(!c){$('#msg').textContent='Código no encontrado. Pide ayuda en recepción.';i.value='';return}enter(c)};
@@ -227,7 +228,7 @@ function home(){
   if($('#demo'))$('#demo').onclick=async()=>{
     const c={id:uid(),codigo:'1001',nombre:'Cliente Ejemplo',edad:34,sexo:'F',talla:164,obj:'bajar',nivel:'principiante',dias:5,cond:['rodilla'],notas:'',inicio:iso(add(new Date(),-21)),aval:false,consent:true,
       medidas:[{fecha:iso(add(new Date(),-21)),peso:74,cintura:88,cadera:104,pecho:95,brazo:30,muslo:59},{fecha:iso(),peso:72.2,cintura:85,cadera:102,pecho:94,brazo:30,muslo:58}],
-      pagos:[{fecha:iso(add(new Date(),-21)),valor:70000,hasta:addMonths(iso(add(new Date(),-21)),1)}],logs:{},plan:[]};
+      pagos:[{fecha:iso(add(new Date(),-21)),valor:80000,hasta:addMonths(iso(add(new Date(),-21)),1)}],logs:{},plan:[]};
     c.plan=buildPlan(c);S.clientes.push(c);await save();home()};
   i.focus();
 }
@@ -345,6 +346,16 @@ function socials(){
   return l?`<div class="row" style="justify-content:center;margin:10px 0">${l}</div>`:'';
 }
 
+/* ---------- planes de mensualidad ---------- */
+const planName=m=>+m===1?'Mensualidad':`${m} meses`;
+const plans=()=>Object.entries(S.precios||{}).filter(([,v])=>v>0);
+const priceList=()=>plans().map(([m,v])=>`${planName(m)}: ${money(v)}`).join('\n');
+function remind(c){
+  const t=String(c.telefono||'').replace(/\D/g,''),u=paidUntil(c);
+  if(!t)return alert('Este cliente no tiene teléfono registrado.');
+  shareText(`Hola ${c.nombre.split(' ')[0]}, te saluda el Gimnasio Forma y Salud. ${u?`Tu mensualidad ${u<iso()?'venció':'vence'} el ${u}.`:'Aún no registramos tu pago.'} Renueva con nosotros:\n${priceList()}\n¡Te esperamos! 💪`,t.length===10?'57'+t:t);
+}
+
 /* ---------- envío al celular (la rutina viaja dentro del enlace) ---------- */
 const b64=u8=>{let t='';for(const x of u8)t+=String.fromCharCode(x);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
@@ -397,11 +408,12 @@ function aPanel(v){
 function aClients(v){
   const t=iso();
   v.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Clientes</h3><button class="p" id="new">+ Nuevo cliente</button></div>
-  <div class="scroll"><table><tr><th>Código</th><th>Nombre</th><th>Pagado hasta</th><th>Última visita</th><th></th></tr>${S.clientes.map(c=>`<tr><td>${esc(c.codigo)}</td><td>${esc(c.nombre)}</td><td class="${paidUntil(c)<t?'bad':''}">${esc(paidUntil(c)||'—')}</td><td>${esc(lastVisit(c)||'—')}</td><td><button data-c="${esc(c.id)}">Abrir</button> <button data-s="${esc(c.id)}">📲</button></td></tr>`).join('')}</table></div></div>
+  <div class="scroll"><table><tr><th>Código</th><th>Nombre</th><th>Pagado hasta</th><th>Última visita</th><th></th></tr>${S.clientes.map(c=>`<tr><td>${esc(c.codigo)}</td><td>${esc(c.nombre)}</td><td class="${paidUntil(c)<t?'bad':''}">${esc(paidUntil(c)||'—')}</td><td>${esc(lastVisit(c)||'—')}</td><td><button data-c="${esc(c.id)}">Abrir</button> <button data-s="${esc(c.id)}">📲</button>${paidUntil(c)<=iso(add(new Date(),5))?` <button data-m="${esc(c.id)}">Cobrar</button>`:''}</td></tr>`).join('')}</table></div></div>
   <div class="card"><h3>Recibir avance desde un celular</h3><textarea id="adv" style="width:100%" placeholder="Pega aquí el mensaje que envió el cliente (empieza por FYSA:)"></textarea><p><button id="imp2">Cargar avance</button></p></div>`;
   const find=id=>S.clientes.find(c=>c.id===id);
   $('#new').onclick=()=>editClient();$$('[data-c]').forEach(b=>b.onclick=()=>editClient(find(b.dataset.c)));
   $$('[data-s]').forEach(b=>b.onclick=()=>sendPhone(find(b.dataset.s)));
+  $$('[data-m]').forEach(b=>b.onclick=()=>remind(find(b.dataset.m)));
   $('#imp2').onclick=async()=>{
     try{const j=JSON.parse(new TextDecoder().decode(unb64($('#adv').value.match(/FYSA:([\w-]+)/)[1]))),c=find(j.id);if(!c)throw 0;
       for(const[d,l]of Object.entries(j.logs))if(/^\d{4}-\d\d-\d\d$/.test(d)){const m=c.logs[d]??={hechos:{},pesos:{}};Object.assign(m.hechos,l.hechos);Object.assign(m.pesos,l.pesos)}
@@ -439,13 +451,19 @@ function aPhotos(v){
 function aSocial(v){
   v.innerHTML=`<form class="card" id="rs"><h3>Redes sociales del gimnasio</h3><p class="mut">Copia el enlace completo de cada perfil (empieza por https://). Aparecerán como botones para los clientes.</p>
   <div class="grid">${Object.entries(REDES).map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(S.redes[k]||'')}"></label>`).join('')}</div><p><button class="p">Guardar</button></p></form>
-  <div class="card"><h3>Mensaje para publicar</h3><textarea id="post" style="width:100%;min-height:90px">💪 En el Gimnasio Forma y Salud ahora tienes tu rutina personalizada en el celular, con voz y fotos de cada máquina. Pregunta en recepción. #FormaYSalud</textarea><p><button id="pub">Compartir</button></p></div>`;
+  <div class="card"><h3>Mensaje para publicar</h3><textarea id="post" style="width:100%;min-height:90px">💪 En el Gimnasio Forma y Salud ahora tienes tu rutina personalizada en el celular, con voz y fotos de cada máquina. 
+
+${esc(priceList())}
+
+Pregunta en recepción. #FormaYSalud</textarea><p><button id="pub">Compartir</button></p></div>`;
   $('#rs').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const k in REDES){const x=f.get(k).trim();if(x&&!k.startsWith('whatsapp')&&!safeURL(x))return alert(REDES[k]+': el enlace debe empezar por https://');S.redes[k]=x}await save();alert('Guardado')};
   $('#pub').onclick=()=>shareText($('#post').value);
 }
 function aSettings(v){
   v.innerHTML=`<div class="card"><h3>Dirección web de la aplicación</h3><p class="mut">Necesaria para enviar rutinas al celular. Es la dirección https donde publiques esta carpeta.</p><input id="url" style="width:100%" placeholder="https://..." value="${esc(S.url)}"><p><button class="p" id="su">Guardar</button></p></div>
+  <form class="card" id="pr"><h3>Precios de los planes</h3><div class="grid">${[1,2,3].map(m=>`<label>${planName(m)}<input name="${m}" type="number" min="0" value="${esc(S.precios[m])}"></label>`).join('')}</div><p><button class="p">Guardar precios</button></p></form>
   <div class="card"><h3>Seguridad y copias</h3><div class="row"><button id="exp">Descargar copia de seguridad</button><label class="chk">Restaurar: <input type="file" id="imp" accept=".json"></label><button id="pinb">Cambiar PIN</button><button id="lock">Cerrar administrador</button></div></div>`;
+  $('#pr').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const m of [1,2,3])S.precios[m]=+f.get(String(m))||0;await save();alert('Precios guardados')};
   $('#su').onclick=async()=>{const u=$('#url').value.trim();if(u&&!safeURL(u))return alert('Debe empezar por https://');S.url=u;await save();alert('Guardado')};
   $('#lock').onclick=()=>{unlocked=false;home()};
   $('#pinb').onclick=async()=>{const p=prompt('Nuevo PIN (mínimo 4 números)');if(p&&/^\d{4,}$/.test(p)){S.pin=p;await save();alert('PIN cambiado')}else if(p!==null)alert('PIN no válido')};
@@ -467,12 +485,13 @@ function editClient(c){
   <p><label class="chk"><input type="checkbox" name="aval" ${c.aval?'checked':''}> Tiene autorización médica (obligatoria con hipertensión, cardiopatía o embarazo)</label></p>
   <label class="chk"><input type="checkbox" name="consent" required ${c.consent?'checked':''}> La persona autoriza por escrito el tratamiento de sus datos, incluidos los de salud (Ley 1581 de 2012)</label></div>
   <div class="card"><h3>Nueva medición ${m.fecha?`<span class="mut">(última: ${m.fecha})</span>`:''}</h3><div class="grid">${[['peso','Peso (kg)'],['cintura','Cintura'],['cadera','Cadera'],['pecho','Pecho'],['brazo','Brazo'],['muslo','Muslo']].map(([k,l])=>`<label>${l}<input name="m_${k}" type="number" step="0.1" min="0" placeholder="${esc(m[k]||'')}"></label>`).join('')}</div>${imc(c)?`<p class="mut">IMC actual: ${imc(c).toFixed(1)}</p>`:''}</div>
-  <div class="card"><h3>Registrar pago</h3><div class="grid"><label>Valor<input name="pvalor" type="number" min="0"></label><label>Meses<input name="pmeses" type="number" min="1" max="12" value="1"></label></div>
+  <div class="card"><h3>Registrar pago</h3><div class="grid"><label>Plan<select id="plan"><option value="">— Elegir —</option>${plans().map(([m,v])=>`<option value="${esc(m)}">${planName(m)} · ${money(v)}</option>`).join('')}</select></label><label>Valor<input name="pvalor" type="number" min="0"></label><label>Meses<input name="pmeses" type="number" min="1" max="12" value="1"></label></div>
   ${c.pagos.length?`<table><tr><th>Fecha</th><th>Valor</th><th>Cubre hasta</th></tr>${c.pagos.map(p=>`<tr><td>${p.fecha}</td><td>${money(p.valor)}</td><td>${p.hasta}</td></tr>`).join('')}</table>`:''}</div>
   <div class="card"><h3>Rutina</h3>${c.plan.map((d,i)=>`<h4>Sesión ${i+1}: ${esc(d.nombre)}</h4><div class="scroll"><table>${d.items.map((it,j)=>`<tr><td><select data-p="${i},${j},ex">${allowed(c).concat(allowed(c).some(e=>e.id===it.ex)?[]:[ex(it.ex)]).map(e=>`<option value="${e.id}" ${e.id===it.ex?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></td><td><input data-p="${i},${j},series" type="number" min="1" style="width:70px" value="${it.series}" aria-label="Series"></td><td><input data-p="${i},${j},reps" style="width:90px" value="${esc(it.reps)}" aria-label="Repeticiones"></td></tr>`).join('')}</table></div>`).join('')||'<p class="mut">Se genera automáticamente al guardar.</p>'}
   <label class="chk"><input type="checkbox" name="regen"> Generar de nuevo la rutina al guardar</label></div>
   <div class="row"><button class="p">Guardar</button><button type="button" id="wa" ${nuevo?'hidden':''}>📲 Enviar al celular</button>${nuevo?'':'<button type="button" class="d" id="del">Eliminar cliente</button>'}</div></form>`;
   $('#back').onclick=admin;
+  $('#plan').onchange=e=>{const m=e.target.value,f=$('#f');f.elements.pvalor.value=m?S.precios[m]:'';f.elements.pmeses.value=m||1};
   $('#wa').onclick=()=>sendPhone(c);
   if($('#del'))$('#del').onclick=async()=>{if(confirm('¿Eliminar este cliente y todo su historial?')){S.clientes=S.clientes.filter(x=>x.id!==c.id);await save();admin()}};
   $('#f').onsubmit=async ev=>{
@@ -556,7 +575,7 @@ async function loadPhone(){
 /* ---------- arranque ---------- */
 /* Actualiza los datos de la primera versión sin borrar clientes ni archivos subidos */
 function migrate(){
-  S.redes??={};S.redes.whatsapp||='573507818806';S.redes.whatsapp2??='573142921370';S.redes.instagram??='https://www.instagram.com/gimnasio_forma_y_salud';S.url??='';
+  S.precios??={1:80000,2:140000,3:195000};S.redes??={};S.redes.whatsapp||='573507818806';S.redes.whatsapp2??='573142921370';S.redes.instagram??='https://www.instagram.com/gimnasio_forma_y_salud';S.url??='';
   if(S.ver===2)return;
   for(const b of BASE){const e=S.ejercicios.find(x=>x.id===b.id);if(!e)S.ejercicios.push(structuredClone(b));else{e.foto??=b.foto;if(e.id==='cinta'&&!e.video)e.activo=false}}
   S.ver=2;
