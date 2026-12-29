@@ -33,7 +33,7 @@ h2,h3{margin:4px 0 12px}
 body.talk .mouth{animation:speak .28s infinite alternate}
 @keyframes speak{to{transform:scaleY(3.2)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .coach{display:block;width:150px;height:145px;margin:0 auto 12px;filter:drop-shadow(0 0 22px #ffd21f88)}
-#dlg .coach{width:90px;height:87px;margin-bottom:4px}#dlg .row{position:sticky;bottom:-18px;background:#1b1c20;padding:10px 0;z-index:2}#dlg #clock{margin:4px 0}#dlg .person{max-height:190px}
+#dlg .coach{width:90px;height:87px;margin-bottom:4px}#dlg .foot{position:sticky;bottom:-18px;background:#1b1c20;padding:6px 0 10px;z-index:2}#dlg #clock{margin:0 0 6px}#dlg #clock:empty{display:none}#dlg .person{max-height:170px}#dlg .grid img{max-height:160px}
 @keyframes p{50%{transform:scale(1.09);box-shadow:0 0 80px #ffd21fbb}}
 .pad{display:grid;grid-template-columns:repeat(3,90px);gap:10px;justify-content:center}
 .pad button{height:70px;font-size:26px}
@@ -351,7 +351,7 @@ function listen(){
   ear.start();
 }
 function screen(d,html,buttons){
-  d.innerHTML=html+`<p id="clock" class="kpi" style="font-size:3em;text-align:center"></p><div class="row">${buttons.map(([id,l,p])=>`<button id="${id}" class="${p?'p':''}" style="font-size:1.1em">${l}</button>`).join('')}<button id="pause" hidden></button><button id="again">🔊 Repetir</button>${Reco?`<button id="mic" class="${mic?'on':''}">🎤 ${mic?'Te escucho':'Háblame'}</button>`:''}<button id="stop">Salir</button></div>`;
+  d.innerHTML=html+`<div class="foot"><p id="clock" class="kpi" style="font-size:2.6em;text-align:center"></p><div class="row">${buttons.map(([id,l,p])=>`<button id="${id}" class="${p?'p':''}" style="font-size:1.1em">${l}</button>`).join('')}<button id="pause" hidden></button><button id="again">🔊 Repetir</button>${Reco?`<button id="mic" class="${mic?'on':''}">🎤 ${mic?'Te escucho':'Háblame'}</button>`:''}<button id="stop">Salir</button></div></div>`;
   $('#stop').onclick=()=>d.close();
   if($('#mic'))$('#mic').onclick=()=>{mic=!mic;$('#mic').className=mic?'on':'';$('#mic').textContent=mic?'🎤 Te escucho':'🎤 Háblame';if(mic){listen();say('Te escucho. Puedes decir: listo, repite, pausa, sigue, saltar, o me duele.')}else ear?.stop()};
 }
