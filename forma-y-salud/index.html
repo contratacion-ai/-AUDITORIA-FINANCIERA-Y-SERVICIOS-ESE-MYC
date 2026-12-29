@@ -211,7 +211,7 @@ function tick(t){
 
 /* ---------- voz ---------- */
 function say(t,queue){
-  if(!('speechSynthesis' in window))return;
+  if(!window.speechSynthesis)return;
   if(!queue)speechSynthesis.cancel();
   const voz=speechSynthesis.getVoices?.().find(v=>/^es[-_](CO|US|MX|419)/i.test(v.lang))||speechSynthesis.getVoices?.().find(v=>/^es/i.test(v.lang));
   for(const part of String(t).match(/[^.!?]+[.!?]*/g)||[]){
@@ -220,6 +220,21 @@ function say(t,queue){
     u.onstart=()=>document.body.classList.add('talk');u.onend=u.onerror=()=>{if(!speechSynthesis.pending)document.body.classList.remove('talk')};
     speechSynthesis.speak(u);
   }
+}
+/* Prueba de voz: dice en pantalla qué está fallando en este celular */
+const enApp=()=>/WhatsApp|FBAN|FBAV|Instagram|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
+const abrirEn=()=>/iPhone|iPad/i.test(navigator.userAgent)?'Safari':'Chrome';
+function testVoice(){
+  const out=$('#vmsg'),mic2=(window.SpeechRecognition||window.webkitSpeechRecognition)?'Micrófono: disponible.':'Micrófono (órdenes habladas): no disponible en este navegador.';
+  const show=t=>{out.textContent=t+' '+mic2};
+  if(!window.speechSynthesis)return show(`❌ Este navegador no tiene voz. Abre el enlace directamente en ${abrirEn()}.`);
+  let ok=false;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance('Hola. Soy tu asistente de Forma y Salud. Si me escuchas, la voz está funcionando.');u.lang='es-CO';
+  u.onstart=()=>{ok=true;document.body.classList.add('talk');show('✅ Voz activa. Si no la oyes, sube el volumen multimedia y quita el silencio.')};
+  u.onend=()=>document.body.classList.remove('talk');
+  u.onerror=e=>show(`❌ La voz falló (${e.error}). Abre el enlace en ${abrirEn()}.`);
+  speechSynthesis.speak(u);show('Probando…');
+  setTimeout(()=>{if(!ok&&out.isConnected)show(`❌ La voz no arrancó. Abre el enlace en ${abrirEn()}; en Android revisa Ajustes → Texto a voz → motor de Google.`)},4000);
 }
 const saludo=()=>{const h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'};
 
@@ -230,13 +245,14 @@ function home(){
   if(phone){enter(phone);return}
   current=null;clearTimeout(idle);clearInterval(timer);window.speechSynthesis?.cancel();if($('#dlg').open)$('#dlg').close();
   app().innerHTML=`<div style="text-align:center">
-  ${coach()}<h2>Hola, soy tu asistente de Forma y Salud</h2><p class="mut">Digita tu código para ver tu rutina</p>
+  ${coach()}<h2>Hola, soy tu asistente de Forma y Salud</h2>${enApp()?`<p class="warn">Abre este enlace en ${abrirEn()} para tener voz: toca ⋮ o el icono del navegador.</p>`:''}<p><button id="test">🔊 Probar voz</button></p><p id="vmsg" class="mut"></p><p class="mut">${S.clientes.length?'Digita tu código para ver tu rutina':'Este equipo todavía no tiene clientes. Toca el ejemplo de abajo para probar, o entra como Administrador para registrarlos.'}</p>
   <p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Código"></p>
   <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'➜'].map(k=>`<button data-k="${k}" class="${k==='➜'?'p':''}">${k}</button>`).join('')}</div>
   <p id="msg" class="bad"></p>
   ${S.clientes.length?'':'<p><button id="demo">Cargar un cliente de ejemplo (código 1001)</button></p><p><input id="link" placeholder="¿Tienes tu enlace? Pégalo aquí" style="width:290px"></p>'}
   ${plans().length?`<div class="row" style="justify-content:center">${plans().map(([m,v])=>`<div class="card" style="margin:0">${planName(m)}<div class="kpi">${money(v)}</div></div>`).join('')}</div>`:''}
   ${socials()}</div>`;
+  $('#test').onclick=testVoice;
   const i=$('#code');
   const go=()=>{const c=S.clientes.find(c=>c.codigo===i.value.trim());if(!c){$('#msg').textContent='Código no encontrado. Pide ayuda en recepción.';i.value='';return}enter(c)};
   $$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='➜')go();else if(k==='⌫')i.value=i.value.slice(0,-1);else if(i.value.length<6)i.value+=k});
@@ -351,9 +367,9 @@ function listen(){
   ear.start();
 }
 function screen(d,html,buttons){
-  d.innerHTML=html+`<div class="foot"><p id="clock" class="kpi" style="font-size:2.6em;text-align:center"></p><div class="row">${buttons.map(([id,l,p])=>`<button id="${id}" class="${p?'p':''}" style="font-size:1.1em">${l}</button>`).join('')}<button id="pause" hidden></button><button id="again">🔊 Repetir</button>${Reco?`<button id="mic" class="${mic?'on':''}">🎤 ${mic?'Te escucho':'Háblame'}</button>`:''}<button id="stop">Salir</button></div></div>`;
+  d.innerHTML=html+`<div class="foot"><p id="clock" class="kpi" style="font-size:2.6em;text-align:center"></p><div class="row">${buttons.map(([id,l,p])=>`<button id="${id}" class="${p?'p':''}" style="font-size:1.1em">${l}</button>`).join('')}<button id="pause" hidden></button><button id="again">🔊 Repetir</button><button id="mic" class="${mic?'on':''}">🎤 ${mic?'Te escucho':'Háblame'}</button><button id="stop">Salir</button></div></div>`;
   $('#stop').onclick=()=>d.close();
-  if($('#mic'))$('#mic').onclick=()=>{mic=!mic;$('#mic').className=mic?'on':'';$('#mic').textContent=mic?'🎤 Te escucho':'🎤 Háblame';if(mic){listen();say('Te escucho. Puedes decir: listo, repite, pausa, sigue, saltar, o me duele.')}else ear?.stop()};
+  if($('#mic'))$('#mic').onclick=()=>{if(!Reco)return alert(`Este navegador no permite órdenes habladas. Abre el enlace en Chrome. Mientras tanto usa los botones.`);mic=!mic;$('#mic').className=mic?'on':'';$('#mic').textContent=mic?'🎤 Te escucho':'🎤 Háblame';if(mic){listen();say('Te escucho. Puedes decir: listo, repite, pausa, sigue, saltar, o me duele.')}else ear?.stop()};
 }
 function talk(t,queue){say(t,queue);$('#again').onclick=()=>say(t)}
 async function guide(c,s,log,n){
