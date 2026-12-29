@@ -25,7 +25,15 @@ label.chk{flex-direction:row;align-items:center;color:var(--txt)}
 .mut{color:var(--mut)}.warn{color:var(--warn)}.bad{color:var(--bad)}.ok{color:var(--acc)}
 h2,h3{margin:4px 0 12px}
 .orb{width:130px;height:130px;border-radius:50%;margin:6px auto 18px;background:radial-gradient(circle,#ffd21f 0,#a3540f 35%,#0d0d0f 70%);box-shadow:0 0 50px #ffd21f88;animation:p 2.6s infinite ease-in-out}
-.orb.talk{animation-duration:.5s}
+.person path{fill:none;stroke-linecap:round}
+.person .torso{stroke:#ffd21f;stroke-width:22}.person .sleeve{stroke:#ffd21f;stroke-width:11}.person .arm{stroke:#c68b64;stroke-width:8}
+.person .hips{stroke:#2b4a8b;stroke-width:21}.person .thigh{stroke:#2b4a8b;stroke-width:14}.person .shin{stroke:#c68b64;stroke-width:10}.person .shoe{stroke:#e8e8ea;stroke-width:10}
+.person .far{filter:brightness(.6)}
+.skin{fill:#c68b64}.hair{fill:#2a1a12}.eyes{fill:#1b120c;animation:blink 4s infinite;transform-origin:0 0}.mouth{fill:#6e2a22;transform-origin:0 6.5px}
+body.talk .mouth{animation:speak .28s infinite alternate}
+@keyframes speak{to{transform:scaleY(3.2)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.coach{display:block;width:150px;height:145px;margin:0 auto 12px;filter:drop-shadow(0 0 22px #ffd21f88)}
+#dlg .coach{width:90px;height:87px;margin-bottom:4px}#dlg .row{position:sticky;bottom:-18px;background:#1b1c20;padding:10px 0;z-index:2}#dlg #clock{margin:4px 0}#dlg .person{max-height:190px}
 @keyframes p{50%{transform:scale(1.09);box-shadow:0 0 80px #ffd21fbb}}
 .pad{display:grid;grid-template-columns:repeat(3,90px);gap:10px;justify-content:center}
 .pad button{height:70px;font-size:26px}
@@ -184,27 +192,36 @@ const POSE={
  crunch:[P([35,170],[55,172],[105,172],[50,150],[35,160],[130,135],[150,175]),P([60,128],[74,142],[105,172],[65,120],[58,125],[130,135],[150,175])],
  birddog:[P([50,95],[70,105],[125,105],[70,138],[70,170],[125,170],[160,170]),P([45,95],[70,105],[125,105],[45,105],[15,100],[155,105],[188,100],[70,138],[70,170],[125,170],[160,170])],
 };
-const LINES=[[1,2],[1,3],[3,4],[2,5],[5,6],[1,7],[7,8],[2,9],[9,10]];
-const figure=a=>`<svg class="media" viewBox="0 0 200 200" data-anim="${esc(a)}" role="img" aria-label="Animación del ejercicio"><path d="M10 188H190" stroke="#34363d" stroke-width="3"/><path class="b" fill="none" stroke="#ffd21f" stroke-width="7" stroke-linecap="round"/><circle r="12" fill="#ffd21f"/></svg>`;
+/* Persona animada original: [clase, punto inicial, punto final]. Lo lejano se dibuja primero */
+const LIMBS=[['thigh far',2,9],['shin far',9,10],['shoe far',10,10],['sleeve far',1,7],['arm far',7,8],['torso',1,2],['hips',2,2],['thigh',2,5],['shin',5,6],['shoe',6,6],['sleeve',1,3],['arm',3,4]];
+const face=`<circle class="skin" r="13"/><path class="hair" d="M-13 -2C-14 -19 14 -19 13 -2C7 -9 -5 -9 -13 -2Z"/><g class="eyes"><circle cx="-4" cy="0" r="1.6"/><circle cx="5" cy="0" r="1.6"/></g><ellipse class="mouth" cy="6.5" rx="4" ry="1.3"/>`;
+const figure=a=>`<svg class="media person" viewBox="0 0 200 200" data-anim="${esc(a)}" role="img" aria-label="Entrenador mostrando el movimiento"><path d="M10 188H190" stroke="#34363d" stroke-width="3"/>${LIMBS.map(l=>`<path class="${l[0]}"/>`).join('')}<g class="head">${face}</g></svg>`;
+const coach=()=>`<svg class="coach" viewBox="-30 -24 60 58" role="img" aria-label="Tu entrenador virtual"><path d="M-27 34C-25 17 -12 15 0 15S25 17 27 34Z" fill="#ffd21f"/><path d="M-5 9h10v9q-5 4 -10 0Z" fill="#b37a55"/>${face}</svg>`;
 function tick(t){
   const f=(1-Math.cos(t/600))/2;
   for(const el of $$('svg[data-anim]')){
     const [A,B]=POSE[el.dataset.anim]||POSE.curl;
     const p=A.map((q,i)=>[q[0]+(B[i][0]-q[0])*f,q[1]+(B[i][1]-q[1])*f]);
-    $('.b',el).setAttribute('d',LINES.map(([a,b])=>`M${p[a]}L${p[b]}`).join(''));
-    const c=$('circle',el);c.setAttribute('cx',p[0][0]);c.setAttribute('cy',p[0][1]);
+    const paths=el.children;
+    LIMBS.forEach(([,a,b],i)=>paths[i+1].setAttribute('d',`M${p[a]}L${a===b?[p[b][0]+(a===2?0:6),p[b][1]+.1]:p[b]}`));
+    $('.head',el).setAttribute('transform',`translate(${p[0]})`);
   }
   requestAnimationFrame(tick);
 }
 
 /* ---------- voz ---------- */
-function say(t){
+function say(t,queue){
   if(!('speechSynthesis' in window))return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang='es-CO';u.rate=1.02;
-  u.onstart=()=>$('.orb')?.classList.add('talk');u.onend=u.onerror=()=>$('.orb')?.classList.remove('talk');
-  speechSynthesis.speak(u);
+  if(!queue)speechSynthesis.cancel();
+  const voz=speechSynthesis.getVoices?.().find(v=>/^es[-_](CO|US|MX|419)/i.test(v.lang))||speechSynthesis.getVoices?.().find(v=>/^es/i.test(v.lang));
+  for(const part of String(t).match(/[^.!?]+[.!?]*/g)||[]){
+    if(!part.trim())continue;
+    const u=new SpeechSynthesisUtterance(part.trim());u.lang='es-CO';u.rate=1;if(voz)u.voice=voz;
+    u.onstart=()=>document.body.classList.add('talk');u.onend=u.onerror=()=>{if(!speechSynthesis.pending)document.body.classList.remove('talk')};
+    speechSynthesis.speak(u);
+  }
 }
+const saludo=()=>{const h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'};
 
 /* ---------- pantalla del cliente ---------- */
 let current=null, tab='hoy', idle;
@@ -213,7 +230,7 @@ function home(){
   if(phone){enter(phone);return}
   current=null;clearTimeout(idle);clearInterval(timer);window.speechSynthesis?.cancel();if($('#dlg').open)$('#dlg').close();
   app().innerHTML=`<div style="text-align:center">
-  <div class="orb"></div><h2>Hola, soy tu asistente de Forma y Salud</h2><p class="mut">Digita tu código para ver tu rutina</p>
+  ${coach()}<h2>Hola, soy tu asistente de Forma y Salud</h2><p class="mut">Digita tu código para ver tu rutina</p>
   <p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Código"></p>
   <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'➜'].map(k=>`<button data-k="${k}" class="${k==='➜'?'p':''}">${k}</button>`).join('')}</div>
   <p id="msg" class="bad"></p>
@@ -234,8 +251,8 @@ function home(){
 }
 function enter(c){
   current=c;tab='hoy';render();
-  const s=sessionOn(c,new Date()),n=c.nombre.split(' ')[0];
-  say(needsMed(c)?`Hola ${n}. Antes de entrenar, habla con tu entrenador.`:s?`Hola ${n}. Hoy te toca ${s.s.nombre}. Son ${s.s.items.length} ejercicios.`:`Hola ${n}. Hoy es tu día de descanso.`);
+  const s=sessionOn(c,new Date()),n=c.nombre.split(' ')[0],h=`${saludo()} ${n}. Soy tu asistente. `;
+  say(needsMed(c)?h+'Antes de entrenar, habla con tu entrenador.':s?h+`Hoy te toca ${s.s.nombre}. Son ${s.s.items.length} ejercicios. Toca el botón Entrenar conmigo y yo te indico cada paso.`:h+'Hoy es tu día de descanso. Toma agua y descansa bien.');
 }
 /* Cierra la sesión sola para que nadie vea datos de otra persona */
 function resetIdle(){clearTimeout(idle);if(current&&!phone)idle=setTimeout(home,180000)}
@@ -247,7 +264,7 @@ function render(){
   app().innerHTML=`<div class="card row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(c.nombre)}</h2>${pay}</div><div class="row"><button id="speak">🔊 Escuchar</button>${phone?'<button id="send" class="p">Enviar mi avance</button>':'<button id="out" class="p">Salir</button>'}</div></div>${socials()}
   <div class="row" style="margin-bottom:12px">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes'],['avance','Mi avance']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="view"></div>`;
   if($('#out'))$('#out').onclick=home;
-  if($('#send'))$('#send').onclick=()=>shareText('Mi avance Forma y Salud. Código para el gimnasio:\n'+'FYSA:'+b64(new TextEncoder().encode(JSON.stringify({id:c.id,logs:c.logs}))),S.redes.whatsapp);
+  if($('#send'))$('#send').onclick=()=>sendProgress(c);
   $('#speak').onclick=()=>{const s=sessionOn(c,new Date());say(needsMed(c)?'Antes de entrenar, habla con tu entrenador.':s?s.s.items.map(i=>{const e=ex(i.ex);return `${e.nombre}, ${i.series>1?i.series+' series de ':''}${i.reps.replace('min','minutos')}`}).join('. '):'Hoy es tu día de descanso.')};
   $$('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   ({hoy:vToday,semana:vWeek,mes:vMonth,avance:vProgress})[tab]();
@@ -264,7 +281,7 @@ function vToday(){
   const done=s.s.items.filter(i=>log.hechos[i.ex]).length;
   const last=id=>Object.keys(c.logs).sort().reverse().filter(d=>d<today).map(d=>c.logs[d].pesos[id]).find(Boolean);
   v.innerHTML=`<div class="card"><h3>${esc(s.s.nombre)}</h3><div class="mut">${esc(s.fase)} · ${done} de ${s.s.items.length} completados</div><progress max="${s.s.items.length}" value="${done}" style="width:100%"></progress>
-  <p class="mut">Calienta 5 minutos. Detente si sientes dolor, mareo o falta de aire.</p><button class="p" id="guide">▶ Guíame con voz</button></div>
+  <p class="mut">Calienta 5 minutos. Detente si sientes dolor, mareo o falta de aire.</p><button class="p" id="guide" style="font-size:1.2em;width:100%">▶ Entrenar conmigo (voz)</button></div>
   <div class="grid">${s.s.items.map(i=>{const e=ex(i.ex),sets=i.series>1?Math.max(2,i.series+s.extra):1;return `<div class="card ${log.hechos[i.ex]?'done':''}">
    <div data-media="${esc(e.id)}">${figure(e.anim)}</div><h3>${esc(e.nombre)}</h3><div class="mut">${esc(e.equipo)}</div>
    <p><b>${sets>1?sets+' × ':''}${esc(i.reps)}</b>${i.desc?` · descanso ${i.desc}s`:''}</p><p class="mut">${esc(e.tip)}</p>
@@ -293,25 +310,102 @@ async function seeMedia(e){
 }
 
 /* ---------- guía por voz, ejercicio por ejercicio ---------- */
-let timer;
-const phrase=(e,sets,i)=>`${e.nombre}. ${sets>1?sets+' series de ':''}${String(i.reps).replace('min','minutos').replace(/ s$/,' segundos')}. ${e.tip}`;
-async function guide(c,s,log,n){
-  clearInterval(timer);const d=$('#dlg');
-  if(n>=s.s.items.length){d.close();say('Excelente trabajo. Terminaste tu rutina de hoy.');return}
-  const i=s.s.items[n],e=ex(i.ex),sets=i.series>1?Math.max(2,i.series+s.extra):1,url=await mediaURL(e.foto);
-  d.innerHTML=`<p class="mut">Ejercicio ${n+1} de ${s.s.items.length}</p><h2>${esc(e.nombre)}</h2><div class="grid">${url?`<img src="${url}" alt="" style="width:100%;height:240px;object-fit:contain">`:''}${figure(e.anim)}</div>
-  <h3>${sets>1?sets+' × ':''}${esc(i.reps)}</h3><p>${esc(e.tip)}</p><p id="clock" class="kpi"></p>
-  <div class="row"><button class="p" id="next">Hecho, siguiente ➜</button>${i.desc?'<button id="rest">Descanso</button>':''}<button id="again">🔊 Repetir</button><button id="stop">Salir</button></div>`;
-  d.onclose=()=>{if(!d.open){clearInterval(timer);window.speechSynthesis?.cancel();d.innerHTML='';if(current===c)render()}};
-  if(!d.open)d.showModal();
-  say(phrase(e,sets,i));
-  $('#again').onclick=()=>say(phrase(e,sets,i));
+let timer,wake;
+const texto=r=>String(r).replace('min','minutos').replace(/ s\b/,' segundos');
+/* "20 min" o "30 s" se cronometran; las repeticiones esperan el botón Listo */
+const segundos=r=>{const m=String(r).match(/^(\d+)(?:\s*-\s*\d+)?\s*(min|s|seg)\b/);return m?m[1]*(m[2]==='min'?60:1):0};
+const reloj=t=>t>=60?`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`:t+' s';
+function countdown(total,end){
+  clearInterval(timer);let left=total,last=Date.now(),paused=false;
+  const show=()=>{const el=$('#clock');if(el)el.textContent=reloj(Math.ceil(left))};show();
+  const b=$('#pause');if(b){b.hidden=false;b.textContent='⏸ Pausa';b.onclick=()=>{paused=!paused;b.textContent=paused?'▶ Seguir':'⏸ Pausa';say(paused?'En pausa.':'Seguimos.')}}
+  timer=setInterval(()=>{
+    const now=Date.now(),before=Math.ceil(left);if(!paused){left-=(now-last)/1000;resetIdle()}last=now;
+    if(!$('#clock')){clearInterval(timer);return}
+    const t=Math.max(0,Math.ceil(left));if(t===before)return;show();
+    if(total>=60&&before>total/2&&t<=total/2)say('Vas por la mitad. Muy bien.');
+    else if(total>15&&before>10&&t<=10&&t>3)say('Quedan diez segundos.');
+    else if(t<=3&&t>0)say(['uno','dos','tres'][t-1]);
+    if(t<=0){clearInterval(timer);end()}
+  },250);
+}
+const Reco=window.SpeechRecognition||window.webkitSpeechRecognition;
+let mic=false,ear=null;
+function order(t){
+  const tap=(...ids)=>ids.map(i=>$('#'+i)).find(b=>b&&!b.hidden)?.click();
+  if(/duele|dolor|mareo|mareado|ahog|no puedo respirar/.test(t)){if($('#pause')?.textContent.includes('Pausa'))tap('pause');say('Detente ahora. Siéntate, respira y avisa a tu entrenador. Si es fuerte o no pasa, busca atención médica.')}
+  else if(/salir|cerrar/.test(t))tap('stop');
+  else if(/repet|repit|c[oó]mo/.test(t))tap('again');
+  else if(/pausa|espera/.test(t)){if($('#pause')?.textContent.includes('Pausa'))tap('pause')}
+  else if(/sigue|seguir|contin/.test(t)){if($('#pause')?.textContent.includes('Seguir'))tap('pause')}
+  else if(/salt/.test(t))tap('jump','skip');
+  else if(/\blist[oa]\b|termin|ya est|ya calent/.test(t))tap('done','skip');
+}
+function listen(){
+  if(!Reco||ear)return;
+  ear=new Reco();ear.lang='es-CO';ear.continuous=true;
+  /* mientras el asistente habla no se toma nada, para que no se obedezca a sí mismo */
+  ear.onresult=e=>{if(!speechSynthesis.speaking)order(e.results[e.results.length-1][0].transcript.toLowerCase())};
+  ear.onerror=e=>{if(e.error==='not-allowed')mic=false};
+  ear.onend=()=>{ear=null;if(mic&&$('#dlg').open)listen()};
+  ear.start();
+}
+function screen(d,html,buttons){
+  d.innerHTML=html+`<p id="clock" class="kpi" style="font-size:3em;text-align:center"></p><div class="row">${buttons.map(([id,l,p])=>`<button id="${id}" class="${p?'p':''}" style="font-size:1.1em">${l}</button>`).join('')}<button id="pause" hidden></button><button id="again">🔊 Repetir</button>${Reco?`<button id="mic" class="${mic?'on':''}">🎤 ${mic?'Te escucho':'Háblame'}</button>`:''}<button id="stop">Salir</button></div>`;
   $('#stop').onclick=()=>d.close();
-  $('#next').onclick=async()=>{log.hechos[i.ex]=true;await save();guide(c,s,log,n+1)};
-  if($('#rest'))$('#rest').onclick=()=>{
-    clearInterval(timer);const end=Date.now()+i.desc*1000;say(`Descansa ${i.desc} segundos.`);
-    timer=setInterval(()=>{const left=Math.ceil((end-Date.now())/1000),el=$('#clock');if(!el){clearInterval(timer);return}el.textContent=Math.max(0,left)+' s';if(left<=0){clearInterval(timer);say('Descanso terminado. Siguiente serie.')}resetIdle()},500);
+  if($('#mic'))$('#mic').onclick=()=>{mic=!mic;$('#mic').className=mic?'on':'';$('#mic').textContent=mic?'🎤 Te escucho':'🎤 Háblame';if(mic){listen();say('Te escucho. Puedes decir: listo, repite, pausa, sigue, saltar, o me duele.')}else ear?.stop()};
+}
+function talk(t,queue){say(t,queue);$('#again').onclick=()=>say(t)}
+async function guide(c,s,log,n){
+  const d=$('#dlg');
+  d.onclose=()=>{if(!d.open){clearInterval(timer);mic=false;ear?.stop();wake?.release().catch(()=>{});wake=null;window.speechSynthesis?.cancel();d.innerHTML='';if(current===c)render()}};
+  if(!d.open){d.innerHTML='';d.showModal()}
+  try{wake??=await navigator.wakeLock?.request('screen')}catch{}
+  if(n===0&&!Object.values(log.hechos).some(Boolean)){
+    screen(d,`${coach()}<h2>Calentamiento</h2><p>Camina, mueve brazos, hombros, cadera y rodillas suavemente.</p>`,[['skip','Ya calenté ➜',1]]);
+    const go=()=>{clearInterval(timer);exercise(c,s,log,0,'')};
+    $('#skip').onclick=go;
+    talk('Empecemos. Primero cinco minutos de calentamiento. Camina y mueve brazos, hombros, cadera y rodillas. Si sientes dolor, mareo o falta de aire, detente y avisa a tu entrenador.');
+    countdown(300,()=>exercise(c,s,log,0,'Calentamiento terminado. '));
+  }else exercise(c,s,log,n,'');
+}
+async function exercise(c,s,log,n,intro){
+  clearInterval(timer);const d=$('#dlg');if(!d.open)return;
+  while(n<s.s.items.length&&log.hechos[s.s.items[n].ex])n++;
+  if(n>=s.s.items.length){
+    const faltan=s.s.items.filter(i=>!log.hechos[i.ex]).length;
+    screen(d,`${coach()}<h2>${faltan?'Fin de la rutina':'¡Rutina terminada! 🏆'}</h2><p>Estira 5 minutos y toma agua.</p>${phone?'<p>Envía tu avance al gimnasio.</p>':''}`,phone?[['send2','Enviar mi avance',1]]:[]);
+    if($('#send2'))$('#send2').onclick=()=>sendProgress(c);
+    talk(intro+(faltan?`Llegamos al final. Te quedaron ${faltan} ejercicios pendientes.`:'Excelente trabajo. Terminaste tu rutina de hoy.')+' Ahora estira cinco minutos y toma agua.'+(phone?' Después toca enviar mi avance.':''));
+    return;
+  }
+  const i=s.s.items[n],e=ex(i.ex),sets=i.series>1?Math.max(2,i.series+s.extra):1,url=await mediaURL(e.foto);
+  const secs=segundos(i.reps);
+  const serie=(k,pre)=>{
+    clearInterval(timer);if(!d.open)return;
+    screen(d,`${coach()}<p class="mut">Ejercicio ${n+1} de ${s.s.items.length}</p><h2>${esc(e.nombre)}</h2><div class="grid">${url?`<img src="${url}" alt="" style="width:100%;height:220px;object-fit:contain">`:''}${figure(e.anim)}</div><h3>${sets>1?`Serie ${k} de ${sets} · `:''}${esc(i.reps)}</h3><p>${esc(e.tip)}</p>`,[['done',secs?'Terminé ✓':'Listo ✓',1],['jump','Saltar ejercicio']]);
+    const done=async()=>{
+      clearInterval(timer);
+      if(k<sets)return rest(i.desc||30,`Serie ${k} completada. `,()=>serie(k+1,'Descanso terminado. '));
+      log.hechos[i.ex]=true;await save();
+      let m=n+1;while(m<s.s.items.length&&log.hechos[s.s.items[m].ex])m++;
+      if(m>=s.s.items.length)return exercise(c,s,log,m,'');
+      rest(i.desc||30,`${e.nombre} completado. Sigue ${ex(s.s.items[m].ex).nombre}. `,()=>exercise(c,s,log,m,'Descanso terminado. '));
+    };
+    $('#done').onclick=done;
+    $('#jump').onclick=()=>exercise(c,s,log,n+1,'Saltamos este ejercicio. ');
+    const que=sets>1?`Serie ${k} de ${sets}. `:'';
+    const como=secs?`Hazlo durante ${texto(i.reps)}. Yo cuento el tiempo.`:`Haz ${texto(i.reps)}${/^[\d\s-]+$/.test(i.reps)?' repeticiones':''}. Cuando termines, toca Listo.`;
+    talk(k===1?`${pre}Ejercicio ${n+1} de ${s.s.items.length}: ${e.nombre}. ${e.equipo?'Usa: '+e.equipo+'. ':''}${e.tip} ${que}${como}`:`${pre}${que}${como}`);
+    if(secs)countdown(secs,()=>{say('Tiempo cumplido.');done()});
   };
+  const rest=(t,msg,next)=>{
+    screen(d,`${coach()}<h2>Descanso</h2><p>Respira profundo y toma agua.</p>`,[['skip','Saltar descanso ➜',1]]);
+    $('#skip').onclick=()=>{clearInterval(timer);next()};
+    talk(`${msg}Muy bien. Descansa ${t} segundos.`);
+    countdown(t,next);
+  };
+  serie(1,intro);
 }
 
 function vWeek(){
@@ -365,6 +459,39 @@ async function shareText(text,number){
   if(!n&&navigator.share){try{await navigator.share({text})}catch{}return}
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`,'_blank','noopener');
 }
+const hechosDe=l=>Object.values(l.hechos||{}).filter(Boolean).length;
+const diasCon=logs=>Object.keys(logs).filter(d=>hechosDe(logs[d])).sort();
+/* El enlace lleva solo nombre, ejercicios hechos y pesos usados de los últimos 60 entrenamientos */
+async function sendProgress(c){
+  const dias=diasCon(c.logs);
+  if(!dias.length)return alert('Todavía no has marcado ejercicios. Entrena y vuelve a enviar.');
+  const nombres=Object.fromEntries(S.ejercicios.map(e=>[e.id,e.nombre])),logs=Object.fromEntries(dias.slice(-60).map(d=>[d,c.logs[d]]));
+  const data={id:c.id,nombre:c.nombre.split(' ')[0],logs,nombres:Object.fromEntries(Object.values(logs).flatMap(l=>Object.keys(l.hechos)).map(k=>[k,nombres[k]||k]))};
+  const base=location.protocol==='https:'?location.origin+location.pathname:safeURL(S.url)||'https://gimnasioformaysalud.netlify.app/';
+  const link=base.split('#')[0]+'#a='+b64(await zip(new TextEncoder().encode(JSON.stringify(data)),CompressionStream));
+  const u=dias.at(-1);
+  shareText(`💪 Mi avance en Forma y Salud\nNombre: ${data.nombre}\nEntrenamientos registrados: ${dias.length}\nÚltimo: ${u} (ejercicios hechos: ${hechosDe(c.logs[u])})\n\nToca para ver el detalle:\n${link}`,S.redes.whatsapp);
+}
+async function readProgress(text){
+  const z=text.match(/#a=([\w-]+)/),old=text.match(/FYSA:([\w-]+)/);
+  const j=JSON.parse(new TextDecoder().decode(z?await zip(unb64(z[1]),DecompressionStream):unb64(old[1])));
+  j.logs=Object.fromEntries(Object.entries(j.logs).filter(([d])=>/^\d{4}-\d\d-\d\d$/.test(d)));
+  return j;
+}
+async function loadProgress(j){
+  const c=S.clientes.find(c=>c.id===j.id);if(!c)return null;
+  for(const[d,l]of Object.entries(j.logs)){const m=c.logs[d]??={hechos:{},pesos:{}};Object.assign(m.hechos,l.hechos);Object.assign(m.pesos,l.pesos)}
+  await save();return c;
+}
+async function showProgress(){
+  const j=await readProgress(location.hash),dias=Object.keys(j.logs).sort().reverse(),here=!phone&&S.clientes.some(c=>c.id===j.id);
+  app().innerHTML=`<div class="card"><h2>Avance de ${esc(j.nombre||'cliente')}</h2><div class="kpi">${dias.length} entrenamiento(s)</div>
+  <div class="scroll"><table><tr><th>Fecha</th><th>Ejercicios hechos</th></tr>${dias.map(d=>`<tr><td>${esc(d)}</td><td>${Object.entries(j.logs[d].hechos||{}).filter(x=>x[1]).map(([k])=>esc(j.nombres?.[k]||k)+(j.logs[d].pesos?.[k]?' ('+esc(j.logs[d].pesos[k])+' kg)':'')).join(', ')}</td></tr>`).join('')}</table></div>
+  <div class="row">${here?'<input id="pin2" type="password" inputmode="numeric" placeholder="PIN del administrador"><button class="p" id="save2">Guardar en el registro del gimnasio</button>':''}<button id="close2">Cerrar</button></div><p id="msg2" class="mut"></p></div>`;
+  $('#close2').onclick=()=>{history.replaceState(null,'',location.pathname);home()};
+  if($('#save2'))$('#save2').onclick=async()=>{if($('#pin2').value!==S.pin){$('#msg2').textContent='PIN incorrecto';return}await loadProgress(j);$('#msg2').textContent='Avance guardado.'};
+}
+
 /* Solo viaja lo necesario para entrenar: nada de salud, documento, medidas ni valores pagados */
 async function phoneLink(c){
   const base=safeURL(S.url)||(location.protocol==='https:'?location.origin+location.pathname:'');
@@ -409,136 +536,16 @@ function aClients(v){
   const t=iso();
   v.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Clientes</h3><button class="p" id="new">+ Nuevo cliente</button></div>
   <div class="scroll"><table><tr><th>Código</th><th>Nombre</th><th>Pagado hasta</th><th>Última visita</th><th></th></tr>${S.clientes.map(c=>`<tr><td>${esc(c.codigo)}</td><td>${esc(c.nombre)}</td><td class="${paidUntil(c)<t?'bad':''}">${esc(paidUntil(c)||'—')}</td><td>${esc(lastVisit(c)||'—')}</td><td><button data-c="${esc(c.id)}">Abrir</button> <button data-s="${esc(c.id)}">📲</button>${paidUntil(c)<=iso(add(new Date(),5))?` <button data-m="${esc(c.id)}">Cobrar</button>`:''}</td></tr>`).join('')}</table></div></div>
-  <div class="card"><h3>Recibir avance desde un celular</h3><textarea id="adv" style="width:100%" placeholder="Pega aquí el mensaje que envió el cliente (empieza por FYSA:)"></textarea><p><button id="imp2">Cargar avance</button></p></div>`;
+  <div class="card"><h3>Recibir avance desde un celular</h3><textarea id="adv" style="width:100%" placeholder="Pega aquí el mensaje que envió el cliente (con su enlace)"></textarea><p><button id="imp2">Cargar avance</button></p></div>`;
   const find=id=>S.clientes.find(c=>c.id===id);
   $('#new').onclick=()=>editClient();$$('[data-c]').forEach(b=>b.onclick=()=>editClient(find(b.dataset.c)));
   $$('[data-s]').forEach(b=>b.onclick=()=>sendPhone(find(b.dataset.s)));
   $$('[data-m]').forEach(b=>b.onclick=()=>remind(find(b.dataset.m)));
   $('#imp2').onclick=async()=>{
-    try{const j=JSON.parse(new TextDecoder().decode(unb64($('#adv').value.match(/FYSA:([\w-]+)/)[1]))),c=find(j.id);if(!c)throw 0;
-      for(const[d,l]of Object.entries(j.logs))if(/^\d{4}-\d\d-\d\d$/.test(d)){const m=c.logs[d]??={hechos:{},pesos:{}};Object.assign(m.hechos,l.hechos);Object.assign(m.pesos,l.pesos)}
-      await save();alert('Avance de '+c.nombre+' cargado.');admin()}
+    try{const c=await loadProgress(await readProgress($('#adv').value));if(!c)throw 0;alert('Avance de '+c.nombre+' cargado.');admin()}
     catch{alert('El mensaje no es válido o el cliente no existe en este equipo.')}
   };
 }
-function aRoutines(v){
-  if(!S.clientes.length){v.innerHTML='<div class="card">Primero registra un cliente.</div>';return}
-  const c=S.clientes.find(x=>x.id===routineId)||S.clientes[0];routineId=c.id;
-  const ok=allowed(c),opts=sel=>ok.concat(sel&&!ok.some(e=>e.id===sel)?[ex(sel)]:[]).map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${esc(e.nombre)}</option>`).join('');
-  const dayName=i=>({1:'Lunes',2:'Martes',3:'Miércoles',4:'Jueves',5:'Viernes',6:'Sábado'})[DIAS[c.dias][i]]||'';
-  v.innerHTML=`<div class="card"><div class="row"><label>Cliente<select id="rc">${S.clientes.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?'selected':''}>${esc(x.codigo+' · '+x.nombre)}</option>`).join('')}</select></label>
-  <label>Copiar la rutina de<select id="copy"><option value="">—</option>${S.clientes.filter(x=>x.id!==c.id).map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select></label>
-  <button id="regen">Generar automática</button><button id="wa2">📲 Enviar al celular</button></div>
-  <p class="mut">Los cambios se guardan solos. Solo aparecen ejercicios compatibles con su estado de salud.</p></div>
-  ${c.plan.map((d,i)=>`<div class="card"><h3>${dayName(i)} · ${esc(d.nombre)}</h3><div class="scroll"><table><tr><th>Ejercicio</th><th>Series</th><th>Repeticiones</th><th></th></tr>${d.items.map((it,j)=>`<tr><td><select data-r="${i},${j},ex">${opts(it.ex)}</select></td><td><input data-r="${i},${j},series" type="number" min="1" max="10" style="width:70px" value="${esc(it.series)}" aria-label="Series"></td><td><input data-r="${i},${j},reps" style="width:100px" value="${esc(it.reps)}" aria-label="Repeticiones"></td><td><button class="d" data-del="${i},${j}" aria-label="Quitar">✕</button></td></tr>`).join('')}</table></div><p><button data-add="${i}">+ Agregar ejercicio</button></p></div>`).join('')}`;
-  const commit=async()=>{await save();admin()};
-  $('#rc').onchange=e=>{routineId=e.target.value;admin()};
-  $('#copy').onchange=e=>{const o=S.clientes.find(x=>x.id===e.target.value);if(!o||!confirm('¿Reemplazar la rutina actual?'))return admin();
-    const good=new Set(ok.map(x=>x.id));c.dias=o.dias;c.plan=structuredClone(o.plan).map(d=>({...d,items:d.items.filter(i=>good.has(i.ex))}));commit()};
-  $('#regen').onclick=()=>{if(confirm('¿Reemplazar la rutina actual?')){c.plan=buildPlan(c);commit()}};
-  $('#wa2').onclick=()=>sendPhone(c);
-  $$('[data-r]').forEach(el=>el.onchange=async()=>{const[i,j,k]=el.dataset.r.split(',');c.plan[i].items[j][k]=k==='series'?+el.value||1:el.value;await save()});
-  $$('[data-del]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.del.split(',');c.plan[i].items.splice(j,1);commit()});
-  $$('[data-add]').forEach(b=>b.onclick=()=>{const used=new Set(c.plan[b.dataset.add].items.map(i=>i.ex)),e=ok.find(x=>!used.has(x.id));if(e){c.plan[b.dataset.add].items.push({ex:e.id,series:3,reps:'12',desc:60});commit()}});
-}
-function aPhotos(v){
-  v.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Máquinas, fotos y videos</h3><button class="p" id="newex">+ Nueva máquina o ejercicio</button></div>
-  <p class="mut">Pulsa Editar para cambiar la foto, subir un video o desactivar lo que no tengas.</p>
-  <div class="scroll"><table><tr><th>Foto</th><th>Ejercicio</th><th>Grupo</th><th>Video</th><th></th></tr>${S.ejercicios.map(e=>`<tr class="${e.activo?'':'mut'}"><td><span data-th="${esc(e.id)}"></span></td><td>${esc(e.nombre)}${e.activo?'':' (inactivo)'}<br><span class="mut">${esc(e.equipo)}</span></td><td>${esc(e.grupo)}</td><td>${e.video?'🎬':''}</td><td><button data-e="${esc(e.id)}">Editar</button></td></tr>`).join('')}</table></div></div>`;
-  $('#newex').onclick=()=>editEx();$$('[data-e]').forEach(b=>b.onclick=()=>editEx(ex(b.dataset.e)));
-  $$('[data-th]').forEach(async el=>{const u=await mediaURL(ex(el.dataset.th).foto);if(u)el.innerHTML=`<img class="thumb" src="${u}" alt="">`});
-}
-function aSocial(v){
-  v.innerHTML=`<form class="card" id="rs"><h3>Redes sociales del gimnasio</h3><p class="mut">Copia el enlace completo de cada perfil (empieza por https://). Aparecerán como botones para los clientes.</p>
-  <div class="grid">${Object.entries(REDES).map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(S.redes[k]||'')}"></label>`).join('')}</div><p><button class="p">Guardar</button></p></form>
-  <div class="card"><h3>Mensaje para publicar</h3><textarea id="post" style="width:100%;min-height:90px">💪 En el Gimnasio Forma y Salud ahora tienes tu rutina personalizada en el celular, con voz y fotos de cada máquina. 
-
-${esc(priceList())}
-
-Pregunta en recepción. #FormaYSalud</textarea><p><button id="pub">Compartir</button></p></div>`;
-  $('#rs').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const k in REDES){const x=f.get(k).trim();if(x&&!k.startsWith('whatsapp')&&!safeURL(x))return alert(REDES[k]+': el enlace debe empezar por https://');S.redes[k]=x}await save();alert('Guardado')};
-  $('#pub').onclick=()=>shareText($('#post').value);
-}
-function aSettings(v){
-  v.innerHTML=`<div class="card"><h3>Dirección web de la aplicación</h3><p class="mut">Necesaria para enviar rutinas al celular. Es la dirección https donde publiques esta carpeta.</p><input id="url" style="width:100%" placeholder="https://..." value="${esc(S.url)}"><p><button class="p" id="su">Guardar</button></p></div>
-  <form class="card" id="pr"><h3>Precios de los planes</h3><div class="grid">${[1,2,3].map(m=>`<label>${planName(m)}<input name="${m}" type="number" min="0" value="${esc(S.precios[m])}"></label>`).join('')}</div><p><button class="p">Guardar precios</button></p></form>
-  <div class="card"><h3>Seguridad y copias</h3><div class="row"><button id="exp">Descargar copia de seguridad</button><label class="chk">Restaurar: <input type="file" id="imp" accept=".json"></label><button id="pinb">Cambiar PIN</button><button id="lock">Cerrar administrador</button></div></div>`;
-  $('#pr').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const m of [1,2,3])S.precios[m]=+f.get(String(m))||0;await save();alert('Precios guardados')};
-  $('#su').onclick=async()=>{const u=$('#url').value.trim();if(u&&!safeURL(u))return alert('Debe empezar por https://');S.url=u;await save();alert('Guardado')};
-  $('#lock').onclick=()=>{unlocked=false;home()};
-  $('#pinb').onclick=async()=>{const p=prompt('Nuevo PIN (mínimo 4 números)');if(p&&/^\d{4,}$/.test(p)){S.pin=p;await save();alert('PIN cambiado')}else if(p!==null)alert('PIN no válido')};
-  $('#exp').onclick=backup;$('#imp').onchange=e=>restore(e.target.files[0]);
-}
-
-function nextCode(){let c;do c=String(1000+Math.floor(Math.random()*9000));while(S.clientes.some(x=>x.codigo===c));return c}
-function editClient(c){
-  const nuevo=!c;
-  c??={id:uid(),codigo:nextCode(),nombre:'',documento:'',telefono:'',edad:'',sexo:'F',talla:'',obj:'salud',nivel:'principiante',dias:5,cond:[],notas:'',inicio:iso(),aval:false,consent:false,medidas:[],pagos:[],logs:{},plan:[]};
-  const f=(n,l,type='text',extra='')=>`<label>${l}<input name="${n}" type="${type}" value="${esc(c[n])}" ${extra}></label>`;
-  const sel=(n,l,o)=>`<label>${l}<select name="${n}">${Object.entries(o).map(([k,v])=>`<option value="${k}" ${String(c[n])===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
-  const m=c.medidas.at(-1)||{};
-  app().innerHTML=`<p><button id="back">← Volver</button></p><form id="f">
-  <div class="card"><h3>Datos personales</h3><div class="grid">${f('nombre','Nombre completo','text','required')}${f('codigo','Código de ingreso (4 a 6 números)','text','required pattern="[0-9]{4,6}"')}${f('documento','Documento')}${f('telefono','Teléfono','tel')}${f('edad','Edad','number','required min="10" max="100"')}${sel('sexo','Sexo',{F:'Femenino',M:'Masculino',O:'Otro'})}${f('inicio','Fecha de inicio','date','required')}</div></div>
-  <div class="card"><h3>Salud y objetivo</h3><div class="grid">${f('talla','Estatura (cm)','number','min="100" max="230"')}${sel('obj','Objetivo',OBJ)}${sel('nivel','Nivel',{principiante:'Principiante',intermedio:'Intermedio',avanzado:'Avanzado'})}${sel('dias','Días por semana',{2:2,3:3,4:4,5:5,6:6})}</div>
-  <p class="row">${Object.entries(COND).map(([k,v])=>`<label class="chk"><input type="checkbox" name="cond" value="${k}" ${c.cond.includes(k)?'checked':''}> ${v}</label>`).join('')}</p>
-  <label>Notas (medicamentos, cirugías, alergias)<textarea name="notas">${esc(c.notas)}</textarea></label>
-  <p><label class="chk"><input type="checkbox" name="aval" ${c.aval?'checked':''}> Tiene autorización médica (obligatoria con hipertensión, cardiopatía o embarazo)</label></p>
-  <label class="chk"><input type="checkbox" name="consent" required ${c.consent?'checked':''}> La persona autoriza por escrito el tratamiento de sus datos, incluidos los de salud (Ley 1581 de 2012)</label></div>
-  <div class="card"><h3>Nueva medición ${m.fecha?`<span class="mut">(última: ${m.fecha})</span>`:''}</h3><div class="grid">${[['peso','Peso (kg)'],['cintura','Cintura'],['cadera','Cadera'],['pecho','Pecho'],['brazo','Brazo'],['muslo','Muslo']].map(([k,l])=>`<label>${l}<input name="m_${k}" type="number" step="0.1" min="0" placeholder="${esc(m[k]||'')}"></label>`).join('')}</div>${imc(c)?`<p class="mut">IMC actual: ${imc(c).toFixed(1)}</p>`:''}</div>
-  <div class="card"><h3>Registrar pago</h3><div class="grid"><label>Plan<select id="plan"><option value="">— Elegir —</option>${plans().map(([m,v])=>`<option value="${esc(m)}">${planName(m)} · ${money(v)}</option>`).join('')}</select></label><label>Valor<input name="pvalor" type="number" min="0"></label><label>Meses<input name="pmeses" type="number" min="1" max="12" value="1"></label></div>
-  ${c.pagos.length?`<table><tr><th>Fecha</th><th>Valor</th><th>Cubre hasta</th></tr>${c.pagos.map(p=>`<tr><td>${p.fecha}</td><td>${money(p.valor)}</td><td>${p.hasta}</td></tr>`).join('')}</table>`:''}</div>
-  <div class="card"><h3>Rutina</h3>${c.plan.map((d,i)=>`<h4>Sesión ${i+1}: ${esc(d.nombre)}</h4><div class="scroll"><table>${d.items.map((it,j)=>`<tr><td><select data-p="${i},${j},ex">${allowed(c).concat(allowed(c).some(e=>e.id===it.ex)?[]:[ex(it.ex)]).map(e=>`<option value="${e.id}" ${e.id===it.ex?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></td><td><input data-p="${i},${j},series" type="number" min="1" style="width:70px" value="${it.series}" aria-label="Series"></td><td><input data-p="${i},${j},reps" style="width:90px" value="${esc(it.reps)}" aria-label="Repeticiones"></td></tr>`).join('')}</table></div>`).join('')||'<p class="mut">Se genera automáticamente al guardar.</p>'}
-  <label class="chk"><input type="checkbox" name="regen"> Generar de nuevo la rutina al guardar</label></div>
-  <div class="row"><button class="p">Guardar</button><button type="button" id="wa" ${nuevo?'hidden':''}>📲 Enviar al celular</button>${nuevo?'':'<button type="button" class="d" id="del">Eliminar cliente</button>'}</div></form>`;
-  $('#back').onclick=admin;
-  $('#plan').onchange=e=>{const m=e.target.value,f=$('#f');f.elements.pvalor.value=m?S.precios[m]:'';f.elements.pmeses.value=m||1};
-  $('#wa').onclick=()=>sendPhone(c);
-  if($('#del'))$('#del').onclick=async()=>{if(confirm('¿Eliminar este cliente y todo su historial?')){S.clientes=S.clientes.filter(x=>x.id!==c.id);await save();admin()}};
-  $('#f').onsubmit=async ev=>{
-    ev.preventDefault();const d=new FormData(ev.target),n=structuredClone(c);
-    for(const k of ['nombre','codigo','documento','telefono','sexo','obj','nivel','inicio','notas','edad','talla','dias'])n[k]=d.get(k);
-    n.edad=+n.edad;n.talla=+n.talla;n.dias=+n.dias;n.cond=d.getAll('cond');n.aval=d.has('aval');n.consent=d.has('consent');
-    if(S.clientes.some(x=>x.id!==n.id&&x.codigo===n.codigo))return alert('Ese código ya lo usa otro cliente.');
-    const med={fecha:iso()};for(const k of ['peso','cintura','cadera','pecho','brazo','muslo'])if(d.get('m_'+k))med[k]=+d.get('m_'+k);
-    if(Object.keys(med).length>1){const i=n.medidas.findIndex(x=>x.fecha===med.fecha);if(i<0)n.medidas.push(med);else Object.assign(n.medidas[i],med)}
-    if(+d.get('pvalor')>0){const prev=paidUntil(n),from=prev>iso()?prev:iso();n.pagos.push({fecha:iso(),valor:+d.get('pvalor'),hasta:addMonths(from,+d.get('pmeses')||1)})}
-    $$('[data-p]').forEach(el=>{const[i,j,k]=el.dataset.p.split(',');n.plan[i].items[j][k]=k==='series'?+el.value:el.value});
-    /* Si cambian salud, objetivo, nivel o días, la rutina anterior deja de servir */
-    const changed=['obj','nivel','dias','edad'].some(k=>n[k]!==c[k])||n.cond.join()!==c.cond.join();
-    if(d.has('regen')||!n.plan.length||changed)n.plan=buildPlan(n);
-    const i=S.clientes.findIndex(x=>x.id===n.id);if(i<0)S.clientes.push(n);else S.clientes[i]=n;
-    await save();alert(`Guardado. Código de ingreso: ${n.codigo}`);editClient(n);
-  };
-}
-
-function editEx(e){
-  const d=$('#dlg'),nuevo=!e;
-  e??={id:uid(),nombre:'',grupo:'pierna',anim:'squat',equipo:'',riesgo:[],tip:'',activo:true};
-  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
-  d.innerHTML=`<form><h3>${nuevo?'Nuevo':'Editar'} ejercicio</h3><div class="grid">
-  <label>Nombre<input name="nombre" required value="${esc(e.nombre)}"></label><label>Máquina / equipo<input name="equipo" value="${esc(e.equipo)}"></label>
-  <label>Grupo<select name="grupo">${opt(['cardio','pierna','pecho','espalda','hombro','brazo','core'],e.grupo)}</select></label>
-  <label>Animación<select name="anim">${opt(Object.keys(POSE),e.anim)}</select></label>
-  <label>Foto<input type="file" name="foto" accept="image/*"></label><label>Video<input type="file" name="video" accept="video/*"></label></div>
-  <label>Indicación<textarea name="tip">${esc(e.tip)}</textarea></label>
-  <p>No recomendado con:</p><p class="row">${Object.entries(COND).map(([k,v])=>`<label class="chk"><input type="checkbox" name="riesgo" value="${k}" ${e.riesgo.includes(k)?'checked':''}> ${v}</label>`).join('')}</p>
-  <p><label class="chk"><input type="checkbox" name="activo" ${e.activo?'checked':''}> Disponible en el gimnasio</label></p>
-  <div class="row"><button class="p">Guardar</button><button type="button" id="x">Cancelar</button></div></form>`;
-  d.onclose=null;d.showModal();$('#x').onclick=()=>d.close();
-  $('form',d).onsubmit=async ev=>{
-    ev.preventDefault();const f=new FormData(ev.target);
-    const n={...e,nombre:f.get('nombre'),equipo:f.get('equipo'),grupo:f.get('grupo'),anim:f.get('anim'),tip:f.get('tip'),riesgo:f.getAll('riesgo'),activo:f.has('activo')};
-    try{for(const k of ['foto','video']){const file=f.get(k);if(file?.size){const key=k+'_'+n.id;await putMedia(key,file);n[k]=key}}}
-    catch{return alert('No se pudo guardar el archivo. Revisa el espacio libre del equipo.')}
-    const i=S.ejercicios.findIndex(x=>x.id===n.id);if(i<0)S.ejercicios.push(n);else S.ejercicios[i]=n;
-    /* Quita de las rutinas lo que ahora está inactivo o contraindicado */
-    for(const c of S.clientes)if(c.plan.some(s=>s.items.some(x=>x.ex===n.id&&(!n.activo||n.riesgo.some(r=>c.cond.includes(r))))))c.plan=buildPlan(c);
-    await save();d.close();admin();
-  };
-}
-
-/* ---------- copia de seguridad (incluye fotos y videos) ---------- */
-const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 async function backup(){
   const media={};
   for(const e of S.ejercicios)for(const k of [e.foto,e.video])if(k){const b=await getMedia(k);if(b)media[k]=await toData(b)}
@@ -584,11 +591,12 @@ function migrate(){
 if(FOTOS_OK.logo)$('#logo').src=FOTOS_OK.logo;else $('#logo').remove();
 $('#bHome').onclick=()=>{unlocked=false;home()};
 $('#bAdmin').onclick=admin;
+addEventListener('hashchange',()=>{if(/^#[ra]=/.test(location.hash))location.reload()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 (async()=>{
   try{db=await openDB();const s=await tx('kv','readonly',x=>x.get('state'));
     if(s){S=s;migrate();await save()}else{S.ejercicios=structuredClone(BASE);await save()}
-    await loadPhone();home();requestAnimationFrame(tick)}
+    await loadPhone();if(location.hash.startsWith('#a='))await showProgress();else home();requestAnimationFrame(tick)}
   catch{$('#app').innerHTML='<div class="card bad">No se pudo abrir la aplicación. Usa Chrome, Edge o Safari actualizados, sin modo incógnito, y revisa que el enlace esté completo.</div>'}
 })();
 </script>
