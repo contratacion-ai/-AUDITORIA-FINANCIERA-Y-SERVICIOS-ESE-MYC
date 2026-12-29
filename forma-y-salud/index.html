@@ -562,6 +562,124 @@ function aClients(v){
     catch{alert('El mensaje no es válido o el cliente no existe en este equipo.')}
   };
 }
+function aRoutines(v){
+  if(!S.clientes.length){v.innerHTML='<div class="card">Primero registra un cliente.</div>';return}
+  const c=S.clientes.find(x=>x.id===routineId)||S.clientes[0];routineId=c.id;
+  const ok=allowed(c),opts=sel=>ok.concat(sel&&!ok.some(e=>e.id===sel)?[ex(sel)]:[]).map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${esc(e.nombre)}</option>`).join('');
+  const dayName=i=>({1:'Lunes',2:'Martes',3:'Miércoles',4:'Jueves',5:'Viernes',6:'Sábado'})[DIAS[c.dias][i]]||'';
+  v.innerHTML=`<div class="card"><div class="row"><label>Cliente<select id="rc">${S.clientes.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?'selected':''}>${esc(x.codigo+' · '+x.nombre)}</option>`).join('')}</select></label>
+  <label>Copiar la rutina de<select id="copy"><option value="">—</option>${S.clientes.filter(x=>x.id!==c.id).map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select></label>
+  <button id="regen">Generar automática</button><button id="wa2">📲 Enviar al celular</button></div>
+  <p class="mut">Los cambios se guardan solos. Solo aparecen ejercicios compatibles con su estado de salud.</p></div>
+  ${c.plan.map((d,i)=>`<div class="card"><h3>${dayName(i)} · ${esc(d.nombre)}</h3><div class="scroll"><table><tr><th>Ejercicio</th><th>Series</th><th>Repeticiones</th><th></th></tr>${d.items.map((it,j)=>`<tr><td><select data-r="${i},${j},ex">${opts(it.ex)}</select></td><td><input data-r="${i},${j},series" type="number" min="1" max="10" style="width:70px" value="${esc(it.series)}" aria-label="Series"></td><td><input data-r="${i},${j},reps" style="width:100px" value="${esc(it.reps)}" aria-label="Repeticiones"></td><td><button class="d" data-del="${i},${j}" aria-label="Quitar">✕</button></td></tr>`).join('')}</table></div><p><button data-add="${i}">+ Agregar ejercicio</button></p></div>`).join('')}`;
+  const commit=async()=>{await save();admin()};
+  $('#rc').onchange=e=>{routineId=e.target.value;admin()};
+  $('#copy').onchange=e=>{const o=S.clientes.find(x=>x.id===e.target.value);if(!o||!confirm('¿Reemplazar la rutina actual?'))return admin();
+    const good=new Set(ok.map(x=>x.id));c.dias=o.dias;c.plan=structuredClone(o.plan).map(d=>({...d,items:d.items.filter(i=>good.has(i.ex))}));commit()};
+  $('#regen').onclick=()=>{if(confirm('¿Reemplazar la rutina actual?')){c.plan=buildPlan(c);commit()}};
+  $('#wa2').onclick=()=>sendPhone(c);
+  $$('[data-r]').forEach(el=>el.onchange=async()=>{const[i,j,k]=el.dataset.r.split(',');c.plan[i].items[j][k]=k==='series'?+el.value||1:el.value;await save()});
+  $$('[data-del]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.del.split(',');c.plan[i].items.splice(j,1);commit()});
+  $$('[data-add]').forEach(b=>b.onclick=()=>{const used=new Set(c.plan[b.dataset.add].items.map(i=>i.ex)),e=ok.find(x=>!used.has(x.id));if(e){c.plan[b.dataset.add].items.push({ex:e.id,series:3,reps:'12',desc:60});commit()}});
+}
+function aPhotos(v){
+  v.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Máquinas, fotos y videos</h3><button class="p" id="newex">+ Nueva máquina o ejercicio</button></div>
+  <p class="mut">Pulsa Editar para cambiar la foto, subir un video o desactivar lo que no tengas.</p>
+  <div class="scroll"><table><tr><th>Foto</th><th>Ejercicio</th><th>Grupo</th><th>Video</th><th></th></tr>${S.ejercicios.map(e=>`<tr class="${e.activo?'':'mut'}"><td><span data-th="${esc(e.id)}"></span></td><td>${esc(e.nombre)}${e.activo?'':' (inactivo)'}<br><span class="mut">${esc(e.equipo)}</span></td><td>${esc(e.grupo)}</td><td>${e.video?'🎬':''}</td><td><button data-e="${esc(e.id)}">Editar</button></td></tr>`).join('')}</table></div></div>`;
+  $('#newex').onclick=()=>editEx();$$('[data-e]').forEach(b=>b.onclick=()=>editEx(ex(b.dataset.e)));
+  $$('[data-th]').forEach(async el=>{const u=await mediaURL(ex(el.dataset.th).foto);if(u)el.innerHTML=`<img class="thumb" src="${u}" alt="">`});
+}
+function aSocial(v){
+  v.innerHTML=`<form class="card" id="rs"><h3>Redes sociales del gimnasio</h3><p class="mut">Copia el enlace completo de cada perfil (empieza por https://). Aparecerán como botones para los clientes.</p>
+  <div class="grid">${Object.entries(REDES).map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(S.redes[k]||'')}"></label>`).join('')}</div><p><button class="p">Guardar</button></p></form>
+  <div class="card"><h3>Mensaje para publicar</h3><textarea id="post" style="width:100%;min-height:90px">💪 En el Gimnasio Forma y Salud ahora tienes tu rutina personalizada en el celular, con voz y fotos de cada máquina. 
+
+${esc(priceList())}
+
+Pregunta en recepción. #FormaYSalud</textarea><p><button id="pub">Compartir</button></p></div>`;
+  $('#rs').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const k in REDES){const x=f.get(k).trim();if(x&&!k.startsWith('whatsapp')&&!safeURL(x))return alert(REDES[k]+': el enlace debe empezar por https://');S.redes[k]=x}await save();alert('Guardado')};
+  $('#pub').onclick=()=>shareText($('#post').value);
+}
+function aSettings(v){
+  v.innerHTML=`<div class="card"><h3>Dirección web de la aplicación</h3><p class="mut">Necesaria para enviar rutinas al celular. Es la dirección https donde publiques esta carpeta.</p><input id="url" style="width:100%" placeholder="https://..." value="${esc(S.url)}"><p><button class="p" id="su">Guardar</button></p></div>
+  <form class="card" id="pr"><h3>Precios de los planes</h3><div class="grid">${[1,2,3].map(m=>`<label>${planName(m)}<input name="${m}" type="number" min="0" value="${esc(S.precios[m])}"></label>`).join('')}</div><p><button class="p">Guardar precios</button></p></form>
+  <div class="card"><h3>Seguridad y copias</h3><div class="row"><button id="exp">Descargar copia de seguridad</button><label class="chk">Restaurar: <input type="file" id="imp" accept=".json"></label><button id="pinb">Cambiar PIN</button><button id="lock">Cerrar administrador</button></div></div>`;
+  $('#pr').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const m of [1,2,3])S.precios[m]=+f.get(String(m))||0;await save();alert('Precios guardados')};
+  $('#su').onclick=async()=>{const u=$('#url').value.trim();if(u&&!safeURL(u))return alert('Debe empezar por https://');S.url=u;await save();alert('Guardado')};
+  $('#lock').onclick=()=>{unlocked=false;home()};
+  $('#pinb').onclick=async()=>{const p=prompt('Nuevo PIN (mínimo 4 números)');if(p&&/^\d{4,}$/.test(p)){S.pin=p;await save();alert('PIN cambiado')}else if(p!==null)alert('PIN no válido')};
+  $('#exp').onclick=backup;$('#imp').onchange=e=>restore(e.target.files[0]);
+}
+
+function nextCode(){let c;do c=String(1000+Math.floor(Math.random()*9000));while(S.clientes.some(x=>x.codigo===c));return c}
+function editClient(c){
+  const nuevo=!c;
+  c??={id:uid(),codigo:nextCode(),nombre:'',documento:'',telefono:'',edad:'',sexo:'F',talla:'',obj:'salud',nivel:'principiante',dias:5,cond:[],notas:'',inicio:iso(),aval:false,consent:false,medidas:[],pagos:[],logs:{},plan:[]};
+  const f=(n,l,type='text',extra='')=>`<label>${l}<input name="${n}" type="${type}" value="${esc(c[n])}" ${extra}></label>`;
+  const sel=(n,l,o)=>`<label>${l}<select name="${n}">${Object.entries(o).map(([k,v])=>`<option value="${k}" ${String(c[n])===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
+  const m=c.medidas.at(-1)||{};
+  app().innerHTML=`<p><button id="back">← Volver</button></p><form id="f">
+  <div class="card"><h3>Datos personales</h3><div class="grid">${f('nombre','Nombre completo','text','required')}${f('codigo','Código de ingreso (4 a 6 números)','text','required pattern="[0-9]{4,6}"')}${f('documento','Documento')}${f('telefono','Teléfono','tel')}${f('edad','Edad','number','required min="10" max="100"')}${sel('sexo','Sexo',{F:'Femenino',M:'Masculino',O:'Otro'})}${f('inicio','Fecha de inicio','date','required')}</div></div>
+  <div class="card"><h3>Salud y objetivo</h3><div class="grid">${f('talla','Estatura (cm)','number','min="100" max="230"')}${sel('obj','Objetivo',OBJ)}${sel('nivel','Nivel',{principiante:'Principiante',intermedio:'Intermedio',avanzado:'Avanzado'})}${sel('dias','Días por semana',{2:2,3:3,4:4,5:5,6:6})}</div>
+  <p class="row">${Object.entries(COND).map(([k,v])=>`<label class="chk"><input type="checkbox" name="cond" value="${k}" ${c.cond.includes(k)?'checked':''}> ${v}</label>`).join('')}</p>
+  <label>Notas (medicamentos, cirugías, alergias)<textarea name="notas">${esc(c.notas)}</textarea></label>
+  <p><label class="chk"><input type="checkbox" name="aval" ${c.aval?'checked':''}> Tiene autorización médica (obligatoria con hipertensión, cardiopatía o embarazo)</label></p>
+  <label class="chk"><input type="checkbox" name="consent" required ${c.consent?'checked':''}> La persona autoriza por escrito el tratamiento de sus datos, incluidos los de salud (Ley 1581 de 2012)</label></div>
+  <div class="card"><h3>Nueva medición ${m.fecha?`<span class="mut">(última: ${m.fecha})</span>`:''}</h3><div class="grid">${[['peso','Peso (kg)'],['cintura','Cintura'],['cadera','Cadera'],['pecho','Pecho'],['brazo','Brazo'],['muslo','Muslo']].map(([k,l])=>`<label>${l}<input name="m_${k}" type="number" step="0.1" min="0" placeholder="${esc(m[k]||'')}"></label>`).join('')}</div>${imc(c)?`<p class="mut">IMC actual: ${imc(c).toFixed(1)}</p>`:''}</div>
+  <div class="card"><h3>Registrar pago</h3><div class="grid"><label>Plan<select id="plan"><option value="">— Elegir —</option>${plans().map(([m,v])=>`<option value="${esc(m)}">${planName(m)} · ${money(v)}</option>`).join('')}</select></label><label>Valor<input name="pvalor" type="number" min="0"></label><label>Meses<input name="pmeses" type="number" min="1" max="12" value="1"></label></div>
+  ${c.pagos.length?`<table><tr><th>Fecha</th><th>Valor</th><th>Cubre hasta</th></tr>${c.pagos.map(p=>`<tr><td>${p.fecha}</td><td>${money(p.valor)}</td><td>${p.hasta}</td></tr>`).join('')}</table>`:''}</div>
+  <div class="card"><h3>Rutina</h3>${c.plan.map((d,i)=>`<h4>Sesión ${i+1}: ${esc(d.nombre)}</h4><div class="scroll"><table>${d.items.map((it,j)=>`<tr><td><select data-p="${i},${j},ex">${allowed(c).concat(allowed(c).some(e=>e.id===it.ex)?[]:[ex(it.ex)]).map(e=>`<option value="${e.id}" ${e.id===it.ex?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></td><td><input data-p="${i},${j},series" type="number" min="1" style="width:70px" value="${it.series}" aria-label="Series"></td><td><input data-p="${i},${j},reps" style="width:90px" value="${esc(it.reps)}" aria-label="Repeticiones"></td></tr>`).join('')}</table></div>`).join('')||'<p class="mut">Se genera automáticamente al guardar.</p>'}
+  <label class="chk"><input type="checkbox" name="regen"> Generar de nuevo la rutina al guardar</label></div>
+  <div class="row"><button class="p">Guardar</button><button type="button" id="wa" ${nuevo?'hidden':''}>📲 Enviar al celular</button>${nuevo?'':'<button type="button" class="d" id="del">Eliminar cliente</button>'}</div></form>`;
+  $('#back').onclick=admin;
+  $('#plan').onchange=e=>{const m=e.target.value,f=$('#f');f.elements.pvalor.value=m?S.precios[m]:'';f.elements.pmeses.value=m||1};
+  $('#wa').onclick=()=>sendPhone(c);
+  if($('#del'))$('#del').onclick=async()=>{if(confirm('¿Eliminar este cliente y todo su historial?')){S.clientes=S.clientes.filter(x=>x.id!==c.id);await save();admin()}};
+  $('#f').onsubmit=async ev=>{
+    ev.preventDefault();const d=new FormData(ev.target),n=structuredClone(c);
+    for(const k of ['nombre','codigo','documento','telefono','sexo','obj','nivel','inicio','notas','edad','talla','dias'])n[k]=d.get(k);
+    n.edad=+n.edad;n.talla=+n.talla;n.dias=+n.dias;n.cond=d.getAll('cond');n.aval=d.has('aval');n.consent=d.has('consent');
+    if(S.clientes.some(x=>x.id!==n.id&&x.codigo===n.codigo))return alert('Ese código ya lo usa otro cliente.');
+    const med={fecha:iso()};for(const k of ['peso','cintura','cadera','pecho','brazo','muslo'])if(d.get('m_'+k))med[k]=+d.get('m_'+k);
+    if(Object.keys(med).length>1){const i=n.medidas.findIndex(x=>x.fecha===med.fecha);if(i<0)n.medidas.push(med);else Object.assign(n.medidas[i],med)}
+    if(+d.get('pvalor')>0){const prev=paidUntil(n),from=prev>iso()?prev:iso();n.pagos.push({fecha:iso(),valor:+d.get('pvalor'),hasta:addMonths(from,+d.get('pmeses')||1)})}
+    $$('[data-p]').forEach(el=>{const[i,j,k]=el.dataset.p.split(',');n.plan[i].items[j][k]=k==='series'?+el.value:el.value});
+    /* Si cambian salud, objetivo, nivel o días, la rutina anterior deja de servir */
+    const changed=['obj','nivel','dias','edad'].some(k=>n[k]!==c[k])||n.cond.join()!==c.cond.join();
+    if(d.has('regen')||!n.plan.length||changed)n.plan=buildPlan(n);
+    const i=S.clientes.findIndex(x=>x.id===n.id);if(i<0)S.clientes.push(n);else S.clientes[i]=n;
+    await save();alert(`Guardado. Código de ingreso: ${n.codigo}`);editClient(n);
+  };
+}
+
+function editEx(e){
+  const d=$('#dlg'),nuevo=!e;
+  e??={id:uid(),nombre:'',grupo:'pierna',anim:'squat',equipo:'',riesgo:[],tip:'',activo:true};
+  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+  d.innerHTML=`<form><h3>${nuevo?'Nuevo':'Editar'} ejercicio</h3><div class="grid">
+  <label>Nombre<input name="nombre" required value="${esc(e.nombre)}"></label><label>Máquina / equipo<input name="equipo" value="${esc(e.equipo)}"></label>
+  <label>Grupo<select name="grupo">${opt(['cardio','pierna','pecho','espalda','hombro','brazo','core'],e.grupo)}</select></label>
+  <label>Animación<select name="anim">${opt(Object.keys(POSE),e.anim)}</select></label>
+  <label>Foto<input type="file" name="foto" accept="image/*"></label><label>Video<input type="file" name="video" accept="video/*"></label></div>
+  <label>Indicación<textarea name="tip">${esc(e.tip)}</textarea></label>
+  <p>No recomendado con:</p><p class="row">${Object.entries(COND).map(([k,v])=>`<label class="chk"><input type="checkbox" name="riesgo" value="${k}" ${e.riesgo.includes(k)?'checked':''}> ${v}</label>`).join('')}</p>
+  <p><label class="chk"><input type="checkbox" name="activo" ${e.activo?'checked':''}> Disponible en el gimnasio</label></p>
+  <div class="row"><button class="p">Guardar</button><button type="button" id="x">Cancelar</button></div></form>`;
+  d.onclose=null;d.showModal();$('#x').onclick=()=>d.close();
+  $('form',d).onsubmit=async ev=>{
+    ev.preventDefault();const f=new FormData(ev.target);
+    const n={...e,nombre:f.get('nombre'),equipo:f.get('equipo'),grupo:f.get('grupo'),anim:f.get('anim'),tip:f.get('tip'),riesgo:f.getAll('riesgo'),activo:f.has('activo')};
+    try{for(const k of ['foto','video']){const file=f.get(k);if(file?.size){const key=k+'_'+n.id;await putMedia(key,file);n[k]=key}}}
+    catch{return alert('No se pudo guardar el archivo. Revisa el espacio libre del equipo.')}
+    const i=S.ejercicios.findIndex(x=>x.id===n.id);if(i<0)S.ejercicios.push(n);else S.ejercicios[i]=n;
+    /* Quita de las rutinas lo que ahora está inactivo o contraindicado */
+    for(const c of S.clientes)if(c.plan.some(s=>s.items.some(x=>x.ex===n.id&&(!n.activo||n.riesgo.some(r=>c.cond.includes(r))))))c.plan=buildPlan(c);
+    await save();d.close();admin();
+  };
+}
+
+/* ---------- copia de seguridad (incluye fotos y videos) ---------- */
+const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 async function backup(){
   const media={};
   for(const e of S.ejercicios)for(const k of [e.foto,e.video])if(k){const b=await getMedia(k);if(b)media[k]=await toData(b)}
