@@ -73,6 +73,7 @@ dialog::backdrop{background:#000a}
 <dialog id="dlg"></dialog>
 
 <script src="fotos.js"></script>
+<script src="audio.js"></script>
 <script>
 "use strict";
 /* ---------- utilidades ---------- */
@@ -240,20 +241,40 @@ function fillVoices(){
   sel.onchange=()=>{localStorage.setItem('voz',sel.value);testVoice()};
 }
 window.speechSynthesis?.addEventListener?.('voiceschanged',fillVoices);
+/* Cada frase usa la grabación si existe (audio.js); si no, la voz del celular */
+const CLIPS=typeof AUDIO==='object'?AUDIO:{};
+const norm=t=>t.toLowerCase().replace(/[^a-záéíóúñü0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const player=new Audio();
+let cola=[],turno=0,hablando=false;
+function callar(){turno++;cola=[];hablando=false;player.pause();window.speechSynthesis?.cancel();document.body.classList.remove('talk')}
 function say(t,queue){
-  if(!window.speechSynthesis)return;
-  if(!queue)speechSynthesis.cancel();
-  for(const part of String(t).match(/[^.!?]+[.!?]*/g)||[]){
-    if(!part.trim())continue;
-    const u=new SpeechSynthesisUtterance(part.trim());u.lang='es-CO';u.rate=1;femenina(u);
-    u.onstart=()=>document.body.classList.add('talk');u.onend=u.onerror=()=>{if(!speechSynthesis.pending)document.body.classList.remove('talk')};
+  if(!queue)callar();
+  cola.push(...(String(t).match(/[^.!?]+[.!?]*/g)||[]).map(x=>x.trim()).filter(Boolean));
+  if(!hablando)siguiente();
+}
+function siguiente(){
+  const part=cola.shift(),mio=++turno;
+  hablando=!!part;document.body.classList.toggle('talk',hablando);
+  if(!part)return;
+  let listo=false,espera;
+  const fin=()=>{if(listo||mio!==turno)return;listo=true;clearTimeout(espera);siguiente()};
+  const conCelular=()=>{
+    if(mio!==turno)return;
+    if(!window.speechSynthesis)return fin();
+    const u=new SpeechSynthesisUtterance(part);u.lang='es-CO';u.rate=1;femenina(u);u.onend=u.onerror=fin;
     speechSynthesis.speak(u);
-  }
+  };
+  espera=setTimeout(fin,4000+part.length*110); /* por si el navegador no avisa que terminó */
+  const clip=CLIPS[norm(part)];
+  if(!clip)return conCelular();
+  player.onended=fin;player.onerror=conCelular;player.src=clip;
+  player.play()?.catch(conCelular);
 }
 /* Prueba de voz: dice en pantalla qué está fallando en este celular */
 const enApp=()=>/WhatsApp|FBAN|FBAV|Instagram|musical_ly|BytedanceWebview|; wv\)/i.test(navigator.userAgent);
 const abrirEn=()=>/iPhone|iPad/i.test(navigator.userAgent)?'Safari':'Chrome';
 function testVoice(){
+  if(Object.keys(CLIPS).length){say('Soy tu asistente. Si me escuchas, la voz está funcionando.');$('#vmsg').textContent='✅ Reproduciendo la voz grabada. Si no la oyes, sube el volumen multimedia.';return}
   const out=$('#vmsg'),mic2=(window.SpeechRecognition||window.webkitSpeechRecognition)?'Micrófono: disponible.':'Micrófono (órdenes habladas): no disponible en este navegador.';
   const show=t=>{out.textContent=t+' '+mic2};
   if(!window.speechSynthesis)return show(`❌ Este navegador no tiene voz. Abre el enlace directamente en ${abrirEn()}.`);
@@ -272,7 +293,7 @@ let current=null, tab='hoy', idle;
 const app=()=>$('#app');
 function home(){
   if(phone){enter(phone);return}
-  current=null;clearTimeout(idle);clearInterval(timer);window.speechSynthesis?.cancel();if($('#dlg').open)$('#dlg').close();
+  current=null;clearTimeout(idle);clearInterval(timer);callar();if($('#dlg').open)$('#dlg').close();
   app().innerHTML=`<div style="text-align:center">
   ${FOTOS_OK.portada?`<img class="hero" src="${FOTOS_OK.portada}" alt="Entrenadora del asistente Forma y Salud">`:coach()}<h2>Hola, soy tu asistente de Forma y Salud</h2>${enApp()?`<p class="warn">Abre este enlace en ${abrirEn()} para tener voz: toca ⋮ o el icono del navegador.</p>`:''}<p><button id="test">🔊 Probar voz</button></p><p><select id="voz" aria-label="Elegir voz" style="max-width:100%" hidden></select></p><p id="vmsg" class="mut"></p><p class="mut">${S.clientes.length?'Digita tu código para ver tu rutina':'Este equipo todavía no tiene clientes. Toca el ejemplo de abajo para probar, o entra como Administrador para registrarlos.'}</p>
   <p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Código"></p>
@@ -296,8 +317,8 @@ function home(){
 }
 function enter(c){
   current=c;tab='hoy';render();
-  const s=sessionOn(c,new Date()),n=c.nombre.split(' ')[0],h=`${saludo()} ${n}. Soy tu asistente. `;
-  say(needsMed(c)?h+'Antes de entrenar, habla con tu entrenador.':s?h+`Hoy te toca ${s.s.nombre}. Son ${s.s.items.length} ejercicios. Toca el botón Entrenar conmigo y yo te indico cada paso.`:h+'Hoy es tu día de descanso. Toma agua y descansa bien.');
+  const s=sessionOn(c,new Date()),h=`${saludo()}. Soy tu asistente. `;
+  say(needsMed(c)?h+'Antes de entrenar, habla con tu entrenador.':s?h+`Hoy te toca ${s.s.nombre}. Toca el botón Entrenar conmigo y yo te indico cada paso.`:h+'Hoy es tu día de descanso. Toma agua y descansa bien.');
 }
 /* Cierra la sesión sola para que nadie vea datos de otra persona */
 function resetIdle(){clearTimeout(idle);if(current&&!phone)idle=setTimeout(home,180000)}
@@ -310,7 +331,7 @@ function render(){
   <div class="row" style="margin-bottom:12px">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes'],['avance','Mi avance']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="view"></div>`;
   if($('#out'))$('#out').onclick=home;
   if($('#send'))$('#send').onclick=()=>sendProgress(c);
-  $('#speak').onclick=()=>{const s=sessionOn(c,new Date());say(needsMed(c)?'Antes de entrenar, habla con tu entrenador.':s?s.s.items.map(i=>{const e=ex(i.ex);return `${e.nombre}, ${i.series>1?i.series+' series de ':''}${i.reps.replace('min','minutos')}`}).join('. '):'Hoy es tu día de descanso.')};
+  $('#speak').onclick=()=>{const s=sessionOn(c,new Date());say(needsMed(c)?'Antes de entrenar, habla con tu entrenador.':s?s.s.items.map(i=>{const e=ex(i.ex);return e.nombre+'.'}).join(' '):'Hoy es tu día de descanso.')};
   $$('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   ({hoy:vToday,semana:vWeek,mes:vMonth,avance:vProgress})[tab]();
 }
@@ -390,7 +411,7 @@ function listen(){
   if(!Reco||ear)return;
   ear=new Reco();ear.lang='es-CO';ear.continuous=true;
   /* mientras el asistente habla no se toma nada, para que no se obedezca a sí mismo */
-  ear.onresult=e=>{if(!speechSynthesis.speaking)order(e.results[e.results.length-1][0].transcript.toLowerCase())};
+  ear.onresult=e=>{if(!hablando&&!window.speechSynthesis?.speaking)order(e.results[e.results.length-1][0].transcript.toLowerCase())};
   ear.onerror=e=>{if(e.error==='not-allowed')mic=false};
   ear.onend=()=>{ear=null;if(mic&&$('#dlg').open)listen()};
   ear.start();
@@ -403,7 +424,7 @@ function screen(d,html,buttons){
 function talk(t,queue){say(t,queue);$('#again').onclick=()=>say(t)}
 async function guide(c,s,log,n){
   const d=$('#dlg');
-  d.onclose=()=>{if(!d.open){clearInterval(timer);mic=false;ear?.stop();wake?.release().catch(()=>{});wake=null;window.speechSynthesis?.cancel();d.innerHTML='';if(current===c)render()}};
+  d.onclose=()=>{if(!d.open){clearInterval(timer);mic=false;ear?.stop();wake?.release().catch(()=>{});wake=null;callar();d.innerHTML='';if(current===c)render()}};
   if(!d.open){d.innerHTML='';d.showModal()}
   try{wake??=await navigator.wakeLock?.request('screen')}catch{}
   if(n===0&&!Object.values(log.hechos).some(Boolean)){
@@ -421,7 +442,7 @@ async function exercise(c,s,log,n,intro){
     const faltan=s.s.items.filter(i=>!log.hechos[i.ex]).length;
     screen(d,`${coach()}<h2>${faltan?'Fin de la rutina':'¡Rutina terminada! 🏆'}</h2><p>Estira 5 minutos y toma agua.</p>${phone?'<p>Envía tu avance al gimnasio.</p>':''}`,phone?[['send2','Enviar mi avance',1]]:[]);
     if($('#send2'))$('#send2').onclick=()=>sendProgress(c);
-    talk(intro+(faltan?`Llegamos al final. Te quedaron ${faltan} ejercicios pendientes.`:'Excelente trabajo. Terminaste tu rutina de hoy.')+' Ahora estira cinco minutos y toma agua.'+(phone?' Después toca enviar mi avance.':''));
+    talk(intro+(faltan?'Llegamos al final. Te quedaron ejercicios pendientes.':'Excelente trabajo. Terminaste tu rutina de hoy.')+' Ahora estira cinco minutos y toma agua.'+(phone?' Después toca enviar mi avance.':''));
     return;
   }
   const i=s.s.items[n],e=ex(i.ex),sets=i.series>1?Math.max(2,i.series+s.extra):1,url=await mediaURL(e.foto);
@@ -431,17 +452,17 @@ async function exercise(c,s,log,n,intro){
     screen(d,`${coach()}<p class="mut">Ejercicio ${n+1} de ${s.s.items.length}</p><h2>${esc(e.nombre)}</h2><div class="grid">${url?`<img src="${url}" alt="" style="width:100%;height:220px;object-fit:contain">`:''}${figure(e.anim)}</div><h3>${sets>1?`Serie ${k} de ${sets} · `:''}${esc(i.reps)}</h3><p>${esc(e.tip)}</p>`,[['done',secs?'Terminé ✓':'Listo ✓',1],['jump','Saltar ejercicio']]);
     const done=async()=>{
       clearInterval(timer);
-      if(k<sets)return rest(i.desc||30,`Serie ${k} completada. `,()=>serie(k+1,'Descanso terminado. '));
+      if(k<sets)return rest(i.desc||30,'Serie completada. ',()=>serie(k+1,'Descanso terminado. '));
       log.hechos[i.ex]=true;await save();
       let m=n+1;while(m<s.s.items.length&&log.hechos[s.s.items[m].ex])m++;
       if(m>=s.s.items.length)return exercise(c,s,log,m,'');
-      rest(i.desc||30,`${e.nombre} completado. Sigue ${ex(s.s.items[m].ex).nombre}. `,()=>exercise(c,s,log,m,'Descanso terminado. '));
+      rest(i.desc||30,'Ejercicio completado. ',()=>exercise(c,s,log,m,'Descanso terminado. '));
     };
     $('#done').onclick=done;
     $('#jump').onclick=()=>exercise(c,s,log,n+1,'Saltamos este ejercicio. ');
     const que=sets>1?`Serie ${k} de ${sets}. `:'';
     const como=secs?`Hazlo durante ${texto(i.reps)}. Yo cuento el tiempo.`:`Haz ${texto(i.reps)}${/^[\d\s-]+$/.test(i.reps)?' repeticiones':''}. Cuando termines, toca Listo.`;
-    talk(k===1?`${pre}Ejercicio ${n+1} de ${s.s.items.length}: ${e.nombre}. ${e.equipo?'Usa: '+e.equipo+'. ':''}${e.tip} ${que}${como}`:`${pre}${que}${como}`);
+    talk(k===1?`${pre}${n?'Siguiente':'Primer'} ejercicio. ${e.nombre}. ${e.tip} ${que}${como}`:`${pre}${que}${como}`);
     if(secs)countdown(secs,()=>{say('Tiempo cumplido.');done()});
   };
   const rest=(t,msg,next)=>{
