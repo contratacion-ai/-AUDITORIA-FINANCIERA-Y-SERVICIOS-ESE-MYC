@@ -213,7 +213,7 @@ function home(){
   if(phone){enter(phone);return}
   current=null;clearTimeout(idle);clearInterval(timer);window.speechSynthesis?.cancel();if($('#dlg').open)$('#dlg').close();
   app().innerHTML=`<div style="text-align:center">
-  <div class="orb"></div><h2>Hola, soy tu asistente Forme Salud</h2><p class="mut">Digita tu código para ver tu rutina</p>
+  <div class="orb"></div><h2>Hola, soy tu asistente de Forma y Salud</h2><p class="mut">Digita tu código para ver tu rutina</p>
   <p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Código"></p>
   <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'➜'].map(k=>`<button data-k="${k}" class="${k==='➜'?'p':''}">${k}</button>`).join('')}</div>
   <p id="msg" class="bad"></p>
